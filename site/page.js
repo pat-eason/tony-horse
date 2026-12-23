@@ -30,15 +30,15 @@ function move() {
 if (motion) {
   let due = 0; addEventListener('scroll', () => { due ||= requestAnimationFrame(() => { due = 0; move(); }); }, { passive: true }); addEventListener('resize', measure); addEventListener('load', measure); document.fonts?.ready.then(measure); measure();
   const seen = new IntersectionObserver((L) => { for (const e of L) if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); } }, { rootMargin: '0px 0px -12% 0px' });
-  for (const [sel, step] of [['.tape h2, .blurb > *, .more article > div:not(.win), .say > *, .pad, .press h2, .get > h2, .lead', 0.06], ['.wall blockquote', 0], ['.dl li', 0.1]]) all(sel).forEach((el) => { el.classList.add('rise'); el.style.setProperty('--wait', `${([...el.parentNode.children].indexOf(el) * step).toFixed(2)}s`); seen.observe(el); });
+  for (const [sel, step] of [['.tape h2, .blurb > *, .more article > div:not(.win), .say > *, .pad, .press h2, .get > h2, .tunes > h2, .lead', 0.06], ['.wall blockquote', 0], ['.dl li', 0.1]]) all(sel).forEach((el) => { el.classList.add('rise'); el.style.setProperty('--wait', `${([...el.parentNode.children].indexOf(el) * step).toFixed(2)}s`); seen.observe(el); });
 } else face();
 
 // ------------------------------------------------------------------ the trailer: from YouTube once data-youtube has a video id, else the copy in media/. Nothing is asked of YouTube before the click
 const screen_ = $('.screen'), tube = screen_.dataset.youtube;
 if (tube) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'roll'; b.innerHTML = '<img src="art/poster.jpg" width="1280" height="720" alt=""><span>Play trailer</span>';
-  b.onclick = () => { const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(tube)}?autoplay=1&rel=0&playsinline=1`; f.title = "Tony Horse's Pro Gaiter trailer"; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; b.replaceWith(f); f.focus(); }; screen_.replaceChildren(b);
-}
+  b.onclick = () => { document.dispatchEvent(new Event('trailer')); const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(tube)}?autoplay=1&rel=0&playsinline=1`; f.title = "Tony Horse's Pro Gaiter trailer"; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; b.replaceWith(f); f.focus(); }; screen_.replaceChildren(b); document.addEventListener('song', () => { if (!b.isConnected) screen_.replaceChildren(b); }); // one sound at a time
+} else { const v = screen_.querySelector('video'); v.onplay = () => document.dispatchEvent(new Event('trailer')); document.addEventListener('song', () => v.pause()); }
 
 // ------------------------------------------------------------------ the box
 let from = null; $('#turn').onclick = () => { held = true; const k = ((a % 360) + 360) % 360; a = Math.round(a / 360) * 360 + (k > 90 && k < 270 ? 27 : 207); face(); };

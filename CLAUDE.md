@@ -48,6 +48,6 @@ The stage id list is repeated: `world/stage.js`, `server/rooms.js`, `tools/bake.
 ## Hosting
 
 - Anything fetched from `public/` must go through `asset()` in `src/core/asset.js`, or it will 404 under `/tony-horse/game/`.
-- `site/` is the front page at `/tony-horse/` (plain HTML, CSS and JS, no build). `tools/site.mjs` copies it into `dist/` with the game's controller drawings, and fails if it asks for a file that is not there.
+- `site/` is the front page at `/tony-horse/` (plain HTML, CSS and JS, no build). `tools/site.mjs` copies it into `dist/` with the game's controller drawings and a `songs.json` made from `src/data/` for the page's music player (`site/player.js`, small covers in `site/art/covers/`), and fails if it asks for a file that is not there.
 - Pushing to `main` deploys to production. CI is `docker build`, which runs `npm test`.
 - `.dockerignore` is an allow-list and the `Dockerfile` copies only `tools/files.mjs` from `tools/`, so a test or build step that needs another file must add it to both.

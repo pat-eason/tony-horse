@@ -23,7 +23,7 @@
       <a class="btn play" href="game/">Play free now</a>
       <a class="btn grab" id="get" href="#download"><b>Download the game</b><small>Mac, Windows and Linux</small></a>
     </div>
-    <p class="also"><a href="#trailer">Watch the trailer</a><a href="#download" id="others" hidden>Other systems</a></p>
+    <p class="also"><a href="#trailer">Watch the trailer</a><a href="#music">Hear the songs</a><a href="#download" id="others" hidden>Other systems</a></p>
     <p class="pads" id="pads"><span class="pair" aria-hidden="true"><img src="art/pad-xbox.webp" alt=""><img src="art/pad-dualsense.webp" alt=""></span><span id="padsay" role="status"><b>Best with an Xbox or PlayStation controller.</b> Plug it in and press any button.</span></p>
   </div>
   <button type="button" class="hush" id="hush" hidden>Pause background</button>
@@ -57,7 +57,7 @@
       <div><dt>Players</dt><dd>1 to 4 on one couch</dd></div>
       <div><dt>Online</dt><dd>Up to 8 horses</dd></div>
       <div><dt>Horses</dt><dd>18, ten of them locked</dd></div>
-      <div><dt>Songs</dt><dd>42, all about horses</dd></div>
+      <div><dt>Songs</dt><dd><a href="#music">42, all about horses</a></dd></div>
       <div><dt>Ponies</dt><dd>Not welcome</dd></div>
       <div><dt>Memory card</dt><dd>1 hoofprint</dd></div>
     </dl>
@@ -82,6 +82,16 @@
   <article><div class="win"><img loading="lazy" src="art/workshop.jpg" width="960" height="540" alt="The horse workshop, with sliders for body, coat and mane"></div><div><h3>Create-A-Horse</h3><p>Pick the coat, the mane, the tack and how long the neck is. Nobody will stop you.</p></div></article>
   <article><div class="win"><img loading="lazy" src="art/split.jpg" width="960" height="540" alt="Four horses in split-screen"></div><div><h3>Bring your herd</h3><p>Up to four horses on one screen, with H.O.R.S.E. on the menu, naturally. Or make a room online, share the code and fill it with eight.</p></div></article>
   <article><div class="win"><img loading="lazy" src="art/jukebox.jpg" width="960" height="540" alt="The jukebox showing an album cover and lyrics"></div><div><h3>The Neighbox</h3><p>42 original songs by 28 bands that do not exist, with album covers and every last lyric. Turn off the ones about hay.</p></div></article>
+</section>
+
+<section class="tunes" id="music" aria-labelledby="m-h">
+  <h2 id="m-h">42 songs. Zero about people.</h2>
+  <p class="lead">The whole soundtrack, by 28 bands that do not exist. Pick one and keep scrolling; it follows you down the page.</p>
+  <div class="deck">
+    <div class="side"><div id="now"></div><div class="turn"><button type="button" class="btn" id="all">Play</button><button type="button" class="mix" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l4 4-4 4V8h-2.2l-2.6 3.5-1.9-2.4L13.300 6H17zM3 6h4.800l8 10H17v-3l4 4-4 4v-3h-3.200L6.300 8H3zM3 16h3.300l2-2.700 1.900 2.400L7.800 18H3z"/></svg>Shuffle</button></div></div>
+    <ol id="songs" tabindex="-1"></ol>
+  </div>
+  <noscript><p>The player needs JavaScript. The songs are all in the game.</p></noscript>
 </section>
 
 <section class="hands" id="controller" aria-labelledby="c-h">
@@ -119,7 +129,7 @@
   <div class="who">
     <p class="rating"><span>Stable rating</span><b>High in fiber</b><small>Contains strong language towards ponies.</small></p>
     <div><p class="by">A game by <b>Pat Eason</b></p><p>Horse sold separately. No horses were turned into anything during development.</p>
-    <p class="links"><a href="game/">Play</a><a href="game/licenses.txt">Licenses</a><a href="https://github.com/pat-eason/tony-horse">Source on GitHub</a></p></div>
+    <p class="links"><a href="game/">Play</a><a href="#music">Soundtrack</a><a href="game/licenses.txt">Licenses</a><a href="https://github.com/pat-eason/tony-horse">Source on GitHub</a></p></div>
   </div>
   <div class="fineprint">
     <div><h3>Credits</h3>
@@ -133,6 +143,15 @@
       <p>The game is provided as is, without warranty of any kind, express, implied or whinnied. Do not try any of this on, with or near a real horse.</p></div>
   </div>
 </footer>
+<div id="bar" role="region" aria-label="Music player" hidden>
+  <div id="bart"></div>
+  <div class="keys"><button type="button" class="mix" aria-pressed="false" aria-label="Shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l4 4-4 4V8h-2.2l-2.6 3.5-1.9-2.4L13.300 6H17zM3 6h4.800l8 10H17v-3l4 4-4 4v-3h-3.200L6.300 8H3zM3 16h3.300l2-2.700 1.900 2.400L7.800 18H3z"/></svg></button><button type="button" id="prev" aria-label="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.500v14H6zM19 5v14L9 12z"/></svg></button><button type="button" id="pp" aria-label="Play"></button><button type="button" id="next" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 5H18v14h-2.500zM5 5l10 7-10 7z"/></svg></button></div>
+  <div class="run"><span id="t0">0:00</span><input type="range" id="seek" min="0" max="1" step="any" value="0" aria-label="Place in the song"><span id="t1">0:00</span></div>
+  <label class="vol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9zM15.500 8.500v7a4 4 0 0 0 0-7z"/></svg><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" aria-label="Volume"></label>
+  <button type="button" id="shut" aria-label="Stop and close the player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.600L12 10.600l6-6L19.400 6l-6 6 6 6-1.400 1.400-6-6-6 6L4.600 18l6-6-6-6z"/></svg></button>
+  <p id="oops" role="status"></p>
+</div>
 <script type="module" src="page.js"></script>
+<script type="module" src="player.js"></script>
 </body>
 </html>
