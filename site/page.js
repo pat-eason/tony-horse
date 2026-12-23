@@ -33,6 +33,13 @@ if (motion) {
   for (const [sel, step] of [['.tape h2, .blurb > *, .more article > div:not(.win), .say > *, .pad, .press h2, .get > h2, .lead', 0.06], ['.wall blockquote', 0], ['.dl li', 0.1]]) all(sel).forEach((el) => { el.classList.add('rise'); el.style.setProperty('--wait', `${([...el.parentNode.children].indexOf(el) * step).toFixed(2)}s`); seen.observe(el); });
 } else face();
 
+// ------------------------------------------------------------------ the trailer: from YouTube once data-youtube has a video id, else the copy in media/. Nothing is asked of YouTube before the click
+const screen_ = $('.screen'), tube = screen_.dataset.youtube;
+if (tube) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'roll'; b.innerHTML = '<img src="art/poster.jpg" width="1280" height="720" alt=""><span>Play trailer</span>';
+  b.onclick = () => { const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(tube)}?autoplay=1&rel=0&playsinline=1`; f.title = "Tony Horse's Pro Gaiter trailer"; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; b.replaceWith(f); f.focus(); }; screen_.replaceChildren(b);
+}
+
 // ------------------------------------------------------------------ the box
 let from = null; $('#turn').onclick = () => { held = true; const k = ((a % 360) + 360) % 360; a = Math.round(a / 360) * 360 + (k > 90 && k < 270 ? 27 : 207); face(); };
 box.onpointerdown = (e) => { held = true; from = { x: e.clientX, a }; box.setPointerCapture(e.pointerId); box.classList.add('held'); }; box.onpointermove = (e) => { if (from) { a = from.a + (e.clientX - from.x) * 0.6; face(); } }; box.onpointerup = box.onpointercancel = () => { from = null; box.classList.remove('held'); };
