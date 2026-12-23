@@ -1,0 +1,40 @@
+// What every fixed model is to a skater: solid boxes [x,y,z,w,h,d,surface] (y = underside) and grindable edges [points, type, name].
+// DOM-free, because the light bake reads it too. A model with no entry is scenery you can ride through.
+const e = (pts, type = 'metal', name) => [pts, type, name];
+const X = (w, y, z, n, t) => e([[-w, y, z], [w, y, z]], t, n), Z = (l, y, x, n, t) => e([[x, y, -l], [x, y, l]], t, n), W = 'wood';
+export const SOLID = {
+  trough: { box: [[0, 0, 0, 2.2, 0.56, 0.72, 'metal']], grind: [X(1.1, 0.58, 0.37, 'Trough Luck'), X(1.1, 0.58, -0.37, 'Trough Luck')] },
+  // street
+  bench: { box: [[0, 0, 0, 1.8, 0.46, 0.5, W], [0, 0.46, -0.24, 1.8, 0.4, 0.1, W]], grind: [X(0.9, 0.48, 0.24, 'Bench Warmer', W), X(0.9, 0.9, -0.24, 'Bench Warmer', W)] },
+  dumpster: { box: [[0, 0, 0, 2.06, 1.5, 1.5]], grind: [X(1.03, 1.52, 0.72, 'Dumpster Stallion'), X(1.03, 1.52, -0.72, 'Dumpster Stallion')] },
+  acunit: { box: [[0.3, 0, 0, 2, 1.12, 1.1]], grind: [e([[-0.7, 1.15, 0.5], [1.3, 1.15, 0.5]], 'metal', 'Air Condition-Neigh'), e([[-0.7, 1.15, -0.5], [1.3, 1.15, -0.5]], 'metal', 'Air Condition-Neigh')] },
+  picnictable: { box: [[0, 0.7, 0, 2, 0.08, 0.8, W], [0, 0, 0, 1.6, 0.7, 0.2, W], [0, 0.4, 0.68, 2, 0.06, 0.28, W], [0, 0.4, -0.68, 2, 0.06, 0.28, W]], grind: [X(1, 0.8, 0.36, 'Pic-Neigh Table', W), X(1, 0.8, -0.36, 'Pic-Neigh Table', W)] },
+  snackmachine: { box: [[0, 0, 0, 1, 1.85, 0.8]] }, arcadecab: { box: [[0, 0, 0, 0.74, 1.8, 0.84]] }, kiddyride: { box: [[0, 0, -0.1, 0.7, 0.9, 1.7]] }, trafficlight: { box: [[0, 0, 0, 0.3, 5, 0.3]] },
+  busshelter: { box: [[0, 0, -0.7, 3.8, 2.4, 0.1, 'glass'], [0, 2.42, 0, 3.8, 0.12, 1.5]], grind: [X(1.9, 2.57, 0.75, 'Shelter Pet'), X(1.9, 2.57, -0.75, 'Shelter Pet')] },
+  // school
+  schoolbus: { box: [[0, 0.3, -1.25, 2.4, 2.66, 7.95], [0, 0.3, 3.4, 2.3, 1.2, 1.5]], grind: [e([[-1.0, 2.9, -5.2], [-1.0, 2.9, 2.6]], 'metal', 'Magic School Bust'), e([[1.0, 2.9, -5.2], [1.0, 2.9, 2.6]], 'metal', 'Magic School Bust'), X(1.2, 0.8, -5.36, 'Bumper Crop')] },
+  lockers: { box: [[0, 0, 0, 1.84, 1.9, 0.44]], grind: [X(0.92, 1.92, 0.2, 'Locker Room Talk'), X(0.92, 1.92, -0.2, 'Locker Room Talk')] }, trophycase: { box: [[0, 0, 0, 2.4, 2.22, 0.5, W]] },
+  hoop: { box: [[0, 0, -1.2, 0.2, 3.2, 0.2]], grind: [X(0.92, 3.97, 0, 'Slam Dunk-ey')] }, flagpole: { box: [[0, 0, 0, 1.3, 0.4, 1.3], [0, 0.4, 0, 0.2, 9, 0.2]], grind: [X(0.65, 0.42, 0.65, 'Pledge of A-Neigh-giance', 'ledge'), X(0.65, 0.42, -0.65, 'Pledge of A-Neigh-giance', 'ledge')] },
+  bleachers: { box: [0, 1, 2, 3, 4].map((i) => [0, 0, -i * 0.62, 6, 0.46 + i * 0.3, 0.6]), grind: [0, 1, 2, 3, 4].map((i) => X(3, 0.47 + i * 0.3, -i * 0.62 + 0.13, 'Bleacher Creature')).concat([X(3, 2.72, -2.62, 'Bleacher Creature')]) },
+  mustang: { box: [[0, 0, 0, 2.4, 0.3, 3.6], [0, 0.3, 0, 2.1, 1.06, 3.3], [0, 1.3, 0, 0.8, 3, 1.4]], grind: [e([[1.2, 0.32, -1.8], [1.2, 0.32, 1.8]], 'ledge', 'Statue of Limitations'), e([[-1.2, 0.32, -1.8], [-1.2, 0.32, 1.8]], 'ledge', 'Statue of Limitations'), e([[1.1, 1.38, -1.7], [1.1, 1.38, 1.7]], 'ledge', 'Statue of Limitations'), e([[-1.1, 1.38, -1.7], [-1.1, 1.38, 1.7]], 'ledge', 'Statue of Limitations')] },
+  marquee: { box: [[0, 0, 0, 3.8, 2.94, 0.8, 'concrete']], grind: [X(1.95, 2.96, 0.35, 'Marquee de Sod', 'ledge'), X(1.95, 2.96, -0.35, 'Marquee de Sod', 'ledge')] }, bikerack: { box: [[-0.14, 0, 0, 2.5, 0.8, 0.12]], grind: [e([[-1.4, 0.84, 0], [1.1, 0.84, 0]], 'metal', 'Bike Rack and Ruin')] }, waterfountain: { box: [[0, 0.3, 0.17, 0.46, 0.7, 0.34]] },
+  // boardwalk
+  stall: { box: [[0, 0, 0.1, 3.3, 1.02, 2.4, W], [0, 2.45, -0.1, 3.3, 0.3, 2.1, W]], grind: [X(1.7, 1.03, 1.3, 'Counter Culture', W), X(1.65, 2.77, -1.1, 'Stall Tactics', W)] }, lifeguard: { box: [[0, 1.55, 0, 3.7, 0.2, 3.7, W], [0, 1.75, -0.35, 2.45, 2.1, 2.1, W], [0, 3.75, -0.1, 3.1, 0.2, 3.7, W]], grind: [X(1.8, 2.72, 1.8, 'Baywatch It', W), e([[-1.8, 2.72, -1.6], [-1.8, 2.72, 1.8]], W, 'Baywatch It'), e([[1.8, 2.72, -1.6], [1.8, 2.72, 1.8]], W, 'Baywatch It')], extra: (B, k) => B.cquad([-0.65 * k, 0, 6.1 * k], [0.65 * k, 0, 6.1 * k], [0.65 * k, 1.75 * k, 1.85 * k], [-0.65 * k, 1.75 * k, 1.85 * k], W) },
+  surfboards: { box: [[0, 0, -0.1, 3.2, 1.0, 0.2, W]], grind: [X(1.6, 1.02, -0.1, 'Surf and Turf', W)] }, highstriker: { box: [[0, 0, 0, 1.2, 0.25, 1], [0, 0.25, -0.25, 0.6, 4, 0.2]] }, spyglass: { box: [[0, 0, 0, 0.2, 1.5, 0.2]] }, umbrella: { box: [[0, 0, 0, 0.08, 2.2, 0.08]] },
+  // racetrack
+  startgate: { box: [...Array.from({ length: 9 }, (_, i) => [-4.6 + i * 1.15, 0.25, -1.3, 0.12, 2.4, 2.6]), [0, 2.7, 0, 9.5, 0.62, 0.22], [0, 3.3, -0.6, 9.5, 0.08, 1.4]], grind: [X(4.75, 3.4, 0.08, 'Gate Keeper'), X(4.75, 3.4, -1.28, 'Gate Keeper')] }, toteboard: { box: [[0, 0, 0, 14.2, 8.9, 1, 'metal']], grind: [X(7.2, 8.92, 0.4, 'Odds and Ends'), X(7.2, 8.92, -0.4, 'Odds and Ends')] },
+  horsetrailer: { box: [[0, 0.3, 0, 2.0, 2.36, 4]], grind: [e([[-0.85, 2.6, -1.8], [-0.85, 2.6, 1.3]], 'metal', 'Trailer Trash'), e([[0.85, 2.6, -1.8], [0.85, 2.6, 1.3]], 'metal', 'Trailer Trash')] }, floodtower: { box: [[0, 0, 0, 1.6, 15, 1.6]] }, betbooth: { box: [[0, 0, 0.1, 4.3, 1.1, 1.8, W], [0, 1.1, -0.85, 4.2, 1.6, 0.1, W], [0, 2.7, 0, 4.5, 0.75, 2, W]], grind: [X(2.15, 1.11, 1.02, 'Win, Place or Dough', W), X(2.25, 3.47, 0.95, 'Off-Track Bedding', W)] },
+  jump: { box: [[0, 0, 0, 4.4, 1.18, 0.14, W], [-2.5, 0, 0, 0.7, 1.7, 0.3, W], [2.5, 0, 0, 0.7, 1.7, 0.3, W]], grind: [X(2.2, 1.22, 0, 'Jump to Conclusions', W)] }, winnersign: { box: [[-2.6, 0, 0, 0.5, 3.3, 0.5, 'concrete'], [2.6, 0, 0, 0.5, 3.3, 0.5, 'concrete'], [0, 3.3, 0, 5.6, 0.5, 0.2]] },
+  // ski
+  lifttower: { box: [[0, 0, 0, 1.4, 0.5, 1.4, 'concrete'], [0, 0.5, 0, 0.5, 8.5, 0.5]] }, snowcat: { box: [[0, 0, 0, 3.4, 1.1, 3.8], [0, 1.1, 0.6, 2, 1.65, 1.3], [0, 0, 2.4, 4.4, 1.1, 0.3]], grind: [X(2.2, 1.14, 2.42, 'Snow Plow Pose'), X(1.03, 2.8, 1.15, 'Cat Got Your Tongue')] }, snowmobile: { box: [[0, 0, 0.1, 0.9, 0.7, 2.6]], grind: [Z(1.1, 0.74, 0, 'Neigh-maha')] }, snowgun: { box: [[0, 0, 0, 0.7, 2.0, 0.9]] },
+  firepit: { box: [[0, 0, 0, 1.9, 0.56, 1.9, 'concrete']], grind: [e(Array.from({ length: 17 }, (_, i) => [Math.sin(i / 8 * Math.PI) * 1.02, 0.59, Math.cos(i / 8 * Math.PI) * 1.02]), 'ledge', 'Fire Drill')] }, hottub: { box: [[0, 0, 0, 2.2, 1.02, 2.2, W]], grind: [e(Array.from({ length: 17 }, (_, i) => [Math.sin(i / 8 * Math.PI) * 1.2, 1.03, Math.cos(i / 8 * Math.PI) * 1.2]), W, 'Rub-a-Dub Scrub')] }, skirack: { box: [[0, 0, 0, 3, 1.08, 0.14, W]], grind: [X(1.5, 1.1, 0, 'Rack of Lamb', W)] },
+  // factory
+  vat: { box: [[0, 0, 0, 3.4, 2.6, 3.4], [0, 1, 0, 4.4, 0.4, 2, 'metal'], [0, 1, 0, 2, 0.4, 4.4, 'metal']], grind: [e(Array.from({ length: 25 }, (_, i) => [Math.sin(i / 12 * Math.PI) * 2.22, 3.02, Math.cos(i / 12 * Math.PI) * 2.22]), 'metal', 'Vat Chance')] }, gluebottle: { box: [[0, 0, 0, 3.7, 4.4, 2.3, 'concrete'], [0, 4.4, 0, 1.6, 2, 1.6, 'concrete']] }, palletrack: { box: [[0, 0, 0, 5.5, 4.4, 1.1, W]], grind: [X(2.75, 4.62, 0.5, 'Racked With Guilt'), X(2.75, 4.62, -0.5, 'Racked With Guilt')] }, forklift: { box: [[0, 0.2, -0.2, 1.2, 1.9, 2]], grind: [e([[-0.48, 2.16, -0.9], [-0.48, 2.16, 0.3]], 'metal', 'Forked Up')] },
+  boiler: { box: [[0, 0, 0, 2.4, 2.7, 6.3], [0, 2.7, -1.6, 0.7, 3.8, 0.7]], grind: [e([[0, 2.94, -1.1], [0, 2.94, 3.1]], 'metal', 'Boiling Point')] }, controldesk: { box: [[0, 0, 0, 2.6, 0.84, 0.7], [0, 0.84, -0.22, 2.6, 1, 0.3]], grind: [X(1.3, 1.85, -0.22, 'Out of Control')] },
+};
+/** place a fixed model: drawn as an instance, solid where SOLID says so, and part of the light bake */
+export function place(B, id, x, y, z, ry = 0, o = {}) {
+  const I = SOLID[id], k = o.k || 1; B.item('model', x, y, z, ry, { id, k, c: o.c });
+  if (I && o.solid !== false) B.at(x, y, z, ry, () => { for (const [bx, by, bz, w, h, d, s] of I.box || []) B.cbox(bx * k, by * k, bz * k, w * k, h * k, d * k, s || 'metal'); for (const [p, t, n] of I.grind || []) B.grind(p.map((q) => q.map((v) => v * k)), t, o.name || n); I.extra?.(B, k); });
+  return B;
+}

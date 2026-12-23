@@ -1,0 +1,4 @@
+/* controller buttons and keycaps inside any line of text */
+.gb { vertical-align: -.4em; margin: 0 .14em; filter: drop-shadow(0 .07em .05em #000a); overflow: visible; }
+.kc { display: inline-block; min-width: 1.5em; padding: .02em .42em .06em; margin: 0 .16em; text-align: center; font: 700 .92em/1.35 'Barlow Condensed', sans-serif; letter-spacing: .03em; color: #17131a; background: linear-gradient(#fbfaf6, #cfd2d8); border: .06em solid #6d727c; border-bottom-width: .2em; border-radius: .26em; text-shadow: none; }
+.press .gb, .press .kc { vertical-align: -.32em; } .press small { font-size: .6em; margin: 0 .3em; }

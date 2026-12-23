@@ -1,0 +1,1 @@
+import '@fontsource/permanent-marker'; import '@fontsource/anton'; import '@fontsource/rubik-wet-paint'; import '@fontsource/black-ops-one'; import '@fontsource/barlow-condensed/500.css'; import '@fontsource/barlow-condensed/700.css'; import '@fontsource/rubik-spray-paint';

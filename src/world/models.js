@@ -1,0 +1,33 @@
+// Blender-built models (tools/assets/*.py -> public/models/*.glb), relit with the game's own materials.
+// Each one carries a single baked texture (grain, wear, grime, soft shading); the material name says how it shines.
+import * as THREE from 'three'; import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'; import { dynMaterial } from '../core/dynlight.js';
+const MAT = { body: { rough: 0.3, metal: 0.05 }, paint: { rough: 0.38, metal: 0.05 }, plastic: { rough: 0.55 }, matte: { rough: 0.92 }, steel: { rough: 0.46, metal: 0.62 }, metal: { rough: 0.26, metal: 0.9 }, glass: { rough: 0.06, metal: 0.3 }, clear: { rough: 0.04, metal: 0.1, opacity: 0.2 }, rubber: { rough: 0.95 }, lamp: { rough: 0.3 } };
+const lib = {}, jobs = {}, L = new GLTFLoader();
+/** which model files a kind of prop needs, when it is not simply its own name */
+export const USES = { taxi: ['taxi'], car: ['sedan'], parkedcar: ['sedan'], parkedtaxi: ['taxi'], cart: ['hotdogcart'], tv: ['crttv'], camera: ['camcorder'], fountain: ['horsestatue'], crate: ['crate'], barrel: ['barrel', 'barrelwood'], haybale: ['haybale', 'baleround'], trashcan: ['binfarm', 'bincity'], mailbox: ['mailbox', 'mailboxfarm'], windmill: ['windpump'], bell: ['dinnerbell'], carousel: ['carousel', 'carouselhorse'], cone: ['cone'], pumpkin: ['pumpkin'], scarecrow: ['scarecrow'], hydrant: ['hydrant'], directory: ['directory'], gumball: ['gumball'], planterpot: ['planterpot'], tape: ['tape'], ferris: ['ferriswheel', 'gondola'], chairlift: ['liftchair'], belt: ['bottles'], jug: ['bottles'], vatstir: ['agitator'] };
+const SELF = new Set(['tractor', 'pickup', 'segway', 'boombox', 'shoegrid', 'tvbank', 'newsbox', 'feedstack', 'hose', 'soda', 'payphone', 'milkchurn', 'trays', 'parcelstack', 'meter', 'ticketstrip', 'gear', 'sandcastle', 'snowhorse', 'garland', 'desk', 'beachchair', 'cooler', 'adirondack', 'volcano', 'slalom', 'bumpercar', 'forklift', 'snowmobile', 'snowcat', 'gull', 'umbrella']);
+export const modelsFor = (items) => { const S = new Set(); for (const i of items) { if (i.kind === 'model') S.add(i.id); for (const m of USES[i.kind] || (SELF.has(i.kind) ? [i.kind] : [])) S.add(m); if (i.gull) S.add('gull'); for (const m of i.models || []) S.add(m); } return [...S]; };
+const load = (id) => jobs[id] ||= L.loadAsync(`/models/${id}.glb`).then((g) => {
+  g.scene.traverse((o) => { if (!o.isMesh) return; const n = o.geometry.attributes.position.count, src = o.material, k = src.name.toLowerCase(), key = Object.keys(MAT).find((m) => k.includes(m)) || 'paint', c = o.geometry.attributes.color, a = new Float32Array(n * 3).fill(1);
+    if (key === 'clear') for (let i = 0; i < n * 3; i++) a[i] = src.color.toArray()[i % 3]; else if (c) for (let i = 0; i < n; i++) { a[i * 3] = c.getX(i); a[i * 3 + 1] = c.getY(i); a[i * 3 + 2] = c.getZ(i); }
+    o.geometry.setAttribute('color', new THREE.BufferAttribute(a, 3)); o.geometry.setAttribute('glow', new THREE.BufferAttribute(new Float32Array(n).fill(key === 'lamp' ? 0.28 : 0), 1)); if (src.map) src.map.anisotropy = 4;
+    o.material = dynMaterial({ ...MAT[key], map: src.map || null }); o.userData.cls = key; o.castShadow = key !== 'clear'; o.receiveShadow = true; if (key === 'clear') o.renderOrder = 4; }); lib[id] = g.scene;
+}).catch((e) => console.warn('model', id, e.message));
+export const loadModels = (ids) => Promise.all(ids.map(load));
+const paint = (root, tint) => { const t = new THREE.Color(tint), done = new Map(); root.traverse((o) => { if (!o.isMesh || o.userData.cls !== 'body') return; let m = done.get(o.material); if (!m) { const s = o.material; m = s.clone(); m.onBeforeCompile = s.onBeforeCompile; m.customProgramCacheKey = s.customProgramCacheKey; m.userData.amb = s.userData.amb; m.color.copy(t); done.set(s, m); } o.material = m; }); };
+/** a fresh copy; tint repaints everything that uses the body colour. parts: named pieces that move */
+export function model(id, tint) {
+  const src = lib[id], g = new THREE.Group(); g.parts = {}; g.wheels = []; if (!src) return g; const c = src.clone(true); g.add(c); c.traverse((o) => { if (o.name) g.parts[o.name] = o; }); if (tint) paint(c, tint);
+  g.wheels = Object.entries(g.parts).filter(([n]) => n.startsWith('wheel') && !n.includes('_')).map(([, o]) => o); return g;
+}
+/** fixed scenery: every copy of a model in one draw call per material, each lit by the ground it stands on */
+/** light round a model's footprint: its own baked shadow lies underneath it, so sample just outside and keep the brighter half */
+const AV = new THREE.Vector3(), AC = new THREE.Color();
+function around(i, bb, lightAt, out) { const k = i.k || 1, L = [], c = Math.cos(i.ry), s = Math.sin(i.ry), X = [bb.min.x * k - 0.45, (bb.min.x + bb.max.x) / 2 * k, bb.max.x * k + 0.45], Z = [bb.min.z * k - 0.45, (bb.min.z + bb.max.z) / 2 * k, bb.max.z * k + 0.45]; for (const x of X) for (const z of Z) { if (x === X[1] && z === Z[1]) continue; lightAt(AV.set(i.pos[0] + x * c + z * s, i.pos[1] + 0.1, i.pos[2] - x * s + z * c), AC.setRGB(1, 1, 1)); L.push([AC.r, AC.g, AC.b]); } L.sort((a, b) => b[0] + b[1] + b[2] - a[0] - a[1] - a[2]); const m = L.slice(0, 4); return out.setRGB(...[0, 1, 2].map((q) => Math.min(4, m.reduce((a, v) => a + v[q], 0) / m.length))); }
+export function instances(items, lightAt) {
+  const G = new THREE.Group(), by = {}, M = new THREE.Matrix4(), P = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color(), v = new THREE.Vector3();
+  for (const i of items) (by[i.id + (i.c || '')] ||= []).push(i);
+  for (const list of Object.values(by)) { const src = lib[list[0].id]; if (!src) continue; src.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(src); const amb = new Float32Array(list.length * 3), W = list.map((i, n) => { around(i, bb, lightAt, col).toArray(amb, n * 3); return new THREE.Matrix4().compose(new THREE.Vector3(...i.pos), q.setFromAxisAngle(up, i.ry).clone(), new THREE.Vector3().setScalar(i.k || 1)); });
+    src.traverse((o) => { if (!o.isMesh) return; const g = o.geometry.clone(), s = o.material, m = s.clone(); m.onBeforeCompile = s.onBeforeCompile; m.defines = { ...m.defines, INST_AMB: 1 }; m.customProgramCacheKey = () => s.customProgramCacheKey() + 'i'; m.userData.amb = s.userData.amb; if (list[0].c && o.userData.cls === 'body') m.color.set(list[0].c); g.setAttribute('iAmb', new THREE.InstancedBufferAttribute(amb, 3)); const im = new THREE.InstancedMesh(g, m, list.length); W.forEach((w, n) => im.setMatrixAt(n, M.multiplyMatrices(w, P.copy(o.matrixWorld)))); im.castShadow = o.castShadow; im.receiveShadow = true; im.renderOrder = o.renderOrder; im.computeBoundingSphere(); G.add(im); }); }
+  return G;
+}

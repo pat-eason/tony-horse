@@ -1,0 +1,1 @@
+{ "version": "0.0.1", "configurations": [ { "name": "tony-horse", "runtimeExecutable": "node", "runtimeArgs": ["server/index.js", "--dev"], "port": 5199 } ] }

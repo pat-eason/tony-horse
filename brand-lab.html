@@ -1,0 +1,3 @@
+<!doctype html><meta charset=utf8><title>brand lab</title><style>body{margin:8px;background:#6b6f76;display:flex;flex-wrap:wrap;gap:6px}canvas{height:var(--h)}</style><script type=module>
+import '/src/ui/fonts.js';import {BRAND_IDS,brandCanvas,loadFonts,drawLogo} from '/src/data/brands.js';const q=new URLSearchParams(location.search),k=q.get('k')||'sticker';document.body.style.setProperty('--h',(q.get('h')||190)+'px');await loadFonts();
+if(k==='logo'){const c=document.createElement('canvas');c.width=1350;c.height=630;drawLogo(c.getContext('2d'),1350,630);document.body.append(c)}else BRAND_IDS.forEach((b,i)=>document.body.append(brandCanvas(b,k,i)));</script>

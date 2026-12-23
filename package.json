@@ -1,0 +1,28 @@
+{
+  "name": "tony-horse",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A PS2-era skateboarding game where the horse is also the skateboard.",
+  "scripts": {
+    "dev": "node server/index.js --dev",
+    "build": "vite build",
+    "start": "vite build && node server/index.js",
+    "serve": "node server/index.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/black-ops-one": "^5.3.1",
+    "@fontsource/permanent-marker": "^5.3.1",
+    "@fontsource/rubik-spray-paint": "^5.3.1",
+    "@fontsource/rubik-wet-paint": "^5.3.1",
+    "three": "^0.188.0",
+    "three-mesh-bvh": "^0.10.1",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "vite": "^8.4.5"
+  }
+}
