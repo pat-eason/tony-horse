@@ -40,25 +40,31 @@ export class Flow {
     const q = new URLSearchParams(location.search), A = this.app; if (q.get('play')) return this.quick(q); const e = el(`<div class="boot"><div class="c"></div></div>`), c = e.querySelector('.c'); this.layer.append(e); const put = (h, ...n) => { c.innerHTML = h; c.prepend(...n); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; };
     const cards = [() => put('<p>PAT EASON presents</p>'), () => put('<h1 class="mk">Ponystable</h1><p>Death before dismount</p>', brandCanvas('ponystable', 'sticker')), () => put('<p>in association with</p><h1>ELMARE\'S GLUE</h1><p>Sticks together. Like family. It is family.</p>', brandCanvas('elmares', 'sticker'))]; let i = 0; cards[0](); const tm = setInterval(() => cards[++i % 3](), 1900), T0 = performance.now();
     const fast = q.get('fast'), tape = (!store.get('sawVideo') && !fast) || !!q.get('video'), ld = trotter(tape ? 'Threading the tape' : 'Waxing the coping', tape ? 'tape' : 'shop', tape ? 14 : 7); e.append(ld.e);
-    let real = 0; const shut = () => (fast ? 1 : (performance.now() - T0) / 5600), bar = (p) => { real = p; ld.bar(Math.min(p, shut())); }, pt = setInterval(() => bar(real), 120); await cacheOn(); // the logos have their time too, so the count never sits at 100
+    let real = 0; const shut = () => (fast ? 1 : (performance.now() - T0) / 5600), bar = (p) => { real = p; ld.bar(Math.min(p, shut())); }, pt = setInterval(() => bar(real), 120); await cacheOn(); const song = keep((p) => p === audio.opener(), undefined, { lanes: 1 }); // the logos have their time too, so the count never sits at 100
     this.shop = new ShopView(A); this.shop.bubble = (t, w) => this.bubble(t, w); const cut = tape ? 0.45 : 0.6; await this.shop.load((p) => bar(p * cut)); let v = null;
-    if (tape) { v = new Video(A, this.shop, this.ui); await v.prepare((p) => bar(cut + p * (1 - cut))); } else { ld.name('Feeding the horses'); await this.rest((p) => bar(cut + p * (1 - cut)), !!fast); }
+    if (tape) { v = new Video(A, this.shop, this.ui); await v.prepare((p) => bar(cut + p * (1 - cut))); await Promise.race([song, this.wait(8000)]); } else { ld.name('Feeding the horses'); await this.rest((p) => bar(cut + p * (1 - cut)), !!fast); }
     bar(1); if (!fast) await this.wait(Math.max(0, 5600 - (performance.now() - T0))); clearInterval(pt); bar(1); if (!fast) await this.wait(350); clearInterval(tm); put('<h1>PRESS ANY BUTTON</h1><p>A game by Pat Eason</p>'); c.querySelector('h1').className = ''; ld.done(); this.booted = true;
     if (!fast) await new Promise((r) => { A.input.onWake(r); }); // ?fast=1 skips the logos (used by tests)
     audio.unlock()?.catch?.(() => {}); audio.play('ui_ok'); e.remove(); if (tape) await this.video(v); else audio.open(); this.toShop(true);
   }
-  /** Second load: everything between here and the last stage. Horses first, then files for this machine to keep. Slow line? After twenty seconds nobody has to wait for the rest. */
+  /** Everything between here and the last stage: the horses and the menus' pictures first, then the stages, then the records. Runs quietly behind the tape, so that the tape can cut straight to the title. */
+  stock(lanes) {
+    const X = this.larder ||= { p: 0, lanes, ready: false }; X.lanes = lanes; if (X.menu) return X; let a = 0, b = 0, n = 0; const o = { lanes: () => X.lanes }, up = () => { X.p = 0.5 * a + 0.5 * b; }, H = profile.roster().map((h) => warmHorse(h.shape)).filter(Boolean);
+    X.menu = Promise.all([Promise.all(H.map((j) => j.then(() => { a = ++n / H.length; up(); }))), keep((p) => /^\/(covers|brands|ui)\//.test(p), (p) => { b = p; up(); }, o)]).then(() => { X.ready = true; X.p = 1; });
+    X.menu.then(() => keep((p) => !p.startsWith('/music/'), undefined, o)).then(() => keep(() => true, undefined, { lanes: 1 })); return X;
+  }
+  /** Second load, for whoever skipped the tape or has seen it: wait for what the menus need. Slow line? After twenty seconds nobody has to wait for the rest. */
   async rest(progress, fast) {
-    const L = profile.roster(), H = L.map((h) => warmHorse(h.shape)).filter(Boolean); let n = 0; if (fast) return progress(1); const art = (p) => !p.startsWith('/music/'); let go = false;
-    await Promise.all(H.map((j) => j.then(() => progress(0.4 * ++n / H.length)))); await prime(this.app.r, this.shop.S.scene, this.shop.cam);
-    const all = keep(art, (p) => progress(0.4 + 0.6 * p)); await Promise.race([all, new Promise((r) => { this.hurry = setTimeout(() => { this.late?.(); this.app.input.onWake(() => { go = true; r(); }); }, 20000); })]); clearTimeout(this.hurry); this.late = null; if (!go) progress(1);
-    all.then(() => keep(() => true, undefined, { lanes: 1 })); // the records can arrive while you skate
+    if (fast) return progress(1); const X = this.stock(6), iv = setInterval(() => progress(X.p * 0.97), 100);
+    await Promise.race([X.menu, new Promise((r) => { this.hurry = setTimeout(() => { this.late?.(); this.app.input.onWake(r); }, 20000); })]); clearTimeout(this.hurry); this.late = null; clearInterval(iv); X.lanes = 2; await prime(this.app.r, this.shop.S.scene, this.shop.cam); progress(1);
   }
   /** a loading screen of its own, for the second load */
   loader(label, key, prior) { const e = el(`<div class="boot two"><div class="c"><img src="${logoURL()}"><p class="tip"></p></div></div>`), T = trotter(label, key, prior), tip = e.querySelector('.tip'), next = () => { tip.innerHTML = pick(TIPS); }; e.append(T.e); next(); const t = setInterval(next, 4200); this.ui.append(e); return { bar: T.bar, say: T.say, done: () => { clearInterval(t); T.done(); e.remove(); } }; }
   async video(v) {
     store.set('sawVideo', 1); this.clear(); this.app.view = null; if (!v) { const l = this.loader('Rewinding the tape', 'rewind', 5); v = new Video(this.app, this.shop, this.ui); await v.prepare(l.bar); l.done(); }
-    await v.play(); const l = this.loader('Sweeping the barn', 'barn', 20); this.app.view = null; v.dispose(); if (this.stocked) { l.done(); return; } this.stocked = true; this.late = () => l.say('Press any button to start. The rest will follow you.'); const t0 = performance.now(); await this.rest(l.bar); await this.wait(Math.max(0, 1600 - (performance.now() - t0))); l.done();
+    if (!this.stocked) this.stock(2); await v.play(); this.app.view = null; if (!audio.playing) audio.resume(); audio.duckTo(1); // skipped before the band came in? they come in now, and play on through to the title
+    if (this.stocked || this.larder.ready) { this.stocked = true; v.dispose(); return; } this.stocked = true;
+    const l = this.loader('Sweeping the barn', 'barn', 6); v.dispose(); this.late = () => l.say('Press any button to start. The rest will follow you.'); const t0 = performance.now(); await this.rest(l.bar); await this.wait(Math.max(0, 1200 - (performance.now() - t0))); l.done();
   }
   toShop(title) { this.clear(); this.app.view = this.shop; this.shop.quiet = !!title; this.shop.activate(); this.app.input.solo = true; this.shop.show = 0; audio.ambience(null); if (!audio.playing) audio.resume(); audio.duckTo(1); this.shop.sing = true; this.showHorse(); if (title) this.title(); else this.main(); this.unlocks(); }
   showHorse(id = this.pick.horse) { const h = profile.find(id); this.shop.lock(false); this.shop.setHorse(h, false); }

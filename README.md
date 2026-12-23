@@ -31,7 +31,7 @@ npm test
 
 `PORT=8080 npm start` changes the port. The server prints an address for other machines on your network; they can join online games through it. To play over the internet, run the same Node process on any host that allows WebSockets.
 
-The first visit loads twice: once for the intro tape, so it plays without a stutter, and once for everything else before the title. After that the game keeps its files on your machine and starts in a few seconds. Songs are saved in the background while you play, about 290 MB in all. A new build only fetches what changed. This needs `npm start` and either `localhost` or HTTPS; over plain HTTP on a local network the browser's ordinary cache is used instead.
+The first visit loads the intro tape and its song in full, so neither stutters. The rest arrives quietly while the tape plays, so the tape cuts straight to the title with the music still going. Skip the tape early and there is a short second load for the menus. After that the game keeps its files on your machine and starts in a few seconds. Songs are saved in the background while you play, about 290 MB in all. A new build only fetches what changed. This needs `npm start` and either `localhost` or HTTPS; over plain HTTP on a local network the browser's ordinary cache is used instead.
 
 ## Controls
 

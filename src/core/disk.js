@@ -15,7 +15,8 @@ export async function keep(want, progress = () => {}, { lanes = 6, stop = () => 
   if (!(await cacheOn())) return progress(1); const F = await listing(); if (!F) return progress(1);
   let have = new Set(); try { have = new Set((await (await caches.open('tony-files')).keys()).map((q) => { const u = new URL(q.url); return u.pathname + u.search; })); } catch {}
   const L = Object.entries(F).filter(([p, [h]]) => want(p) && !have.has(`${asset(p.slice(1))}?v=${h}`)), all = L.reduce((n, [, [, b]]) => n + b, 0) || 1; let got = 0; if (!L.length) return progress(1); progress(0);
-  await Promise.all(Array.from({ length: lanes }, async () => { while (L.length && !stop()) { const [p, [, b]] = L.shift(); try { await (await fetch(asset(p.slice(1)), { priority: 'low' })).arrayBuffer(); } catch {} got += b; progress(got / all); } }));
+  const open = typeof lanes === 'function' ? lanes : () => lanes; // how many at once may change while it runs
+  await Promise.all(Array.from({ length: 8 }, async (_, i) => { while (L.length && !stop()) { if (i >= open()) { await new Promise((r) => setTimeout(r, 150)); continue; } const [p, [, b]] = L.shift(); try { await (await fetch(asset(p.slice(1)), { priority: 'low' })).arrayBuffer(); } catch {} got += b; progress(got / all); } }));
 }
 // ------------------------------------------------------------------ generated things
 // The built worker's file name carries a hash of the generator code, so a new recipe never reads an old result. In development nothing is stored.

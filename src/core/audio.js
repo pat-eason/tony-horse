@@ -76,8 +76,11 @@ class Sound {
   get song() { return SONGS[this.idx]; }
   emit() { this._dust(); for (const f of this.on) f(this.song); }
   start(i) { this.unlock(); if (i !== undefined) this.idx = (i + SONGS.length) % SONGS.length; const u = asset(`music/${this.song.file}.mp3`); if (!this.el.src.endsWith(u)) this.el.src = u; this.el.play().then(() => { this.playing = true; this.emit(); }).catch(() => { this.playing = false; }); this.playing = true; this.emit(); }
+  first() { return SONGS.findIndex((_, k) => !this.off.has(k)); }
+  /** the file it will open with, so it can be here before the tape starts and nothing can make it stall */
+  opener() { const i = this.first(); return i < 0 ? '' : `/music/${SONGS[i].file}.mp3`; }
   /** the tape always opens on Superstallion, or on the first song they have left switched on */
-  open() { this.unlock(); const i = SONGS.findIndex((_, k) => !this.off.has(k)); if (i >= 0) this.start(i); else { this.playing = false; this.emit(); } }
+  open() { this.unlock(); const i = this.first(); if (i >= 0) { this.start(i); try { this.el.currentTime = 0; } catch { /* not loaded yet, so it is at the start anyway */ } } else { this.playing = false; this.emit(); } }
   /** carry on with the current song; if nothing has played yet, open the tape */
   resume() { if (!this.el?.src || this.off.has(this.idx)) this.open(); else this.start(this.idx); }
   toggle() { if (!this.el?.src) return this.open(); if (this.el.paused) { this.el.play().catch(() => {}); this.playing = true; } else { this.el.pause(); this.playing = false; } this.emit(); }
