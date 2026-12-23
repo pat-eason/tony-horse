@@ -28,4 +28,4 @@ $('#shut').onclick = () => { A.pause(); bar.hidden = true; document.body.classLi
 A.onplay = () => { bar.hidden = false; document.body.classList.add('playing'); document.dispatchEvent(new Event('song')); paint(); }; A.onpause = paint; A.ontimeupdate = A.onloadedmetadata = clock; A.onplaying = () => { misses = 0; }; A.onended = next;
 A.onerror = () => { paint(); $('#oops').textContent = 'That song would not load. '; if (++misses < 3) setTimeout(() => { if (A.error) next(); }, 1500); }; document.addEventListener('trailer', () => A.pause()); // one sound at a time
 if ('mediaSession' in navigator) for (const [k, f] of [['play', start], ['pause', () => A.pause()], ['nexttrack', next], ['previoustrack', prev], ['seekto', (e) => { A.currentTime = e.seekTime; }]]) try { navigator.mediaSession.setActionHandler(k, f); } catch { /* not in this browser */ }
-card(SONGS[0]); paint(); clock(); root.classList.add('ready'); dispatchEvent(new Event('resize')); // the page is taller now
+card(SONGS[0]); paint(); clock(); dispatchEvent(new Event('resize')); // in case the page is a little taller now
