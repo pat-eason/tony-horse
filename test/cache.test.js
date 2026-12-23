@@ -5,9 +5,9 @@ test('the file list follows the content of each file and nothing else', () => {
   assert.deepEqual(Object.keys(A).sort(), ['/sfx/vo/b.mp3', '/tex/a.jpg']); assert.equal(A['/tex/a.jpg'][1], 3); assert.notEqual(A['/tex/a.jpg'][0], B['/tex/a.jpg'][0]); assert.equal(A['/sfx/vo/b.mp3'][0], B['/sfx/vo/b.mp3'][0]); for (const d of [a, b]) fs.rmSync(d, { recursive: true });
 });
 /** run the real service worker against a pretend network */
-const boot = (net) => {
+const boot = (net, base = '/') => {
   const on = {}, C = new Map(), log = [], key = (q) => new URL(typeof q === 'string' ? q : q.url, 'http://h').href, cache = { match: async (q) => C.get(key(q))?.clone(), put: async (q, r) => { C.set(key(q), r); }, keys: async () => [...C.keys()].map((url) => ({ url })), delete: async (q) => C.delete(key(q)) };
-  const box = { URL, Response, Map, Date, Promise, String, Math, JSON, decodeURIComponent, location: { origin: 'http://h' }, caches: { open: async () => cache }, clients: { claim: async () => {} }, skipWaiting() {}, addEventListener: (n, f) => { on[n] = f; }, fetch: async (q) => { const p = new URL(typeof q === 'string' ? q : q.url, 'http://h').pathname; log.push(p); const b = net[p]; return b === undefined ? new Response('', { status: 404 }) : new Response(b, { headers: { 'Content-Type': b[0] === '{' ? 'application/json' : 'text/plain' } }); } };
+  const box = { URL, Response, Map, Date, Promise, String, Math, JSON, decodeURIComponent, location: { origin: 'http://h', href: `http://h${base}sw.js` }, caches: { open: async () => cache }, clients: { claim: async () => {} }, skipWaiting() {}, addEventListener: (n, f) => { on[n] = f; }, fetch: async (q) => { const p = new URL(typeof q === 'string' ? q : q.url, 'http://h').pathname; log.push(p); const b = net[p]; return b === undefined ? new Response('', { status: 404 }) : new Response(b, { headers: { 'Content-Type': b[0] === '{' ? 'application/json' : 'text/plain' } }); } };
   vm.runInNewContext(fs.readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8'), box); const get = async (p, range) => { let out; on.fetch({ request: { url: 'http://h' + p, method: 'GET', headers: { get: (n) => (n === 'range' ? range || null : null) } }, respondWith: (r) => { out = r; }, waitUntil: () => {} }); return out && await out; }; const activate = async () => { let w; on.activate({ waitUntil: (q) => { w = q; } }); await w; }; return { get, activate, log, C };
 };
 test('a file is downloaded once, then served from this machine', async () => {
@@ -20,4 +20,8 @@ test('a changed file replaces its old copy, and pages and rooms are left alone',
 });
 test('a server that has no file list gets its files served straight through', async () => {
   const s = boot({ '/files.json': '<!doctype html>', '/tex/a.jpg': 'one' }); await s.get('/tex/a.jpg'); await s.get('/tex/a.jpg'); assert.equal(s.log.filter((p) => p === '/tex/a.jpg').length, 2); assert.equal(s.C.size, 0);
+});
+test('the cache works, and minds its own business, when the game is hosted under a folder', async () => {
+  const s = boot({ '/tony-horse/files.json': JSON.stringify({ files: { '/tex/a.jpg': ['h1', 5] } }), '/tony-horse/tex/a.jpg': 'hello' }, '/tony-horse/'); await s.activate(); for (let i = 0; i < 2; i++) assert.equal(await (await s.get('/tony-horse/tex/a.jpg')).text(), 'hello');
+  assert.equal(s.log.filter((p) => p === '/tony-horse/tex/a.jpg').length, 1); assert.equal(await s.get('/tex/a.jpg'), undefined); assert.equal(await s.get('/other/tex/a.jpg'), undefined);
 });

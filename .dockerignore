@@ -1,0 +1,14 @@
+**
+!package.json
+!package-lock.json
+!index.html
+!src/
+!src/**
+!server/
+!server/**
+!test/
+!test/**
+!tools/
+!tools/files.mjs
+!public/
+!public/**

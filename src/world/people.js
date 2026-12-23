@@ -1,5 +1,6 @@
 // The humans. Photo-textured, rigged bodies (tools/models/people.py -> public/models/people/*.glb) posed by aiming limbs, so any pose blends into any other.
 // Directions are in the person's own space: +Z is where they face, +X is their left.
+import { asset } from '../core/asset.js';
 import * as THREE from 'three'; import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'; import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'; import { dynMaterial } from '../core/dynlight.js'; import { wrapPi, clamp } from '../core/util.js';
 export const PEDS = Array.from({ length: 17 }, (_, i) => 'ped' + i), EVERYONE = [...PEDS, 'farmer', 'guard', 'filmer'];
 /** who lives where. Twenty people in the game, nine or ten to a stage, so nobody meets their own twin */
@@ -13,7 +14,7 @@ let NOW = PEDS;
 export const castStage = (items, id) => { NOW = CAST[id] || PEDS; let i = 0; for (const it of items) if ((it.kind === 'npc' || it.seat) && !it.who && !it.farmer) it.who = NOW[i++ % NOW.length]; };
 export const extra = (i) => NOW[i % NOW.length];
 const LIB = {}, WAIT = {}, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), PI = Math.PI;
-export const loadPeople = (ids) => Promise.all([...new Set(ids)].map((id) => WAIT[id] ||= new GLTFLoader().loadAsync(`/models/people/${id}.glb`).then((g) => { LIB[id] = g.scene; }).catch((e) => { console.warn('person', id, e.message); })));
+export const loadPeople = (ids) => Promise.all([...new Set(ids)].map((id) => WAIT[id] ||= new GLTFLoader().loadAsync(asset(`models/people/${id}.glb`)).then((g) => { LIB[id] = g.scene; }).catch((e) => { console.warn('person', id, e.message); })));
 /** which bodies a stage's cast needs */
 export const castOf = (items) => items.flatMap((i) => (i.kind === 'npc' ? [bodyOf(i)] : i.kind === 'camera' ? ['filmer'] : i.kind === 'segway' ? ['guard'] : i.kind === 'mannequin' ? ['mannequin'] : ['carousel', 'ferris', 'chairlift'].includes(i.kind) ? NOW.slice(0, 6) : i.seat ? [bodyOf(i)] : []));
 export const bodyOf = (it) => it.who || (it.farmer ? 'farmer' : extra(it.v ?? 0));

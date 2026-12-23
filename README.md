@@ -211,3 +211,17 @@ The music, voices, some sound effects and the reference pictures behind the peop
 - 3D models used for comparison only: [Poly Haven horse head](https://polyhaven.com/a/horse_head), [Poly Haven horse statue](https://polyhaven.com/a/horse_statue_01), and the three.js example horse
 
 No photographs, models or logos from these references are included in the game. The brands, bands and characters are parodies and are not affiliated with or endorsed by Activision, Tony Hawk or any company or artist they poke fun at.
+
+## Deploy
+
+The hosted game lives at [apps.pateason.dev/tony-horse/](https://apps.pateason.dev/tony-horse/).
+One Docker container serves the built game and the multiplayer relay, behind the shared Caddy
+proxy from `droplet-infra`. GitHub Actions builds and tests the image on pull requests; pushes to
+`main` (and manual runs on `main`) also send it to the droplet over SSH and publish the route.
+
+Repository secrets: `DROPLET_HOST`, `DROPLET_USER`, `DROPLET_SSH_KEY`, `DROPLET_KNOWN_HOSTS` and,
+optionally, `DROPLET_SSH_PORT`.
+
+Rooms are kept in memory, so a redeploy ends any matches in progress.
+
+Anything fetched from `public/` must go through `asset()` in `src/core/asset.js`, or it will 404 under `/tony-horse/`.

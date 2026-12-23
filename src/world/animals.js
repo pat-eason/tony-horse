@@ -1,8 +1,9 @@
 // Farm animals (tools/models/animals.py -> public/models/animals): one skinned body each, plus a light one for far away.
+import { asset } from '../core/asset.js';
 import * as THREE from 'three'; import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'; import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'; import { dynMaterial } from '../core/dynlight.js'; import { damp, clamp, wrapPi } from '../core/util.js';
 const LIB = {}, WAIT = {}, ID = { cow: ['cow', 'cow2'], pig: ['pig'], chicken: ['hen2', 'hen', 'hen3'] }, X = new THREE.Vector3(1, 0, 0), q1 = new THREE.Quaternion(), e1 = new THREE.Euler(0, 0, 0, 'YXZ');
 export const beastOf = (it) => { const L = ID[it.kind]; return L && L[(it.v || 0) % L.length]; };
-export const loadAnimals = (items) => Promise.all([...new Set(items.map(beastOf).filter(Boolean))].map((id) => WAIT[id] ||= new GLTFLoader().loadAsync(`/models/animals/${id}.glb`).then((g) => { LIB[id] = g.scene; }).catch((e) => console.warn('animal', id, e.message))));
+export const loadAnimals = (items) => Promise.all([...new Set(items.map(beastOf).filter(Boolean))].map((id) => WAIT[id] ||= new GLTFLoader().loadAsync(asset(`models/animals/${id}.glb`)).then((g) => { LIB[id] = g.scene; }).catch((e) => console.warn('animal', id, e.message))));
 // stride: metres per full step. amp: leg swing. feed: how far neck, head and body tip down to eat
 const GAIT = { cow: { stride: 1.5, amp: 0.36, feed: [0.92, 0.32, 0], fix: [5, 9], up: [4, 8] }, pig: { stride: 0.85, amp: 0.46, feed: [0.3, 0.26, 0.03], fix: [3, 6], up: [2, 5] }, hen: { stride: 0.34, amp: 0.6, feed: [1.15, 0.45, 0.42], fix: [0.5, 1.6], up: [0.8, 3] } };
 const LEGS = [['hleg_l', 'hshin_l', 0, 0], ['fleg_l', 'fshin_l', 0.25, 1], ['hleg_r', 'hshin_r', 0.5, 0], ['fleg_r', 'fshin_r', 0.75, 1]];

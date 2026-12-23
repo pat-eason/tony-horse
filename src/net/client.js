@@ -1,7 +1,8 @@
 // Thin WebSocket client for the room server. Every handler gets the raw message.
+import { asset } from '../core/asset.js';
 export class Net {
   constructor() { this.subs = new Set(); this.room = null; this.id = 0; this.ready = null; }
-  connect() { if (this.ws && this.ws.readyState < 2) return this.ready; const ws = this.ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`); this.ready = new Promise((ok, no) => { ws.onopen = () => ok(); ws.onerror = () => no(new Error('offline')); }); this.ready.catch(() => {}); ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.t === 'you') this.id = m.id; if (m.t === 'room') this.room = m; for (const f of [...this.subs]) f(m); }; ws.onclose = () => { this.room = null; for (const f of [...this.subs]) f({ t: 'closed' }); }; return this.ready; }
+  connect() { if (this.ws && this.ws.readyState < 2) return this.ready; const ws = this.ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${asset('ws')}`); this.ready = new Promise((ok, no) => { ws.onopen = () => ok(); ws.onerror = () => no(new Error('offline')); }); this.ready.catch(() => {}); ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.t === 'you') this.id = m.id; if (m.t === 'room') this.room = m; for (const f of [...this.subs]) f(m); }; ws.onclose = () => { this.room = null; for (const f of [...this.subs]) f({ t: 'closed' }); }; return this.ready; }
   send(m) { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(m)); }
   sub(f) { this.subs.add(f); return () => this.subs.delete(f); }
   get host() { return this.room?.host === this.id; }

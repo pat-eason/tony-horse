@@ -1,4 +1,5 @@
 // Everything you hear: one-shots, loops, layered landings, the jukebox, and the horses' voices.
+import { asset } from './asset.js';
 import { LOOSE } from '../world/matinfo.js'; import { SONGS } from '../data/songs.js'; import { store, clamp, pick } from './util.js';
 const NAMES = 'land_clean1 land_clean2 land_clean3 land_perfect land_sketchy land_dirt land_wood land_metal bank1 bank2 bank3 tick special pickup goal ui_move ui_ok ui_back spray beep pop bail hoof_hard hoof_dirt grind_metal grind_wood whinny panic snort cheer ooh ufo glass smash moo chicken horn crane boing zap inflate whoosh splash choir amb_farm amb_school amb_city amb_beach amb_mall amb_track amb_ski amb_factory pony_laugh pony_squeal airhorn wub hitmarker ohh'.split(' ');
 const FORM = { a: [820, 1250], o: [520, 900], e: [580, 1850], i: [360, 2200], u: [380, 820], y: [400, 1900] };
@@ -12,7 +13,7 @@ class Sound {
     const len = C.sampleRate * 1.3, ir = C.createBuffer(2, len, C.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3.2; } this.verb = C.createConvolver(); this.verb.buffer = ir; this.wet = g(0.16, this.verb); this.verb.connect(this.world);
     this.el = new Audio(); this.el.preload = 'auto'; this.el.crossOrigin = 'anonymous'; const src = C.createMediaElementSource(this.el); this.an = C.createAnalyser(); this.an.fftSize = 512; this.fd = new Uint8Array(256); src.connect(this.an); this.hifi = g(1, this.duck); this.an.connect(this.hifi); this._boombox(g); this.el.addEventListener('ended', () => this.next(1, true)); this.el.addEventListener('error', () => { this.playing = false; });
     document.addEventListener('visibilitychange', () => { if (document.hidden) C.suspend(); else C.resume(); });
-    return this.loading = Promise.all(NAMES.map(async (n) => { try { const r = await fetch(`/sfx/${n}.mp3`); this.buf[n] = await C.decodeAudioData(await r.arrayBuffer()); } catch { /* one missing sound is not fatal */ } })).then(() => { this.ready = true; if (this.wantVox) this.loadVoices(this.wantVox); if (this.wantAmb) { const a = this.wantAmb; this.wantAmb = null; this.ambience(a); } });
+    return this.loading = Promise.all(NAMES.map(async (n) => { try { const r = await fetch(asset(`sfx/${n}.mp3`)); this.buf[n] = await C.decodeAudioData(await r.arrayBuffer()); } catch { /* one missing sound is not fatal */ } })).then(() => { this.ready = true; if (this.wantVox) this.loadVoices(this.wantVox); if (this.wantAmb) { const a = this.wantAmb; this.wantAmb = null; this.ambience(a); } });
   }
   setVol(k, v) { this.vol[k] = clamp(v); store.set('vol', this.vol); if (this.ctx) (k === 'sfx' ? this.sfx : this.mus).gain.setTargetAtTime(this.vol[k], this.ctx.currentTime, 0.03); }
   /** o: vol, rate, pan, var (random pitch), gap (min seconds between repeats), dry */
@@ -23,7 +24,7 @@ class Sound {
   /** fetch the recorded voices a stage needs and drop the rest. Half-rate mono: speech does not miss the top octave, memory does */
   async loadVoices(ids) {
     const V = this.vox ||= {}; for (const k of Object.keys(V)) if (!ids.includes(k)) delete V[k]; if (!this.ctx) { this.wantVox = ids; return; }
-    for (const id of ids) if (!V[id]) try { const b = await (await fetch(`/sfx/vo/${id}.mp3`)).arrayBuffer(); V[id] = await new OfflineAudioContext(1, 1, 24000).decodeAudioData(b); } catch { /* they mime */ }
+    for (const id of ids) if (!V[id]) try { const b = await (await fetch(asset(`sfx/vo/${id}.mp3`))).arrayBuffer(); V[id] = await new OfflineAudioContext(1, 1, 24000).decodeAudioData(b); } catch { /* they mime */ }
   }
   /** one recorded line. cue: [start, length] in seconds */
   vo(id, cue, o = {}) {
@@ -74,7 +75,7 @@ class Sound {
   // ---- jukebox
   get song() { return SONGS[this.idx]; }
   emit() { this._dust(); for (const f of this.on) f(this.song); }
-  start(i) { this.unlock(); if (i !== undefined) this.idx = (i + SONGS.length) % SONGS.length; const u = `/music/${this.song.file}.mp3`; if (!this.el.src.endsWith(u)) this.el.src = u; this.el.play().then(() => { this.playing = true; this.emit(); }).catch(() => { this.playing = false; }); this.playing = true; this.emit(); }
+  start(i) { this.unlock(); if (i !== undefined) this.idx = (i + SONGS.length) % SONGS.length; const u = asset(`music/${this.song.file}.mp3`); if (!this.el.src.endsWith(u)) this.el.src = u; this.el.play().then(() => { this.playing = true; this.emit(); }).catch(() => { this.playing = false; }); this.playing = true; this.emit(); }
   /** the tape always opens on Superstallion, or on the first song they have left switched on */
   open() { this.unlock(); const i = SONGS.findIndex((_, k) => !this.off.has(k)); if (i >= 0) this.start(i); else { this.playing = false; this.emit(); } }
   /** carry on with the current song; if nothing has played yet, open the tape */
