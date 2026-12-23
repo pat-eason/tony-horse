@@ -1,6 +1,6 @@
 name: Desktop app
 
-# Builds the desktop apps with the whole game inside, starts each one to see that it runs, and publishes them as a GitHub release, with the soundtrack as a zip beside them.
+# Builds the desktop apps with the whole game inside, starts each one to see that it runs, and publishes them as a GitHub release.
 # The Mac app is signed and checked by Apple (notarization) with the same secret names as Farthing:
 #   APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID
 #   - push a v* tag       -> build and publish that version. Without all six secrets the release stays a draft
@@ -156,13 +156,9 @@ jobs:
         if: always()
         with: { name: picture-linux, path: start-linux.png, if-no-files-found: ignore }
 
-  soundtrack:
-    needs: check
-    uses: ./.github/workflows/soundtrack.yml
-
   publish:
     if: github.ref_type == 'tag'
-    needs: [mac, windows, linux, soundtrack]
+    needs: [mac, windows, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -180,6 +176,5 @@ jobs:
           printf '%s\n' "The whole game in one download: every stage, song and horse is inside. Only online rooms use the internet." "" \
             "- **Mac** (Apple Silicon): open \`Tony-Horse-mac.dmg\` and drag the game to Applications. $MAC" \
             "- **Windows** (64-bit): unpack \`Tony-Horse-windows.zip\` and open \`tony-horse.exe\`. It is not signed, so Windows may show a warning first: choose More info, then Run anyway." \
-            "- **Linux** (64-bit): install \`Tony-Horse-linux.deb\` on Debian, Ubuntu or Mint. Elsewhere, unpack \`Tony-Horse-linux.tar.gz\` and run \`tony-horse\`." \
-            "- **Soundtrack**: \`Tony-Horse-soundtrack.zip\` has every song as an mp3 with its cover and lyrics, plus a playlist in game order." > notes.md
+            "- **Linux** (64-bit): install \`Tony-Horse-linux.deb\` on Debian, Ubuntu or Mint. Elsewhere, unpack \`Tony-Horse-linux.tar.gz\` and run \`tony-horse\`." > notes.md
           gh release create "$GITHUB_REF_NAME" --title "Tony Horse's Pro Gaiter $GITHUB_REF_NAME" --verify-tag --notes-file notes.md $D ship/*

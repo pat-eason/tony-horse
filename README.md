@@ -210,7 +210,7 @@ Forty-two songs by twenty-eight bands from thirty-one albums, each 2.5 to 4 minu
 
 - `src/data/songs.js` holds the lyrics, timings and the prompt behind each recording.
 - The recordings carry their own title, artist, album, year, lyrics and cover. After adding a song, run `node tools/tag-songs.mjs`; it never touches the sound.
-- `.github/workflows/soundtrack.yml` zips the whole soundtrack, and every release carries it as `Tony-Horse-soundtrack.zip`, linked from the front page. ElevenLabs' [music terms](https://elevenlabs.io/music-terms) (4.2) want written permission before a collection of songs is offered for download.
+- `node tools/album.mjs <folder>` gathers the songs into an album folder for yourself. It is not offered for download: ElevenLabs' [music terms](https://elevenlabs.io/music-terms) (4.2) want written permission before a collection of songs is.
 - `src/data/bands.js` is the catalogue: each band's sound, themes, albums and things it would never do, so a new song can sit next to its old ones.
 
 The music, voices, some sound effects and the reference pictures behind the people, farm animals and surfaces were generated with ElevenLabs, the earliest effects on its free plan and the rest on a paid one. Check its current licence terms before selling the game. `tools/licenses.mjs` writes `licenses.txt`, the credits and licences of the fonts and libraries, into every build.
