@@ -1,6 +1,6 @@
 // Coat shader: patterns are evaluated in rest-pose object space, so they stick to the body and never need UVs.
 import * as THREE from 'three';
-import { patchAmbient } from '../core/dynlight.js';
+import { patchAmbient } from '../core/dynlight.js'; import { addFur } from './fur.js';
 
 export const PATTERNS = ['Solid', 'Pinto', 'Appaloosa', 'Dapple', 'Zebra', 'Holstein', 'Leopard', 'Tiger', 'Camo', 'Hot Rod Flames', 'Galaxy', 'Checkerboard', 'Argyle', 'Tie-Dye', 'Chrome', 'Solid Gold', 'Trojan Wood', 'Skeleton', 'Lava', 'Circuit'];
 export const BLAZES = ['None', 'Star', 'Stripe', 'Blaze', 'Bald Face', 'Lightning'];
@@ -21,7 +21,11 @@ vec3 coat(out float metal,out float rough,out vec3 glowC){
  if(pat==1.){float n=fbm(p*2.6+3.);c=mix(uBase,uSecond,smoothstep(.49,.51,n));}
  else if(pat==2.){vec2 w=cell(p*11.);float r=smoothstep(.1,-.5,p.z);float sp=smoothstep(.36,.30,w.x)*step(.35,w.y);c=mix(uBase,uSecond,r*(1.-sp));}
  else if(pat==3.){vec2 w=cell(p*8.);c=mix(uSecond,uBase,smoothstep(.1,.62,w.x)*.75+.25*fbm(p*5.));c=mix(c,uPoint,leg*.8);}
- else if(pat==4.){float a=p.z*(p.y>1.45?-6.:9.)+p.y*(p.y>1.45?9.:3.)+fbm(p*2.)*3.2;if(p.y<.95)a=p.y*26.+fbm(p*3.)*2.;c=mix(uBase,uSecond,smoothstep(-.12,.12,sin(a*2.2)));}
+ else if(pat==4.){float bend=p.y-uRef.x-1.43;
+  float a=p.z*9.+p.y*3.-6.5*(bend+sqrt(bend*bend+.008))*smoothstep(.06,.62,p.z)+fbm(p*2.)*3.2; 
+  float legMix=1.-smoothstep(.63,.94,p.y-uRef.x);
+  a+=legMix*((p.y-uRef.x-.94)*23.-9.*(p.z-(p.z>0.?.45:-.77)));
+  c=mix(uBase,uSecond,smoothstep(-.12,.12,sin(a*2.2)));}
  else if(pat==5.){float n=fbm(p*vec3(2.2,1.9,1.9)+11.);c=mix(uBase,uSecond,smoothstep(.50,.515,n));}
  else if(pat==6.){vec2 w=cell(p*13.);float r=smoothstep(.42,.38,w.x),i=smoothstep(.24,.2,w.x);c=mix(uBase,uSecond,r-i*.75);}
  else if(pat==7.){float a=p.z*11.+fbm(p*vec3(3.,5.,3.))*6.;float s=smoothstep(.35,.6,sin(a*1.7))*smoothstep(-.3,.6,fbm(p*4.)-.2+p.y*.2);c=mix(uBase,uSecond,s);}
@@ -55,9 +59,15 @@ vec3 coat(out float metal,out float rough,out vec3 glowC){
   if(b==5.)w=smoothstep(.022,.016,abs(p.x+.03*sign(sin(dz*30.))*fract(dz*9.55)*1.6-.02))*step(dz,.38);
   c=mix(c,vec3(.95,.94,.91),w*front);
  }
- if(vPart>1.5)c=mix(c*.8,vec3(.16,.105,.085),.55+.25*fur);else if(vPart>.5&&pat<14.)c=mix(c,uPoint,.35*uPoints);
- float mz=smoothstep(uRef.z+.36,uRef.z+.47,p.z)*step(uRef.y-.62,p.y);if(pat<14.)c=mix(c,vec3(.05,.036,.034)+c*.18,mz*.82);c*=1.-smoothstep(.046,.026,length(vec3(abs(p.x)-uEye.x,p.y-uEye.y,p.z-uEye.z)))*.8;c*=1.-smoothstep(.024,.013,length(vec3((abs(p.x)-uNos.x)*.8,p.y-uNos.y,(p.z-uNos.z)*1.1)))*.93;
- if(metal<.5){c*=.93+.14*fur;rough=max(rough,.45)+(fur-.5)*.14+mz*.08;if(vPart>.5)rough=.85;} {float mo=smoothstep(.35,.75,vMo);c=mix(c,vec3(.21,.045,.05),mo);rough=mix(rough,.34,mo);} 
+ if(vPart>1.5)c=mix(c*.8,vec3(.28,.18,.10),.13+.75*vn(p*vec3(510.,53.,480.)));else if(vPart>.5&&pat<14.)c=mix(c,uPoint,.35*uPoints*smoothstep(.067,.14,p.y-uRef.y));
+ vec2 head=vec2(p.y-uRef.y-.02,p.z-uRef.z)/((uNos.z-uRef.z)/.446);
+ float q=dot(head,vec2(-.6418,.7669)), hp=dot(head,vec2(.7669,.6418));
+ float eu=(p.z-uEye.z)*.94-(abs(p.x)-uEye.x)*.34, ev=p.y-uEye.y+.16*eu+10.*eu*eu;
+ float fold=exp(-pow(abs(ev-.017)*365.,2.))+.45*exp(-pow(abs(ev-.024)*440.,2.));
+ c*=1.-.44*fold*smoothstep(.031,.012,abs(eu))*smoothstep(.06,.09,abs(p.x));
+ float mz=smoothstep(.403,.555,q)*smoothstep(-.26,-.14,hp)*smoothstep(.15,.22,head.y);if(pat<14.)c=mix(c,vec3(.05,.036,.034)+c*.18,mz*.82);c*=1.-smoothstep(.042,.014,length(vec3(abs(p.x)-uEye.x,p.y-uEye.y,p.z-uEye.z)))*.47;c*=1.-smoothstep(.044,.017,length(vec3((abs(p.x)-uNos.x)*.44,(p.y-uNos.y)*.65,(p.z-uNos.z)*1.25)))*.63;
+ if(pat<14.)c*=1.-.44*smoothstep(.006,.001,abs(hp+.061-.064*(q-.44)))*smoothstep(.423,.454,q)*smoothstep(.617,.583,q)*step(.23,head.y);
+ if(metal<.5){c*=.93+.14*fur;rough=max(rough,.45)+(fur-.5)*.14+mz*.08;if(vPart>.5)rough=.85;} {float mo=smoothstep(.35,.75,vMo);c=mix(c,vec3(.089,.014,.019),mo);rough=mix(rough,.34,mo);} 
  if(metal<.5){float dk=smoothstep(.075,.05,abs(p.x))*smoothstep(-.925,-.965,p.z+(vn(p*60.)-.5)*.03)*step(1.12,p.y-uRef.x);c=mix(c,uHair*(.6+.6*vn(p*vec3(300.,20.,60.))),dk);}
  c=mix(c,vec3(.26,.17,.10),uDirt*smoothstep(.45,.6,fbm(p*6.)+.2-leg*-.2)); return c;}
 `;
@@ -85,14 +95,14 @@ export function coatMaterial() {
       .replace('#include <color_fragment>', 'float cMetal,cRough; vec3 cGlow; diffuseColor.rgb = coat(cMetal,cRough,cGlow); if(cMetal<.5) diffuseColor.rgb *= 1.-.42*diffuseColor.rgb; diffuseColor.rgb *= mix(vec3(1.), pow(vec3(clamp(vAO,.05,1.)),vec3(.95,1.08,1.15)), cMetal>.5?.5:.85);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         if(!(dot(normal,normal)>.5)) normal=normalize(vViewPosition);
-        vec3 fp; { fp = vRest.y<.95 ? vec3(vRest.x*230.,vRest.y*38.,vRest.z*230.) : vec3(vRest.x*230.,vRest.y*130.,vRest.z*38.); fp=fp.xzy*mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)+vec3(vn(vRest*31.),vn(vRest*29.+7.),vn(vRest*37.+3.))*7.; float fd = clamp(1.6-length(vViewPosition)*.16, 0., 1.); float hh = (vn(fp)*.0004 + fbm(vRest*24.)*.0004 + (fd>.02&&vPart<.5?veins(vRest)*.00115*uLean:0.))*(cMetal>.5?0.:1.)*fd; vec3 sx=dFdx(vViewPosition), sy=dFdy(vViewPosition); vec3 r1=cross(sy,normal), r2=cross(normal,sx); float dt=dot(sx,r1)*faceDirection; vec3 gr=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2); vec3 nb=abs(dt)*normal-gr; if(dot(nb,nb)>1e-24) normal=normalize(nb); }`)
+        vec3 fp; { fp = vRest.y<.95 ? vec3(vRest.x*230.,vRest.y*38.,vRest.z*230.) : vec3(vRest.x*230.,vRest.y*130.,vRest.z*38.); fp=fp.xzy*mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)+vec3(vn(vRest*31.),vn(vRest*29.+7.),vn(vRest*37.+3.))*.32; float fd = clamp(1.6-length(vViewPosition)*.16, 0., 1.); float hh = (vn(fp)*.00014 + fbm(vRest*24.)*.00014 + (fd>.02&&vPart<.5?veins(vRest)*.00063*uLean:0.))*(cMetal>.5?0.:1.)*fd; vec3 sx=dFdx(vViewPosition), sy=dFdy(vViewPosition); vec3 r1=cross(sy,normal), r2=cross(normal,sx); float dt=dot(sx,r1)*faceDirection; vec3 gr=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2); vec3 nb=abs(dt)*normal-gr; if(dot(nb,nb)>1e-24) normal=normalize(nb); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = cRough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = cMetal;')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += cGlow;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + SHEEN);
   };
-  patchAmbient(m); m.customProgramCacheKey = () => 'coat4'; return m;
+  patchAmbient(m); m.customProgramCacheKey = () => 'coat4'; return addFur(m);
 }
 export function applyCoat(m, cfg, J) {
   const u = m.userData.u; u.uBase.value.set(cfg.coat); u.uSecond.value.set(cfg.coat2); u.uPoint.value.set(cfg.points); u.uHair.value.set(cfg.hair || cfg.points);
-  u.uLean.value = cfg.pony || cfg.id === 'mini' || cfg.shape?.barrel > 1.1 ? 0 : 1; u.uPat.value = cfg.pattern; u.uPoints.value = cfg.pointsOn ? 1 : 0; u.uSocks.value = cfg.socks; u.uBlaze.value = cfg.blaze;
+  u.uFur.value = cfg.pony || cfg.id === 'mini' ? 1.5 : 1; u.uLean.value = cfg.pony || cfg.id === 'mini' || cfg.shape?.barrel > 1.1 ? 0 : 1; u.uPat.value = cfg.pattern; u.uPoints.value = cfg.pointsOn ? 1 : 0; u.uSocks.value = cfg.socks; u.uBlaze.value = cfg.blaze;
   u.uEye.value.set(...J.eyeS); u.uNos.value.set(...J.nosS); u.uRef.value.set(J.root[1] - 1.30, J.head[1] - 0.02, J.head[2], J.head[1] + 0.1);
 }

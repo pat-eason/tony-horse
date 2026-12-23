@@ -31,6 +31,7 @@ function build(B) {
   B.ramp(35.4, 0, 11, 4, 2.7, 7, 0, 'packsnow', { side: 'snow', tint: [0.92, 0.97, 1.05] }); B.box(35.4, 2.68, 14.46, 4, 0.03, 0.12, 'paintmetal', { ...X, tint: [0.9, 0.3, 0.12] });
   // the big line: straight down the lift side, up the snow bank, onto the lodge roof
   B.ramp(48.2, 0, 20, 7.4, 7.9, 19, 0, 'packsnow', { side: 'snow', deck: 12, top: 'snow' });
+  { const x = 44.47; B.quad([x, 7.85, 50.2], [x, 7.85, 44.8], [x, 9.55, 47.3], [x, 9.55, 47.7], 'logs'); B.box(44.46, 0, 45.2, 0.16, 7.9, 11.6, 'snow'); } // the gable end above the snow bank, and the crack beside it
   // ---- village row
   [[-24, 'ponystable', 'skate_shop', 'SKI RENTALS (4 SKIS)', '#1c3f7a'], [-10, 'starbuckaroos', 'coffeehouse', 'HOT OATMEAL', '#4a2f1c'], [3.4, 'pawn', 'imports', 'LOST PROPERTY', '#5a1420']].forEach(([x, sg, ph, t, bg], i) => B.at(x, 0, 47, PI, () => { const w = 12.4, e = 4.4; B.box(0, 0, -6.4, w, e, 8.4, 'logs', { skip: 't' }); storefront(B, w, e, { style: i === 1 ? 'oak' : 'stone', photo: ph, sign: sg, neon: ['neonblue', 'neonorange', 'neonpink'][i], depth: 2 }); B.at(0, 0, -5, 0, () => gable(B, w, 11, 0, [[5.9, e - 0.1], [0, e + 4.8]], 'snow', i % 2 ? 'planks' : 'logs', { over: 0.9 })); B.grind([[-w / 2 - 0.9, e + 4.86, -5], [w / 2 + 0.9, e + 4.86, -5]], 'ledge', 'Snow-Capped Teeth'); B.sign(t, 0, e + 0.8, 0.62, 5.6, 0.7, 0, { fg: '#fff', bg, font: 'Anton' }); B.quad([-0.8, e + 1.9, 0.35 - 1.4], [0.8, e + 1.9, 0.35 - 1.4], [0.8, e + 2.0, 0.35 - 1.4], [-0.8, e + 2.0, 0.35 - 1.4], 'warmwin', X); }));
   // ---- square: fire, tubs, racks, snow people
@@ -55,6 +56,10 @@ function build(B) {
   B.gap('Cold Shoulder', 1000, [-18, -44, 9, 6, 9, 24], [-18, -34, 11, 11, 7, 11.4]); B.gap('Avalanche', 2500, [-28, -20, 8, 40, 1.4, 20], [-42, -14, 18, 52, -0.1, 4.8]); B.gap('Lodge Hop', 1500, [28, 47.5, 36, 20, 5, 22], [28, 30, 44, 14, -0.1, 1.2]); B.gap('Pond Skim', 900, [-12, 15, 30, 5, 0.3, 8], [-12, 39, 30, 5, -0.1, 1]); B.gap('Hot Tub Time Trot', 1200, [17, 27, 6, 5, 0.6, 8], [17, 35.6, 8, 4, 0.4, 1.4]);
   clutter(B, 'ski');
   bounds(B, -65, -65.6, 52, 65, 60);
+  // Wall notices
+  B.sign("BLUE RUN\nTHE LONG TROT", 12.98, 1.8, 44.0, 3, 1, -Math.PI / 2, { wall: 'logs', style: 'enamel', glow: true, fg: '#fff4d9', bg: '#164450' });
+  B.sign("ICE\nNO SHOES", 12.98, 1.5, 51.0, 3, 1.3, -Math.PI / 2, { wall: 'logs', style: 'safety', glow: true, fg: '#fff4d9', bg: '#164450' });
+  B.sign("LODGE HOURS\nFIRST TO LAST LIFT", 43.02, 1.6, 47.0, 3.6, 1.4, Math.PI / 2, { wall: 'logs', style: 'wood', glow: true, fg: '#fff4d9', bg: '#164450' });
 }
 export default {
   id: 'ski', name: 'Aspen Stables', place: 'Colto-rado', time: '10:22 AM', blurb: 'Fresh powder. Four left feet.', build, extent: { r: 94, cx: -4, cz: 0 }, killY: -9, amb: 'ski', intro: [[[26, 22, 20], [-8, 6, -30]], [[-50, 3.4, 40], [-50, 2, 0]], [[-6, 5, 10], [22, 4, 40]]],

@@ -21,7 +21,7 @@ export class Rider {
   get maxPush() { return 10.2 + 2.6 * st(this, 1) + (this.special ? 1.6 : 0); }
   get maxCrouch() { return 12.6 + 3.2 * st(this, 1) + (this.special ? 1.8 : 0); }
   spawn(s) {
-    this.home = s; this.pos.set(...s.pos); this.fwd.set(Math.sin(s.ry), 0, Math.cos(s.ry)); this.up.copy(Y); this.vup.copy(Y); this.vel.set(0, 0, 0); this.state = 'ground'; this.sw = false; this.swT = 0; this.trick = null; this.grab = null; this.spin = 0; this.spinV = 0; this.crouch = 0; this.landT = 9; this.air = 0; this.bal = { x: 0, v: 0, t: 0 }; this.lean = 0; this.push = 0; this.safe = { pos: this.pos.clone(), ry: s.ry }; this.vert = null; this.rail = null; this.combo.reset(); this._orient(1, true);
+    this.home = s; this.pos.set(...s.pos); this.fwd.set(Math.sin(s.ry), 0, Math.cos(s.ry)); this.up.copy(Y); this.vup.copy(Y); this.vel.set(0, 0, 0); this.state = 'ground'; this.sw = false; this.swT = 0; this.trick = null; this.grab = null; this.spin = 0; this.spinV = 0; this.crouch = 0; this.landT = 9; this.air = 0; this.bal = { x: 0, v: 0, t: 0 }; this.lean = 0; this.steer = 0; this.spinWait = null; this.push = 0; this.safe = { pos: this.pos.clone(), ry: s.ry }; this.vert = null; this.rail = null; this.combo.reset(); this._orient(1, true);
   }
   // ------------------------------------------------------------------ frame + input buffering
   frame(dt, pad) {
@@ -30,7 +30,8 @@ export class Rider {
     this.acc = Math.min(this.acc + dt, 0.1); while (this.acc >= H) { this.acc -= H; this.step(H); } this._av(dt);
   }
   _recent(seq, win = 0.55) { const h = this.hist, n = h.length; return n >= 2 && h[n - 1].d === seq[1] && h[n - 2].d === seq[0] && this.time - h[n - 2].t < win && this.time - h[n - 1].t < 0.35; }
-  _manualInput() { const h = this.hist, n = h.length; if (n < 2) return; const a = h[n - 2], b = h[n - 1]; if (b.t - a.t > 0.36) return; const u = (d) => d.includes('U'), d = (x) => x.includes('D'); if (u(a.d) && d(b.d)) this.buf.manual = 0.38, this.manNose = false; else if (d(a.d) && u(b.d)) this.buf.manual = 0.38, this.manNose = true; }
+  _manualInput() { const h = this.hist, n = h.length; if (n < 2) return; const a = h[n - 2], b = h[n - 1]; if (b.t - a.t > (this.state === 'manual' ? 0.16 : 0.36)) return; // mid-manual only a real flick counts, not a correction
+    const u = (d) => d.includes('U'), d = (x) => x.includes('D'); if (u(a.d) && d(b.d)) this.buf.manual = 0.38, this.manNose = false; else if (d(a.d) && u(b.d)) this.buf.manual = 0.38, this.manNose = true; }
   take(k) { if (this.buf[k] > 0) { this.buf[k] = 0; return true; } return false; }
   _special(btn) { if (!this.special) return null; const s = SPECIALS.find((q) => q.btn === btn && this._recent(q.seq)); if (s) this.hist.length = 0; return s; }
   /** the map ends here, whatever the collision thinks */
@@ -48,13 +49,12 @@ export class Rider {
   ground(dt) {
     const pad = this.pad, n = this.up; let s = this.vel.dot(this.fwd); const hold = pad.ollie, steep = n.y < 0.8;
     this.crouch = damp(this.crouch, hold ? 1 : 0, 14, dt);
-    const slow = clamp(Math.abs(s) / 5), turn = (3.3 - 1.25 * clamp(s / 14) + 0.5 * this.crouch) * -pad.x * (0.45 + 0.55 * slow); this.lean = damp(this.lean, pad.x * slow, 9, dt);
+    const slow = clamp(Math.abs(s) / 5), turn = (3.3 - 1.25 * clamp(s / 14) + 0.5 * this.crouch) * -(this.steer = damp(this.steer, pad.x, 16, dt)) * (0.45 + 0.55 * slow); this.lean = damp(this.lean, pad.x * slow, 9, dt);
     if (turn) this.fwd.applyAxisAngle(n, turn * dt);
     // propulsion
     const brake = pad.y < -0.55 && !this.crouchHold && this.landT > 0.3 && !hold, top = hold ? this.maxCrouch : this.maxPush; this.push = damp(this.push, 0, 5, dt);
     if (brake) s = Math.max(0, s - 17 * dt);
-    else if (!steep) { if (s < top) { const go = hold || pad.y > 0.3 || s > 1.2 || this.moved; if (go) { s = Math.min(top, s + (s < 6 ? 10.5 : hold ? 5 : 4) * dt); if (!hold) this.push = 1; } } else s = Math.max(top, s - 1.7 * dt); }
-    if (pad.y > 0.3 || hold) this.moved = true; if (brake && s === 0) this.moved = false;
+    else if (!steep) { if (s < top) { const go = hold || pad.y > 0.12 || (s > 1.2 && Math.abs(pad.x) > 0.25); if (go) { s = Math.min(top, s + (s < 6 ? 10.5 : hold ? 5 : 4) * dt); if (!hold) this.push = 1; } else s = Math.max(0, s - (s < 4 ? 3.2 : 1.8) * dt); /* let go: coast to a stop */ } else s = Math.max(top, s - 1.7 * dt); }
     s += -this.fwd.y * RAMP_G * dt * 1; // slope gravity
     if (s < 0) { s = -s; this.fwd.negate(); this.sw = !this.sw; this.swT = 0; } // rolled to a stop on a slope: come back down fakie
     this.vel.copy(this.fwd).multiplyScalar(s);
@@ -85,6 +85,8 @@ export class Rider {
     if (c < 0.99999) { this.up.copy(hit.n); this.fwd.addScaledVector(hit.n, -this.fwd.dot(hit.n)).normalize(); this.vel.copy(this.fwd).multiplyScalar(s); }
     return true;
   }
+  /** ceilings: stop rising when there is something solid just above, however fast you are going */
+  _head(dt) { if (this.vel.y <= 0) return; const hit = this.stage.ray(t2.copy(this.pos).addScaledVector(Y, 0.9), Y, 1.05 + this.vel.y * dt); if (hit && hit.n.y < -0.3) this.vel.y = 0; }
   _wall(hit, s) {
     const into = -this.fwd.dot(hit.n); if (into < 0.05) return false;
     if (into > 0.82 && s > 11.5 && !this.stage.soft?.has(hit.surf)) { this.bail('wall', hit.n); return true; }
@@ -111,10 +113,14 @@ export class Rider {
     const pad = this.pad, v = this.vert, w = this.stage; this.airT = (this.airT || 0); this.air += dt; this.stat.air = Math.max(this.stat.air, this.air);
     const fl = this.grab?.def.float && this.grab.held ? this.grab.def.float : 1; this.vel.y -= (v ? GV : G) * fl * (this.gk || 1) * dt; this.peak = Math.max(this.peak, this.pos.y);
     // spin
-    const inp = clamp((pad.spinL ? 1 : 0) - (pad.spinR ? 1 : 0) + (this.trick ? 0 : -pad.x), -1, 1), rate = 5.9 + 3.6 * st(this, 2); this.spinV = damp(this.spinV, inp * rate, inp ? 9 : 7, dt); this.spin += this.spinV * dt;
+    // the direction that picked a trick is not a spin yet: it becomes one if you keep holding it
+    let sx = pad.x; const W = this.spinWait; if (W) { if (Math.abs(sx) < 0.12 || Math.sign(sx) !== W.s || (W.t -= dt) <= 0) this.spinWait = null; else sx = 0; }
+    const inp = clamp((pad.spinL ? 1 : 0) - (pad.spinR ? 1 : 0) - sx, -1, 1), rate = 5.9 + 3.6 * st(this, 2); this.spinV = damp(this.spinV, inp * rate, inp ? 9 : 7, dt); this.spin += this.spinV * dt;
+    if (!inp && this.vel.y < 0) { const e = wrapPi(2 * this.spin) / 2; if (Math.abs(e) < 0.5) this.spin -= e * (1 - Math.exp(-3 * dt)); } // hands off on the way down: settle straight
     this._airTricks(dt);
     const prev = t3.copy(this.pos);
     if (v) { // locked to the plane of the coping
+      this._head(dt);
       const lipY = v.R.a[1]; this.pos.addScaledVector(this.vel, dt); const off = t1.set(this.pos.x - v.R.a[0], 0, this.pos.z - v.R.a[2]), dist = off.dot(v.n), want = 0.16; if (this.pos.y > lipY - 0.3) this.pos.addScaledVector(v.n, (want - dist) * Math.min(1, dt * 10));
       const a = off.dot(v.along); if (a < -0.3 || a > v.L + 0.3) { this.vert = null; this.fwdH = v.along.clone().multiplyScalar(Math.sign(this.vel.dot(v.along)) || 1); this.up.copy(Y); return; }
       if (this.buf.revert > 0 && this.vel.y > -9 && this.pos.y > lipY - 0.2) { this.take('revert'); this._transfer(v); return; }
@@ -127,7 +133,7 @@ export class Rider {
     // solid things in the way
     const hs = Math.hypot(this.vel.x, this.vel.z);
     if (hs > 0.5) { const d = t1.set(this.vel.x / hs, 0, this.vel.z / hs); for (const y of [0.55, 1.35]) { const hit = w.ray(t2.copy(prev).addScaledVector(Y, y), d, hs * dt + 0.8); if (hit && Math.abs(hit.n.y) < 0.35 && hit.n.dot(d) < -0.05 && !(hit.ramp >= 0 && hit.n.y > 0.03)) { if (this._bounce(hit, d, hs)) return; break; } } }
-    if (this.vel.y > 0) { const hit = w.ray(t2.copy(this.pos).addScaledVector(Y, 1.2), Y, 0.75); if (hit && hit.n.y < -0.3) this.vel.y = Math.min(this.vel.y, 0); }
+    this._head(dt);
     // feet
     const o = t1.copy(prev); o.y += 0.8; const to = t2.copy(this.pos).sub(o), d = to.length(); to.divideScalar(d); const hit = w.ray(o, to, d);
     if (hit && hit.n.y > 0.12 && this.vel.dot(hit.n) < 0.4) { this.pos.copy(hit.p); this._land(hit); return; }
@@ -142,6 +148,7 @@ export class Rider {
     const d = best?.d ?? 3, t = Math.max(0.35, tm(best?.y ?? this.pos.y - 2)); this.vert = null; this.vel.addScaledVector(v.n, -d / t); this.fwdH = v.n.clone().negate(); this.spin = 0; this.combo.add(best?.spine ? 'Spine Transfer' : 'Vert Escape', best?.spine ? 250 : 100, { kind: 'move' }); this.on('trick');
   }
   // ------------------------------------------------------------------ air tricks
+  _spinLater() { const x = this.pad.x; if (Math.abs(x) > 0.12 && Math.abs(this.spinV) < 3.2) this.spinWait = { s: Math.sign(x), t: 0.28 }; }
   _airTricks(dt) {
     const pad = this.pad, T = this.trick, g = this.grab;
     if (T) {
@@ -151,12 +158,12 @@ export class Rider {
     }
     if (this.buf.flip > 0) {
       if (T && T.t < 0.3 && T.def.dbl && this.buf.flip > 0.2) { this.take('flip'); const d = T.def.dbl; T.def = d; T.dur = d.dur; T.t *= 0.8; this.combo.used[T.item.name]--; const n = this.combo.used[d.name] || 0; this.combo.used[d.name] = n + 1; T.item.name = d.name; T.item.k = [1, 0.75, 0.5, 0.35, 0.2, 0.1][Math.min(n, 5)]; T.item.raw = d.pts; T.item.pts = d.pts * T.item.k; this.on('trick', d); }
-      else if (!T && !g) { const s = this._special('flip'); this.take('flip'); if (s?.kind === 'flip') this._flip(s, true); else this._flip(FLIPS[pad.dir]); }
+      else if (!T && !g) { const s = this._special('flip'); this.take('flip'); if (s?.kind === 'flip') this._flip(s, true); else this._flip(FLIPS[pad.dir]); this._spinLater(); }
     }
     if (g) {
       g.t += dt; g.w = clamp(g.w + (g.held ? dt * 8 : -dt * 7)); if (g.held && !pad.grab && g.t > 0.16) g.held = false; if (g.held && g.t > 0.2) this.combo.hold(g.item, dt * g.def.pts * 1.25); if (!g.held && g.w <= 0) this.grab = null;
     } else if (this.buf.grab > 0 && !T) {
-      const s = this._special('grab'); this.take('grab'); if (s?.kind === 'flip') this._flip(s, true); else { const d = s || GRABS[pad.dir]; this.grab = { def: d, t: 0, w: 0, held: true, item: this.combo.add(d.name, d.pts, { kind: 'grab', signature: s?.id === this.cfg.special }), special: !!s }; this.on('trick', d); if (s) this.on('specialTrick', s); }
+      const s = this._special('grab'); this.take('grab'); if (s?.kind === 'flip') this._flip(s, true); else { const d = s || GRABS[pad.dir]; this.grab = { def: d, t: 0, w: 0, held: true, item: this.combo.add(d.name, d.pts, { kind: 'grab', signature: s?.id === this.cfg.special }), special: !!s }; this.on('trick', d); if (s) this.on('specialTrick', s); } this._spinLater();
     }
   }
   _flip(d, special) { this.trick = { def: d, t: 0, dur: d.dur * (1.12 - 0.2 * st(this, 2)), item: this.combo.add(d.name, d.pts, { signature: special && d.id === this.cfg.special }), special }; this.on('trick', d); if (special) this.on('specialTrick', d); }
@@ -176,8 +183,10 @@ export class Rider {
   }
   _revert() { this.reverting = 0.45; this.sw = !this.sw; this.swT = 0; this.combo.add('Revert', 100, { kind: 'move' }); this.landT = 0; this.fromVert = false; this.on('revert'); }
   // ------------------------------------------------------------------ balance tricks
-  _balStart(k = 1) { const s = Math.random() < 0.5 ? -1 : 1; this.bal = { x: 0.06 * s, v: 0.25 * s * k, t: 0 }; }
-  _balance(dt, input) { if (this.god) { this.bal.t += dt; return true; } const b = this.bal, q = st(this, 3); b.t += dt; const k = (2.6 + b.t * 0.85) * (1.45 - 0.65 * q); b.v += (b.x * k + input * (5.2 + b.t * 0.55) + (Math.sin(this.time * 7.3) + Math.sin(this.time * 3.1)) * 0.22) * dt; b.v *= Math.exp(-1.5 * dt); b.x += b.v * dt; return Math.abs(b.x) < 1; }
+  _balStart(k = 1) { const s = Math.random() < 0.5 ? -1 : 1; this.bal = { x: 0.06 * s, v: 0.25 * s * k, t: 0, i: 0, h: null }; }
+  _balance(dt, input) { if (this.god) { this.bal.t += dt; return true; } const b = this.bal, q = st(this, 3); b.t += dt;
+    // whatever got you onto the rail is still held: it does not count until it moves, or for the first half second
+    if (b.h === null) b.h = input; if (b.h !== false) { if (Math.abs(input) < 0.12 || Math.abs(input - b.h) > 0.3 || b.t > 0.5) b.h = false; else input = 0; } input = b.i = damp(b.i, input, 18, dt); const k = (2.6 + b.t * 0.85) * (1.45 - 0.65 * q); b.v += (b.x * k + input * (5.2 + b.t * 0.55) + (Math.sin(this.time * 7.3) + Math.sin(this.time * 3.1)) * 0.22) * dt; b.v *= Math.exp(-2.2 * dt); b.x += b.v * dt; return Math.abs(b.x) < 1; }
   _manual(sp) { const nose = !sp && this.manNose; this.take('manual'); this.state = 'manual'; this.nose = nose; const nm = sp ? sp.name : nose ? 'Nose Manewal' : 'Manewal'; this.hold = this.combo.add(nm, sp ? sp.pts : 100, { kind: 'manual', signature: sp && this.cfg.special === 8 }); this.manStyle = sp ? 1 : 0; this._balStart(); this.reverting = 0; this.on('trick', { name: nm }); if (sp) this.on('specialTrick', sp); }
   manual(dt) {
     const pad = this.pad; let s = Math.max(0, this.vel.dot(this.fwd) - 0.75 * dt - this.fwd.y * RAMP_G * dt); this.crouch = damp(this.crouch, pad.ollie ? 1 : 0, 14, dt); const turn = -pad.x * 1.7; if (turn) this.fwd.applyAxisAngle(this.up, turn * dt); this.lean = damp(this.lean, pad.x, 8, dt); this.vel.copy(this.fwd).multiplyScalar(s); this.stat.manual = Math.max(this.stat.manual, this.bal.t); this.combo.hold(this.hold, dt * (this.manStyle ? 700 : 260));
@@ -214,7 +223,7 @@ export class Rider {
   bail(why, n) { if (this.state === 'bail') return; const lost = this.combo.drop(); this.stat.bails++; const v = this.vel.clone(); if (why === 'wall') v.addScaledVector(n, -v.dot(n) * 1.4).setY(v.y + 2.5); else if (this.state === 'rail') v.addScaledVector(t1.crossVectors(Y, this.fwd), Math.sign(this.bal.x || 1) * -3).setY(3); else if (why === 'manual') v.setY(3.4); else v.addScaledVector(n, 2.2);
     const ax = V().crossVectors(Y, this.fwd).multiplyScalar(why === 'manual' && !this.nose ? -4 : 5.5).addScaledVector(this.fwd, (Math.random() - 0.5) * 6).addScaledVector(Y, (Math.random() - 0.5) * 5); this.state = 'bail'; this.trick = null; this.grab = null; this.vert = null; this.rail = null; this.push = 0; this.on('bail', { why, lost, vel: v, spin: ax }); }
   hitBy(vel) { if (this.state === 'bail' || this.frozen) return; this.vel.copy(vel).multiplyScalar(1.1).setY(6.5); this.bail('hit', Y); }
-  recover(pos, ry) { this.pos.copy(pos); this.vel.set(0, 0, 0); this.up.copy(Y); this.vup.copy(Y); this.fwd.set(Math.sin(ry), 0, Math.cos(ry)); this.state = 'ground'; this.sw = false; this.trickQ.identity(); this.landT = 9; this.moved = false; this.crouch = 0; this.buf = {}; this.spin = 0; this.lean = 0; this._orient(1, true); }
+  recover(pos, ry) { this.pos.copy(pos); this.vel.set(0, 0, 0); this.up.copy(Y); this.vup.copy(Y); this.fwd.set(Math.sin(ry), 0, Math.cos(ry)); this.state = 'ground'; this.sw = false; this.trickQ.identity(); this.landT = 9; this.crouch = 0; this.buf = {}; this.spin = 0; this.lean = 0; this._orient(1, true); }
   // ------------------------------------------------------------------ orientation + animation state
   _orient(dt, snap) {
     let up = this.up, f = t1; if (this.state === 'bail') return;
@@ -229,7 +238,7 @@ export class Rider {
     switch (this.state) {
       case 'ground': a.code = A.RIDE; if (this.reverting > 0) a.crouch = 0.8; if (this.landT < 0.3) { a.crouch = Math.max(a.crouch, (1 - this.landT / 0.3) * 0.9); a.push *= this.landT / 0.3; } break;
       case 'air': a.code = A.AIR; if (this.vert) a.vy = clamp(this.vel.y, -4, 4); a.tuck = this.trick ? 1 : 0; if (this.grab) { a.grab = this.grab.def.pose; a.grabW = smooth(this.grab.w); a.t = this.grab.t; } else if (this.trick?.def.pose !== undefined) { a.grab = this.trick.def.pose; a.grabW = 1; a.t = this.trick.t; } break;
-      case 'rail': a.code = A.GRIND; a.style = this.rail.g.style; a.t = this.railT; break;
+      case 'rail': a.code = A.GRIND; a.style = this.rail.g.style; a.t = this.railT; if (this.sw) a.bal = -a.bal; break;
       case 'manual': a.code = this.nose ? A.NOSE : A.MANUAL; a.style = this.manStyle; a.t = this.bal.t; a.bal = this.bal.x; break;
       case 'lip': a.code = A.LIP; a.style = this.lipG.style; a.t = this.bal.t; break;
       case 'wall': a.code = A.WALL; a.push = 1; a.crouch = this.crouch * 0.5; break;

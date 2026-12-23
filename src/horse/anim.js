@@ -25,10 +25,10 @@ function idle(h, av) {
   const t = h.time, br = sin(t * 1.5) * 0.012, sh = sin(t * 0.43);
   h.bt.y = -0.015 + br; h.bt.x = sh * 0.025; h.bt.roll = sh * 0.012;
   for (const [i, l] of LEGS.entries()) h.foot(l, 0, av.ground[i], 0);
-  const bored = smooth((sin(t * 0.31) - 0.55) * 4), look = sin(t * 0.37) * sin(t * 0.83);
+  const fid = 1 - (av.still || 0) * 0.92, bored = fid * smooth((sin(t * 0.31) - 0.55) * 4), look = fid * sin(t * 0.37) * sin(t * 0.83); // still: standing for the judge
   h.rot('neck1', 0.12 + bored * 0.55 + br, look * 0.22).rot('neck2', 0.05 + bored * 0.2, look * 0.2).rot('head', -0.12 + bored * 0.1 + sin(t * 0.9) * 0.05, look * 0.12, look * 0.1);
-  const paw = smooth((sin(t * 0.53 + 2) - 0.86) * 9); if (paw > 0.01) h.foot('fL', 0, 0.14 * paw * (0.5 + 0.5 * sin(t * 9)), 0.12 * paw * cos(t * 9), 1);
-  const ear = (p) => smooth((sin(t * 2.3 + p) - 0.8) * 6) * 0.6; h.rot('earL', ear(0), 0, -0.1).rot('earR', ear(2.2), 0, 0.1); h.rot('tail1', 0, 0, sin(t * 1.7) * 0.35 * (0.4 + 0.6 * smooth(sin(t * 0.7)))); h.rot('jaw', smooth((sin(t * 0.61) - 0.7) * 5) * (0.12 + 0.1 * sin(t * 7)));
+  const paw = fid * smooth((sin(t * 0.53 + 2) - 0.86) * 9); if (paw > 0.01) h.foot('fL', 0, 0.14 * paw * (0.5 + 0.5 * sin(t * 9)), 0.12 * paw * cos(t * 9), 1);
+  const ear = (p) => smooth((sin(t * 2.3 + p) - 0.8) * 6) * 0.6; h.rot('earL', ear(0), 0, -0.1).rot('earR', ear(2.2), 0, 0.1); h.rot('tail1', 0, 0, sin(t * 1.7) * 0.35 * (0.4 + 0.6 * smooth(sin(t * 0.7)))); h.rot('jaw', fid * smooth((sin(t * 0.61) - 0.7) * 5) * (0.12 + 0.1 * sin(t * 7)));
 }
 /** phase offsets + duty per gait */
 const GAITS = { walk: [[0.25, 0.75, 0, 0.5], 0.62, 0.24, 0.10], trot: [[0.5, 0, 0, 0.5], 0.46, 0.34, 0.17], gallop: [[0.55, 0.68, 0, 0.13], 0.30, 0.58, 0.26] };

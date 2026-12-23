@@ -110,7 +110,7 @@ export const PEOPLE = {
     bail: ['Oh dear. There goes my pension.', 'Up you get, dear, I have money on you.', 'I broke that same hip, twice.'],
     dive: ['I have still got it!', 'Watch it, handsome!', 'Do that again and I will find my cane!'],
     smash: ['Well, I never liked that thing.', 'I did not see a thing, dear.'],
-    taunt: ['Are you waiting for an invitation, dear?', 'I could be dead by the time you go.'],
+    taunt: ['Are you waiting for an invitation, dear?', 'I could be dead by the time you go.', 'My violin needs new strings, dear. Just thinking out loud.'],
     pony: ['Ha! I had ten dollars on that.', 'That one kicked my handbag once.'],
   },
   ped10: { // everybody's cheer mom

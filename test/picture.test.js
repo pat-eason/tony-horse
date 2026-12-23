@@ -1,0 +1,4 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { RES, SHAPES, BOTH, resOf, migrate, step } from '../src/core/picture.js';
+test('old saves keep the resolution they had', () => { assert.deepEqual([0, 1, 2].map((res) => migrate({ res, sfx: 0.5 })), [720, 1080, 1440].map((px) => ({ px, sfx: 0.5 }))); assert.deepEqual(migrate({ px: 448, res: 1 }), { px: 448 }); assert.deepEqual(migrate({}), {}); });
+test('an unknown resolution falls back to 1080', () => { assert.equal(resOf({ px: 3 }).px, 1080); assert.equal(resOf({}).px, 1080); assert.equal(resOf({ px: 448 }).name, 'NeighStation 2'); });
+test('choices wrap both ways and the old consoles bring back old times', () => { assert.equal(step(RES, 0, -1), RES.length - 1); assert.equal(step(SHAPES, 1, 1), 0); for (const t of [RES[0].joke, SHAPES[1].joke, BOTH]) assert.match(t, /Just like old times/); });

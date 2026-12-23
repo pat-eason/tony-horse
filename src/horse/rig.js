@@ -49,19 +49,88 @@ export class Horse {
   bone(n) { return this.bones[BI[n]]; }
   attach(bone, obj) { this.bone(bone).add(obj); (this.rigid ||= []).push(obj); return obj; }
   _face() {
-    this.rigid = []; const J = this.J, E = J.eyeS, H = J.head, s = this.shape.head, c = this.cfg, k = new Kit();
-    const px = E[0] - H[0], py = E[1] - H[1], pz = E[2] - H[2];
-    const lid = '#' + new THREE.Color(c.coat).multiplyScalar(c.pattern > 13 && c.pattern < 20 ? 0.2 : 0.42).getHexString(), L = new Kit();
-    for (const x of [1, -1]) { k.at([x * px, py, pz], [0.12, x * 1.12, 0], s, () => { k.ball(0.0248, c.eye, [0, 0, -0.0065], 0, [1.12, 0.86, 1]); k.ball(0.0228, 0x050303, [0, 0, -0.0036], 0, [0.78, 0.44, 1]); });
-      L.at([x * px, py, pz - 0.005], [0.12, x * 1.12, -x * 0.12], s, () => { L.dome(0.0278, lid, [0, 0, 0], [-0.3, 0, 0], [1.18, 0.92, 1]); L.dome(0.0273, lid, [0, 0, 0], [Math.PI + 0.4, 0, 0], [1.18, 0.92, 1]); }); }
-    this.attach('head', L.mesh({ rough: 0.75 }));
-    this.attach('head', k.mesh({ rough: 0.12 }));
-    // teeth and tongue: q runs down the face, p is out of the forehead (same frame the sculpt uses)
-    const at = (K, bone, q, p, fn) => K.at([0, H[1] + (q * -0.6418 + p * 0.7669) * s - J[bone][1], H[2] + (q * 0.7669 + p * 0.6418) * s - J[bone][2]], [0.697, 0, 0], s, fn);
-    const row = (K, dir) => { for (let i = -3; i <= 2; i++) { const a = (i + 0.5) * 0.36, w = 0.0118; K.box(w, 0.026, 0.009, i % 2 ? 0xe3d6b4 : 0xdccda6, [Math.sin(a) * 0.036, 0.004 * dir, Math.cos(a) * 0.034 - 0.03], [0.18 * dir, a, 0]); } K.ball(0.036, 0x5a2228, [0, 0.016 * dir, -0.016], 0, [1, 0.3, 0.82]); };
-    const up = new Kit(), lo = new Kit(), t = new Kit(); at(up, 'lip', 0.576, -0.052, () => row(up, 1)); at(lo, 'jaw', 0.562, -0.07, () => row(lo, -1)); this.attach('head', up.mesh({ rough: 0.3 })).position.set(0, J.lip[1] - H[1], J.lip[2] - H[2]); this.attach('jaw', lo.mesh({ rough: 0.3 }));
-    at(t, 'jaw', 0.44, -0.08, () => { t.ball(0.03, 0x7d3440, [0, 0, 0], 0, [0.9, 0.34, 3.6]); t.ball(0.03, 0x8a3d4a, [0, 0.001, 0.08], 0, [1, 0.32, 1.1]); });
-    this.tongue = this.attach('jaw', t.mesh({ rough: 0.28 })); this.mouth = 0; this.lipCurl = 0;
+    this.rigid = []; const J = this.J, E = J.eyeS, H = J.head, s = this.shape.head, c = this.cfg;
+    // Shared almond boundary keeps the wet eye flush with both lid margins.
+    for (const wet of [true, false]) {
+      const pos = [], col = [], idx = [], N = 40, geo = new THREE.BufferGeometry();
+      for (const side of [-1,1]) {
+        const point = (u,v,d,color) => {
+          pos.push(side*(E[0]+s*(.94*d-.34*u)), E[1]-H[1]+s*v, E[2]-H[2]+s*(.94*u+.34*d));
+          col.push(...new THREE.Color(color).toArray());
+        };
+        const edge = a => { const x = Math.cos(a), y = Math.sin(a); return [.0299*x+.001*x*x, y*(y>0?.0136:.0138)*(1-(y>0?.29:.37)*x*x)-.004*x-.002*x*x]; };
+        const depth = (u,v) => .0158-11.5*(u*u+v*v);
+        const rings = wet ? 15 : 4;
+        for (let j=0;j<=rings;j++) for (let i=0;i<N;i++) {
+          const a=i*2*Math.PI/N, x=Math.cos(a), y=Math.sin(a), [u,v]=edge(a), k=pos.length/3;
+          if (wet) {
+            const t=j/rings, U=u*t, V=v*t, r=Math.hypot(U+.002,V), pupil=Math.hypot((U+.002)/.014,V/.0045);
+            const iris=new THREE.Color(c.eye).multiplyScalar((.77-.74*y*t)*(.85+.15*Math.sin(i*33)));
+            const dye=new THREE.Color(pupil<1?0x060404:r>.017?U>.022?0x321617:0x100909:iris);
+            const sky=THREE.MathUtils.smoothstep(V,-.003,.009)*(1-t**4);
+            const glint=Math.exp(-(((U-.007)/.0038)**2+((V-.005)/.0021)**2));
+            point(U,V,depth(U,V),dye.add(new THREE.Color(.061,.08,.109).multiplyScalar(sky)).addScalar(.65*glint));
+          } else {
+            const w=[0,.0008,.0017,.003,.005][j], d=[0,.00045,0,-.0015,-.005][j];
+            const color=[0x150d0c,0x31221c,0x36241c,0x473129,c.coat][j];
+            point(u+w*x,v+w*y,depth(u,v)+d,color);
+          }
+          if(j) { const l=i===N-1?k-N+1:k+1; if(side>0) idx.push(k-N,l,k,l-N,l,k-N); else idx.push(k-N,k,l,l-N,k-N,l); }
+        }
+        if (!wet) for(let i=0;i<32;i++) {
+          const a=.45+i*.075, [u,v]=edge(a), d=depth(u,v), k=pos.length/3, h=.009+.003*Math.sin(i*41);
+          point(u-.0011,v+.001,d+.0007,0x180e09); point(u+.0011,v+.001,d+.0007,0x180e09);
+          point(u-.006,v-.003+.002*Math.cos(i),d+h,0x38241a); idx.push(k,k+1,k+2);
+        }
+      }
+      geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); geo.setIndex(idx); geo.computeVertexNormals();
+      this.attach('head', new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:wet?.12:.68})));
+    }
+    // Build each dental arcade as one strip. Grooves stop short of the gum.
+    const oral = (bone,q,p,rough,build) => {
+      const pos=[], col=[], idx=[], geo=new THREE.BufferGeometry();
+      const vertex=(x,y,z,color,shade=1)=>{
+        pos.push(x,y,z); col.push(...new THREE.Color(color).multiplyScalar(shade).toArray());
+      };
+      const sweep=(n,m,fn)=>{
+        const start=pos.length/3;
+        for(let i=0;i<=n;i++) for(let j=0;j<m;j++) {
+          const a=start+i*m+j, b=start+i*m+(j+1)%m;
+          fn(i/n,j);
+          if(i) idx.push(a-m,a,b,b,b-m,a-m);
+        }
+        for(let j=1;j<m-1;j++) {
+          const end=start+n*m;
+          idx.push(start,start+j,start+j+1,end,end+j+1,end+j);
+        }
+      };
+      build(sweep,vertex);
+      geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+      geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); geo.setIndex(idx); geo.computeVertexNormals();
+      const obj=this.attach(bone,new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:rough,side:THREE.DoubleSide})));
+      obj.position.set(0,H[1]+s*(-.6418*q+.7669*p)-J[bone][1],H[2]+s*(.7669*q+.6418*p)-J[bone][2]);
+      obj.rotation.x=.697; obj.scale.setScalar(s);
+      return obj;
+    };
+    for(const dir of [1,-1]) oral(dir>0?'head':'jaw',dir>0?.581:.562,dir>0?-.074:-.038,.42,(sweep,vertex)=>{
+      const section=[[-.011,.021],[-.001,.021],[0,.006],[-.0004,.001],[-.002,0],[-.009,0],[-.011,.002]];
+      sweep(48,section.length,(t,j)=>{
+        const a=(t-.5)*2.12, groove=Math.pow(Math.cos(t*6*Math.PI),12), [z,y]=section[j];
+        const r=.041+z-.0008*groove;
+        vertex(r*Math.sin(a),dir*(y+.001*groove+.001*a*a),r*Math.cos(a)-.041,0xe5d9b9,(1-.23*groove)*(.94-.25*a*a));
+      });
+      sweep(24,10,(t,j)=>{
+        const a=(t-.5)*2.44, b=j*Math.PI/5, r=.034+.009*Math.cos(b);
+        vertex(r*Math.sin(a),dir*(.016+.008*Math.sin(b)),r*Math.cos(a)-.041,0x36171a);
+      });
+    });
+    this.tongue=oral('jaw',.405,-.047,.48,(sweep,vertex)=>{
+      sweep(18,20,(t,j)=>{
+        const a=j*Math.PI/10, taper=Math.sqrt(1-t**7), x=Math.cos(a);
+        vertex(.032*x*taper,(.0065*Math.sin(a)-.0016*Math.exp(-28*x*x))*taper-.005*(1-t)**2-.0004*t,.13*t,0x653740,.24+.76*t);
+      });
+    });
+    this.mouth=0; this.lipCurl=0;
   }
   _hooves() {
     const J = this.J, col = this.cfg.hoof || '#2b2522'; this.hoofLocal = {}; const u = 0.6 + 0.4 * this.shape.bulk;
@@ -121,10 +190,11 @@ export class Horse {
     if (this.over > 0) { // ragdoll pose is stored in group space, so convert the trunk into the (moving) offset node
       const r = this.bones[0]; m1.copy(this.group.matrixWorld).invert().multiply(this.off.matrixWorld).invert(); v1.copy(this.overPos).applyMatrix4(m1); r.position.lerp(v1, this.over); q1.setFromRotationMatrix(m1.extractRotation(m1)).multiply(this.overQ[0]); r.quaternion.slerp(q1, this.over);
       for (let i = 1; i < BONES.length; i++) this.bones[i].quaternion.slerp(this.overQ[i], this.over); } else this.bones[0].position.copy(this.bones[0].userData.rest);
-    this._mouth(); this.group.updateMatrixWorld(true); this._spring(dt); this.tongue.scale.z = 1 + (this.lick || 0); this.gearTick?.(dt);
+    if(this.coverEars) for(const name of ['earL','earR']) this.bone(name).rotation.set(-1.65,0,0);
+    this._mouth(); this.group.updateMatrixWorld(true); this._spring(dt); this.tongue.scale.z = this.shape.head * (1 + (this.lick || 0)); this.gearTick?.(dt);
   }
   /** 0..1 jaw drop and -1..1 lip curl on top of whatever the pose is doing: used for talking, singing and chewing */
-  _mouth() { const j = this.mouth || 0, l = this.lipCurl || 0; if (!j && !l) return; const J = this.bone('jaw'), L = this.bone('lip'); J.quaternion.multiply(q1.setFromEuler(e1.set(j * 0.3, 0, l * 0.05))); L.quaternion.multiply(q1.setFromEuler(e1.set(-0.2 * l - 0.06 * j, l * 0.06, 0))); }
+  _mouth() { const j = this.mouth || 0, l = this.lipCurl || 0; if (!j && !l) return; const J = this.bone('jaw'), L = this.bone('lip'); J.quaternion.multiply(q1.setFromEuler(e1.set(j * (.143 + .059*j), 0, l * 0.02))); L.quaternion.multiply(q1.setFromEuler(e1.set(-0.143 * l - 0.047 * j, l * 0.036, 0))); }
   _apply(a, b) { for (let i = a; i < b; i++) { if (this.isSpring[i]) continue; const o = i * 3; this.bones[i].quaternion.setFromEuler(e1.set(this.cur[o], this.cur[o + 1], this.cur[o + 2], 'YXZ')); } }
   // ---- hair & tail springs (verlet pendulums in world space, so flips fling them around)
   _initSprings() {

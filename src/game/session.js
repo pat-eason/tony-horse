@@ -1,4 +1,5 @@
 // A run: one stage, 1-4 local horses (split screen), optional online ghosts, one rule set.
+import { prime } from '../core/prime.js';
 import * as THREE from 'three'; import { Stage, STAGES } from '../world/stage.js'; import { FX } from '../core/fx.js'; import { Actor, Ghost } from './actor.js'; import { ChaseCam } from './camera.js'; import { Hud, COLORS } from '../ui/hud.js'; import { audio } from '../core/audio.js'; import { emptyPad } from '../core/input.js'; import { profile, GLUE_PER, GLUE_TOTAL } from './profile.js'; import { RETORT, OVER } from '../world/ponies.js'; import { Mlg } from '../ui/mlg.js'; import { fmt, esc, clamp, smooth, pick } from '../core/util.js';
 export const MODES = {
   career: { name: 'Career', timed: 120, blurb: 'Two minutes. A list of terrible ideas. Go.' }, single: { name: 'Single Session', timed: 120, blurb: 'One run, one score, no excuses.' }, free: { name: 'Free Range', timed: 0, blurb: 'No clock. No fences. Some fences.' },
@@ -17,7 +18,10 @@ export class Session {
     if (this.mode === 'career') { const done = profile.goalsFor(this.stage), gl = profile.glueFor(this.stage); this.goals = goalList(this.stage).map((g) => ({ ...g, done: !!done[g.id], n: 0 })); this.got = [0, 0, 0, 0, 0]; this.smashed = new Set(); S.setGoalItems((o) => (o.kind === 'letter' ? !done.letters : o.kind === 'tape' ? !done.tape : !gl.includes(o.it.i))); if (!done.letters) this.huds[0].letters(this.got); } else S.setGoalItems((o) => o.kind === 'glue' && this.players.length === 1 && !this.net && !profile.glueFor(this.stage).includes(o.it.i));
     if (this.mode === 'horse') { this.H = { letters: this.players.map(() => 0), turn: 0, target: 0, setter: -1 }; } this.layout(); this.pickCam = 0; this.r0 = 0;
     for (let i = 0; i < 3; i++) { S.update(1 / 60, this.actors); }
+await prime(app.r, S.scene, this.cams[0].cam);
   }
+  get paused() { return this._paused; }
+  set paused(v) { if (!!v !== !!this._paused) audio.pause(v); this._paused = !!v; }
   hidden(i) { return this.mode === 'horse' && this.H && i !== this.H.turn; }
   layout() { const n = this.mode === 'horse' ? 1 : this.players.length, R = this.rects = viewRects(n); this.huds.forEach((h, i) => { const r = this.mode === 'horse' ? R[0] : R[i]; h.place(...r); h.e.style.display = this.hidden(i) ? 'none' : ''; }); if (this.mode === 'horse') this.actors.forEach((a, i) => a.setVisible(!this.hidden(i))); }
   begin() { this.state = 'run'; this.actors.forEach((a, i) => { this.cams[i].cut(); }); if (this.mode === 'horse') this.turn(0, true); else this.huds.forEach((h) => h.shout(this.mode === 'free' ? 'GO GRAZE' : 'GO!', 'go', 900)); audio.play('beep', { vol: 0.6 }); }
@@ -96,5 +100,5 @@ export class Session {
     for (const [cam, [x, y, w, h]] of vs) { if (!cam) continue; const X = Math.round(x * post.w), Y = Math.round((1 - y - h) * post.h), Wd = Math.round(w * post.w), Hd = Math.round(h * post.h); cam.aspect = Wd / Hd; if (cam.aspect < 1.2) cam.fov = Math.min(80, cam.fov * 1.15); cam.updateProjectionMatrix(); post.rt.viewport.set(X, Y, Wd, Hd); post.rt.scissor.set(X, Y, Wd, Hd); post.rt.scissorTest = true; r.setRenderTarget(post.rt); this.fx.h.value = Hd / (2 * Math.tan(cam.fov * Math.PI / 360)); r.render(S.scene, cam); post.view(cam, S, X, Y, Wd, Hd); }
     post.rt.viewport.set(0, 0, post.w, post.h); post.rt.scissorTest = false; post.finish(W, H, 1 / 60);
   }
-  dispose() { this.dead = true; this.mlg?.forEach((m) => m?.stop()); for (const k of ['wind', ...this.actors.map((a) => 'grind' + a.name)]) audio.stopLoop(k); this.app.post.fin.uniforms.rewind.value = 0; this.actors.forEach((a) => a.dispose()); this.ghosts.forEach((g) => g.dispose()); this.huds.forEach((h) => h.dispose()); this.root?.remove(); this.S?.dispose(); }
+  dispose() { this.dead = true; this.paused = false; this.mlg?.forEach((m) => m?.stop()); for (const k of ['wind', ...this.actors.map((a) => 'grind' + a.name)]) audio.stopLoop(k); this.app.post.fin.uniforms.rewind.value = 0; this.actors.forEach((a) => a.dispose()); this.ghosts.forEach((g) => g.dispose()); this.huds.forEach((h) => h.dispose()); this.root?.remove(); this.S?.dispose(); }
 }

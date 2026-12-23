@@ -13,7 +13,8 @@ if (dev) {
   if (p !== dist && !p.startsWith(dist + path.sep)) { res.writeHead(403).end(); return; }
   if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) p = path.join(dist, 'index.html');
   if (!fs.existsSync(p)) { res.writeHead(500).end('Run `npm run build` first.'); return; }
-  const st = fs.statSync(p), h = { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Cache-Control': p.includes('/assets/') ? 'public,max-age=31536000,immutable' : 'no-cache' }, m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+  const st = fs.statSync(p), h = { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Cache-Control': p.includes('/assets/') ? 'public,max-age=31536000,immutable' : 'no-cache', ETag: `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"` }, m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+  if (!m && req.headers['if-none-match'] === h.ETag) { res.writeHead(304, { ETag: h.ETag, 'Cache-Control': h['Cache-Control'] }).end(); return; }
   if (m) { const a = m[1] ? +m[1] : Math.max(0, st.size - +m[2]), b = m[1] && m[2] ? Math.min(+m[2], st.size - 1) : st.size - 1; if (a > b) { res.writeHead(416, { 'Content-Range': `bytes */${st.size}` }).end(); return; } res.writeHead(206, { ...h, 'Content-Range': `bytes ${a}-${b}/${st.size}`, 'Content-Length': b - a + 1 }); fs.createReadStream(p, { start: a, end: b }).pipe(res); return; }
   res.writeHead(200, { ...h, 'Content-Length': st.size }); fs.createReadStream(p).pipe(res);
 });

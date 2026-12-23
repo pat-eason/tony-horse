@@ -57,7 +57,7 @@ function build(B) {
   B.rail([[-5, 0.6, 9.9], [5, 0.6, 9.9]], { mat: 'brass', h: 0.6, gap: 2.5, name: 'Brass Hole' }); B.ramp(15.4, 0, 2.2, 3, 0.9, 2.6, -PI / 2, 'ply', { side: 'plyside', back: true }); B.ramp(-15.4, 0, -2.2, 3, 0.9, 2.6, PI / 2, 'ply', { side: 'plyside' });
   // cable of sale flags across the atrium
   B.tube([[0, M + 1.35, -w - 0.1], [0, M + 0.75, 0], [0, M + 1.35, w + 0.1]], 0.035, 'darksteel'); B.grind([[0, M + 1.4, -w - 0.1], [0, M + 0.8, 0], [0, M + 1.4, w + 0.1]], 'metal', 'Sale Away', { pts2: 1500 }); B.item('flags', 0, M + 0.95, 0, PI / 2, { len: 26 }); for (const s of [1, -1]) B.box(0, M, s * (w + 0.1), 0.16, 1.5, 0.16, 'brass'); B.ramp(0, M, 17.8, 4, 0.75, 2.6, PI, 'ply', {}); B.ramp(0, M, -17.8, 4, 0.75, 2.6, 0, 'ply', {}); B.quarter(-40.2, M, 18.5, 8.6, 2.6, -PI / 2, { deck: 0.6, guard: false, name: 'Upper Stall' }); B.quarter(40.2, M, -18.5, 8.6, 2.6, PI / 2, { deck: 0.6, guard: false, name: 'Upper Stall' });
-  for (const [x, b] of [[-24, 'oatsiris'], [-12, 'barns'], [12, 'shettys'], [24, 'boneswish']]) B.at(x, 7.2, 0, 0, () => { B.tube([[0, 2, 0], [0, 6.6, 0]], 0.02, 'darksteel', { seg: 4 }); for (const r of [PI / 2, -PI / 2]) B.art(b, 'banner', 0, 0.02 * Math.sign(r), 0, 0, 6, r); });
+  for (const [x, b] of [[-24, 'oatsiris'], [-12, 'barns'], [12, 'shettys'], [24, 'boneswish']]) B.at(x, 7.2, 0, 0, () => B.hang({ at: [0, 6.6, 0], ry: PI / 2, L: 5.4, H: 6.6, k: 0.16, free: true, twist: true, wave: 0.05, reach: 3 }, () => { B.tube([[0, 2, 0], [0, 6.6, 0]], 0.02, 'darksteel', { seg: 4 }); for (const r of [PI / 2, -PI / 2]) B.art(b, 'banner', 0, 0.02 * Math.sign(r), 0, 0, 6, r); }));
   // ---- things
   B.item('spawn', 31, 0.05, 0, -PI / 2).item('spawn', 31, 0.05, 3, -PI / 2).item('spawn', 31, 0.05, -3, -PI / 2).item('spawn', 31, 0.05, -6, -PI / 2); B.items.filter((i) => i.kind === 'spawn').forEach((s, i) => { s.pos[0] = 17.5; s.pos[2] = (i - 1) * -2.6 + 3.4; });
   letters(B, [[0, 1.6, 0], [18, 5.4, -9.2], [0, M + 3.2, 4], [-34, 6.4, 0], [-10, 3.4, -31]]); glue(B, [[-42.6, 5.1, 10.8], [0, 13.6 + 0.4, 0], [42.4, M + 4.2, -18]]); B.item('tape', 25.5, 4.2, 0);
@@ -68,6 +68,11 @@ function build(B) {
    bounds(B, -X, -36, X, 38, 40); B.cbox(0, R + 5.2, 0, 90, 1, 80, 'soft'); for (const s of [1, -1]) B.cbox(0, R, s * 15.6, 88, 0.4, 15, 'concrete');
   B.floor(-140, -140, 140, 140, -8, 'asphalt', { collide: false, lm: 0.02 });
   clutter(B, 'mall');
+  // Wall notices
+  B.sign("EAST EXIT\nTAXIS • TRAILERS", 43.98, 2, -16.0, 3.5, 1.2, -Math.PI / 2, { wall: 'plaster', style: 'enamel', glow: false, fg: '#fff4d9', bg: '#164450' });
+  B.sign("FOOD COURT\nLEVEL 2", 43.98, 2, 17.0, 3.4, 1.3, -Math.PI / 2, { wall: 'plaster', style: 'light', glow: true, fg: '#fff4d9', bg: '#164450' });
+  B.sign("SANTA PHOTOS\nNO REINDEER", -43.98, 2, -17.0, 4, 1.4, Math.PI / 2, { wall: 'plaster', style: 'banner', glow: false, fg: '#fff4d9', bg: '#164450' });
+  B.sign("MALL HOURS\nDAWN TO DUSK", -43.98, 2, 15.0, 3.2, 1.3, Math.PI / 2, { wall: 'plaster', style: 'marquee', glow: false, fg: '#fff4d9', bg: '#164450' });
 }
 export default {
   id: 'mall', name: 'The Gallop-ria', place: 'Suburbia', time: '1:15 PM', blurb: '142 stores. One pit. Zero refunds.', build, extent: { r: 52, cx: 0, cz: 0 }, killY: -9, amb: 'mall', intro: [[[34, 9, 9], [0, 1, 0]], [[-36, 6.6, 17], [10, 4, -10]], [[24, 2.4, 6], [0, 1, 0]]],

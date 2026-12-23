@@ -1,4 +1,4 @@
-// The soundtrack: thirty full-length songs. Lyrics are original and complete; `at` is when each line is sung, in seconds.
+// The soundtrack: forty-two full-length songs. Lyrics are original and complete; `at` is when each line is sung, in seconds.
 // `prompt`, `lyrics` and `ask` (seconds) are exactly what was sent to ElevenLabs Music (eleven_music_v2_5) for the recording.
 // Bands, albums and house styles live in bands.js: a song names its band and album, and the rest is filled in here.
 import { BANDS } from './bands.js';
@@ -1586,6 +1586,640 @@ Lucky on the bottom and they're shiny on the top
 My horseshoes! (Clip clop!) And they don't stop!
 My horseshoes! (Clip clop!)
 And they don't stop!`,
+  },
+  {
+    file: '31-participation-ribbon', title: "Participation Ribbon", band: 'goldhoofer', album: 'quartered', secs: 172, ask: 172,
+    prompt: "Late-1990s Californian ska-punk, 180 BPM, bouncing upstroke guitar and walking bass in the verse, bright trumpet and trombone fanfare hook, distorted power chords and gang shouts in the chorus. Bratty sunny male lead vocal. Starts immediately with the horn fanfare. Slow reggae bridge with spoken awards-ceremony voice, then a double-speed final chorus.",
+    at: [10.9, 13.1, 15.8, 18.5, 32.2, 35.1, 36.8, 40.7, 47.8, 50.4, 53.2, 55.8, 64.1, 66.9, 69.6, 72.8, 80.9, 85.0, 90.1, 94.1, 111.7, 114.2, 117.2, 119.8, 133.5, 136.5, 139.0, 142.2, 144.7, 163.1, 167.3],
+    lyrics: `[Verse]
+I came in ninth at the county show
+There were only eight horses, so I don't know
+My coach threw his hat in the water trough
+I took a big bow and my shoe fell off
+
+[Chorus]
+Give me my participation ribbon!
+(Hey!) I showed up, I'm a champion!
+Pin it on my halter, make it green
+Worst round the judges have ever seen!
+
+[Verse 2]
+I knocked down a jump that was not in the class
+Then I ate the first prize, it was made out of grass
+The crowd went quiet, then somebody clapped
+It was only a tarp in the wind going flap
+
+[Chorus]
+Give me my participation ribbon!
+(Hey!) I showed up, I'm a champion!
+Pin it on my halter, make it green
+Worst round the judges have ever seen!
+
+[Bridge]
+Ladies and gentlemen, in last place
+With a bucket on his foot and some cake on his face
+He has asked for the microphone
+Please do not give him the microphone
+
+[Verse 3]
+Now I got forty ribbons, they're all the same shade
+I hang them all up in a losing parade
+You can keep your gold and your silver cup
+I'm undefeated at getting back up
+
+[Chorus]
+Give me my participation ribbon!
+(Hey!) I showed up, I'm a champion!
+Pin it on my halter, make it green
+Worst round the judges have ever seen!
+Worst round the judges have ever seen!
+
+[Outro]
+Thank you! Thank you!
+Is this thing edible?`,
+  },
+  {
+    file: '32-kick-first', title: "Kick First, Ask Later", band: 'motorhorse', album: 'overbridled', secs: 164, ask: 164,
+    prompt: "Early-1980s British speed metal and dirty rock'n'roll, 150 BPM double-time, snarling overdriven bass guitar as the lead instrument, relentless double-kick drums, bluesy ripping guitar solo, gravel-throated older male shout. Starts on two bars of bass alone. Raw live room sound. Stop-start breakdown with just drums and voice, then a flat-out finish.",
+    at: [19.0, 22.1, 25.5, 28.4, 32.0, 35.5, 38.7, 40.3, 54.5, 57.7, 60.4, 63.6, 67.5, 70.7, 73.9, 76.9, 83.7, 90.5, 97.3, 104.2, 118.0, 121.3, 124.5, 127.9, 131.5, 135.6, 138.1, 141.1],
+    lyrics: `[Verse]
+The farrier came with a file and a frown
+He said lift your leg up, I said you lie down
+Iron on the anvil and smoke in the air
+He went through the window and I didn't care
+
+[Chorus]
+Kick first! Ask later!
+Kick first! See you, mate!
+Kick first! Ask later!
+Mind the hinges on the gate!
+
+[Verse 2]
+Forty-nine gigs in a cattle truck bed
+One tin of beans and a bag for my head
+The driver said sit, so I stood on the brake
+We parked in a duck pond for everyone's sake
+
+[Chorus]
+Kick first! Ask later!
+Kick first! See you, mate!
+Kick first! Ask later!
+Mind the hinges on the gate!
+
+[Bridge]
+Left hoof!
+Right hoof!
+Both hooves!
+No roof!
+
+[Verse 3]
+So carve on my stone, when they put me to bed
+He never said sorry, he never got fed
+And if there's a gate at the end of the line
+Tell them to stand back, that gate will be mine
+
+[Chorus]
+Kick first! Ask later!
+Kick first! See you, mate!
+Kick first! Ask later!
+There is no more bloody gate!`,
+  },
+  {
+    file: '33-big-talk', title: "Big Talk (For a Shetland)", band: 'foalspring', album: 'americanter', secs: 182, ask: 174,
+    prompt: "Late-1990s Southern California radio punk with a joke in it, 142 BPM. Chunky mid-tempo palm-muted riff, cowbell and handclaps in the verse, snotty high-pitched sarcastic male vocal, enormous shouted singalong chorus with whoa-ohs, short surf-flavoured lead guitar hook. Female crowd voice answering back between lines. Starts on a silly spoken count-in, then the riff. Glossy, loud, bouncy.",
+    at: [0.0, 15.4, 21.6, 28.9, 35.3, 41.6, 45.1, 48.7, 52.1, 68.5, 75.8, 82.1, 85.9, 95.8, 99.1, 102.7, 106.0, 110.4, 113.8, 117.1, 119.4, 129.4, 133.2, 136.5, 139.9, 156.4, 159.9, 163.4, 166.9, 170.2, 175.1],
+    lyrics: `[Intro]
+A one, a two, a thirty-four inches!
+
+[Verse]
+He's got a big gold chain and a tiny little cart
+He'll tell you he's a stallion and he's got it down to an art
+He parks across three stalls and he revs a riding mower
+He says that he's a thoroughbred, he's just built a little lower
+
+[Chorus]
+That's big talk! (Whoa-oh!) for a Shetland!
+Big walk! (Whoa-oh!) for a Shetland!
+Stand up! (I am standing up!)
+That's big, big talk for a Shetland!
+
+[Verse 2]
+He got a tattoo of a horse, it was life-size on his side
+The artist did the nose and then he ran right out of hide
+He wants to join the big race, but he can't see past the gate
+He told the nice announcer he's just fashionably late
+
+[Chorus]
+That's big talk! (Whoa-oh!) for a Shetland!
+Big walk! (Whoa-oh!) for a Shetland!
+Stand up! (I am standing up!)
+That's big, big talk for a Shetland!
+
+[Bridge]
+Excuse me, sir, are you lost?
+The petting zoo is that way
+He bit me on the kneecap
+It's as high as he can get today
+
+[Verse 3]
+Now he's got platform horseshoes and he's eight foot in his head
+He fell off both his ankles and he landed in my bed
+So give the lad a carrot, cut it up so he can chew
+He says he'll fight the lot of us, he's only up to my shoe
+
+[Chorus]
+That's big talk! (Whoa-oh!) for a Shetland!
+Big walk! (Whoa-oh!) for a Shetland!
+Stand up! (I am standing up!)
+That's big, big talk for a Shetland!
+That's big, big talk for a Shetland!
+
+[Outro]
+I said I am standing up!`,
+  },
+  {
+    file: '34-side-saddle', title: "Side Saddle", band: 'notrot', album: 'paddock', secs: 182, ask: 182,
+    prompt: "Mid-1990s Orange County ska-pop with new wave edge, 112 BPM bouncing into double-time choruses. Chiming two-note guitar hook, elastic lead bass, snappy drums, organ stabs, a little brass. Charismatic female lead vocal that moves from coy and playful to a defiant belt with quick vibrato. Starts on the guitar hook. Half-time dub bridge, big final chorus.",
+    at: [17.0, 20.3, 25.7, 29.7, 37.7, 40.4, 42.5, 44.5, 46.5, 48.8, 51.0, 52.6, 64.0, 68.2, 72.6, 76.9, 82.7, 85.3, 87.5, 89.5, 91.5, 93.8, 98.2, 100.3, 107.0, 111.5, 115.8, 119.0, 126.2, 130.1, 134.5, 138.7, 142.7, 145.4, 147.5, 149.5, 151.4, 153.9, 156.0, 158.2],
+    lyrics: `[Verse]
+You brought me a hat with a feather and lace
+Said a lady should learn to keep a gentle pace
+You said sit up pretty and smile for the crowd
+And whinny if you have to, but never too loud
+
+[Chorus]
+I don't ride side saddle
+I don't do polite
+I came down the handrail
+In the middle of the night
+I don't ride side saddle
+Put your tape measure down
+I'm sixteen hands of trouble
+With all four off the ground
+
+[Verse 2]
+You told the whole paddock I'm nervous and sweet
+I kicked out a window with both of my feet
+The boys get a trophy for walking in line
+I jumped the whole trailer and got a parking fine
+
+[Chorus]
+I don't ride side saddle
+I don't do polite
+I came down the handrail
+In the middle of the night
+I don't ride side saddle
+Put your tape measure down
+I'm sixteen hands of trouble
+With all four off the ground
+
+[Bridge]
+Oh, they call it spirit when it's him
+They call it attitude on me
+Well, I got an attitude
+And I got it for free
+
+[Verse 3]
+So hang up the feather and hang up the lace
+I got mud on my belly and wind in my face
+If you want something pretty to put on a shelf
+There's a mirror by the tack room, go look at yourself
+
+[Chorus]
+I don't ride side saddle
+I don't do polite
+I came down the handrail
+In the middle of the night
+I don't ride side saddle
+Put your tape measure down
+I'm sixteen hands of trouble
+With all four off the ground`,
+  },
+  {
+    file: '35-byo-bucket', title: "B.Y.O. Bucket", band: 'dun', album: 'toxihay', secs: 176, ask: 178,
+    prompt: "Early-2000s eccentric alternative metal with violent mood swings: frantic staccato drop-C riffs and rapid-fire barked male vocals in the verse, then a wide, mournful, operatic sung chorus with two-part harmonies over ringing minor chords. Sudden stops, odd accents, a waltz-time quiet section with clean plucked guitar, then full-speed chaos. 116 BPM with double-time bursts. Dry, tight, heavy production.",
+    at: [11.0, 13.0, 15.1, 16.8, 21.3, 25.3, 31.5, 37.7, 41.5, 45.6, 60.2, 62.3, 64.3, 66.4, 72.5, 78.7, 82.8, 88.9, 94.9, 99.0, 104.8, 111.0, 117.2, 123.4, 130.0, 134.1, 138.2, 142.3, 150.5, 156.6, 162.6, 166.6, 172.1],
+    lyrics: `[Verse]
+Bucket! Bucket! Who moved my bucket?
+Six in the morning and somebody took it!
+Breakfast is order! Breakfast is law!
+I drew you a diagram there in the straw!
+
+[Pre-Chorus]
+One scoop, two scoop
+Why is there no scoop?
+
+[Chorus]
+Feed me, in the pale light of morning
+Feed me, I have given you warning
+The door is only wood
+The door is only wood
+
+[Verse 2]
+Carrot! Carrot! That was a parrot!
+Who put a bird where I usually have carrot?
+Pellets of science! Vitamin dust!
+Which of you two-legged people to trust?
+
+[Pre-Chorus]
+One scoop, two scoop
+Why is there no scoop?
+
+[Chorus]
+Feed me, in the pale light of morning
+Feed me, I have given you warning
+The door is only wood
+The door is only wood
+
+[Bridge]
+And the hills roll on like a table
+Laid for someone who is not me
+I can hear a spoon in the distance
+I can hear it, and it can hear me
+
+[Verse 3]
+Kick it! Kick it! Nobody fix it!
+Hinges are flying and splinters are in it!
+Now I am standing in front of the shed
+Eating the calendar, eating the bread!
+
+[Chorus]
+Feed me, in the pale light of morning
+Feed me, I have given you warning
+The door was only wood
+The door was only wood
+
+[Outro]
+It was only wood`,
+  },
+  {
+    file: '36-mom-is-driving', title: "My Mom Is Driving the Trailer", band: 'blink', album: 'cheshire', secs: 185, ask: 184,
+    prompt: "Early-2000s radio pop punk, 158 BPM, sparkling clean arpeggio intro into palm-muted verse, enormous major-key chorus with stacked harmonies, very busy energetic drums, na-na-na hook. Whiny, funny, heartfelt young male vocal with a second lower male voice answering. Quiet bridge with one guitar, then a huge last chorus. Polished summer production.",
+    at: [7.4, 18.8, 24.7, 30.4, 37.3, 43.3, 50.2, 53.2, 56.4, 59.6, 62.3, 65.5, 66.8, 69.9, 71.9, 75.9, 85.4, 88.4, 97.6, 101.8, 105.0, 108.0, 111.2, 113.9, 117.1, 120.0, 121.8, 128.5, 131.5, 140.5, 143.7, 150.4, 153.6, 156.6, 159.8, 162.5, 165.7, 168.1, 170.4, 173.6, 176.2],
+    lyrics: `[Verse]
+Friday night and I brushed my own hair
+Told you I'd pick you up in something with air
+I said I got a ride and it seats about four
+Then my mom rolled down the ramp and she opened the door
+
+[Pre-Chorus]
+And you smiled at me through the little barred window
+She said, "Hi there, sweetheart, do you kids want the radio?"
+
+[Chorus]
+My mom is driving the trailer
+So don't kiss me till we're parked
+She can see us in the mirror
+Even after it gets dark
+My mom is driving the trailer
+And she's telling you about
+The time I got my head stuck
+And the fire crew got me out
+Na na na, na na na na na
+
+[Verse 2]
+She packed us both a hay net and she wrote my name in pen
+She asked you what your sire does, then she asked you that again
+You said that you like punk bands, and she said, "Oh, that's nice
+He used to wear a onesie and he's cried at that song twice"
+
+[Chorus]
+My mom is driving the trailer
+So don't kiss me till we're parked
+She can see us in the mirror
+Even after it gets dark
+My mom is driving the trailer
+And she's telling you about
+The time I got my head stuck
+And the fire crew got me out
+
+[Bridge]
+And one day I'll have a truck of my own
+With a stereo that shakes the ground
+But it's raining, and it's warm in here
+And she's taking the long way round
+
+[Chorus]
+My mom is driving the trailer
+So don't kiss me till we're parked
+She can see us in the mirror
+Even after it gets dark
+My mom is driving the trailer
+And I guess it's not so bad
+'Cause you're laughing on my shoulder
+Best night I ever had
+Na na na, na na na na na
+
+[Outro]
+Mom, you missed the turn`,
+  },
+  {
+    file: '37-nice-hat', title: "Nice Hat", band: 'kentuckys', album: 'freshfruit', secs: 162, ask: 162,
+    prompt: "1980s satirical surf punk, 184 BPM, spring-reverb tremolo surf guitar playing a sinister spy-movie lick, frantic snare-heavy drums, wiry bass. Sneering, warbling, theatrical male vocal with fast vibrato, like a game show host losing his mind. Carnival organ break and mock auctioneer patter in the middle, then a sprint to a dead stop. Raw independent-label sound.",
+    at: [16.1, 18.7, 21.2, 23.8, 38.5, 41.1, 43.7, 46.3, 51.2, 56.4, 61.6, 66.9, 73.7, 76.3, 78.3, 81.5, 98.4, 100.8, 103.4, 106.0, 119.0, 121.7, 124.3, 126.9, 137.0, 139.0, 142.8, 144.1, 144.8],
+    lyrics: `[Verse]
+Oh darling, what a triumph, is that a whole peacock?
+It's blocking out the finish and it's pecking at the clock
+There's a boat on Lady Winthrop, there's a chandelier on Claire
+There's a man behind that fruit bowl who has not seen air all year
+
+[Chorus]
+Nice hat! Nice hat!
+Who's the horse and where's he at?
+Nice hat! Nice hat!
+Someone won, imagine that!
+
+[Verse 2]
+So they pour another julep and they toast the family name
+And they've never met a horse but they adore the horsey game
+There's a gentleman in salmon and he's asking for the score
+It's a race, you giant cushion, there's a first and nothing more
+
+[Chorus]
+Nice hat! Nice hat!
+Who's the horse and where's he at?
+Nice hat! Nice hat!
+Someone won, imagine that!
+
+[Bridge]
+Step right up, what am I bid for the lady with the swan?
+Do I hear a thousand? Two? It's nesting! Going, going, gone!
+And the fellow with the wedding cake, he's leaning to the right
+It's a wedding, it's a landslide, it's a lovely, lovely sight!
+
+[Verse 3]
+Then a breeze came off the backstretch and it lifted every brim
+And it took them over Louisville, both the hers and all the hims
+Now it's quiet in the grandstand and the grass is looking fine
+And I'm wearing Lady Winthrop's boat, and honestly, it's mine
+
+[Chorus]
+Nice hat! Nice hat!
+I'm the horse and that is that!
+Nice hat! Nice hat!
+Tell them where you got your hat!
+Nice hat!`,
+  },
+  {
+    file: '38-clip-clop', title: "Clip Clop Hooray", band: 'naughty', album: 'hands19', secs: 189, ask: 190,
+    prompt: "Early-1990s New Jersey boom bap party anthem, 98 BPM, dusty chopped soul organ loop, fat kick and cracking snare, horse-hoof coconut percussion in the beat, vinyl scratches. Fast, confident, charismatic male rapper with crisp internal rhymes, and a whole crowd shouting a call-and-response hook. Warm sampler texture. Drums-only breakdown for the crowd, then the last hook.",
+    at: [5.4, 17.2, 29.0, 31.8, 34.2, 36.6, 38.9, 41.6, 44.2, 46.6, 50.9, 55.4, 60.7, 65.5, 88.3, 90.8, 93.1, 95.6, 97.8, 100.5, 103.2, 105.6, 110.0, 114.6, 119.8, 124.4, 138.1, 140.5, 143.0, 145.4, 159.4, 163.7, 169.0, 173.7, 178.9],
+    lyrics: `[Intro]
+Whole barn, let me hear those feet
+All four of them
+
+[Verse]
+I came up on a dirt road, two to a stall
+Sharing one bucket with my cousin named Paul
+Now I'm sixteen hands and the ceiling's too small
+Had to raise the whole roof just to answer the call
+I don't trot, I arrive, I don't knock, I just lean
+Cleanest set of fetlocks that you ever have seen
+Brush in my pocket, got my forelock mean
+Half of me is legend and the rest is caffeine
+
+[Chorus]
+Let me hear you clip! (Clop!) Clip! (Clop!)
+Clip clop, hooray, and we never gonna stop!
+Let me hear you clip! (Clop!) Clip! (Clop!)
+From the bottom of the barn to the hayloft top!
+
+[Verse 2]
+My grandmother told me, she was pulling a plough
+She said, "Baby, there's a time, and I think it is now"
+So I took her to the city, put her name on the wall
+Got her satin on the blanket and a view of the mall
+To the ones who carried water, to the ones who pulled the load
+To the tired and the shoeless on the long gravel road
+This is yours, put a hoof up, let it echo in the lane
+They can fence in a field, they can't fence in a name
+
+[Chorus]
+Let me hear you clip! (Clop!) Clip! (Clop!)
+Clip clop, hooray, and we never gonna stop!
+Let me hear you clip! (Clop!) Clip! (Clop!)
+From the bottom of the barn to the hayloft top!
+
+[Break]
+Just the front feet! (Clip!)
+Just the back feet! (Clop!)
+Just the ponies! (Clip.)
+That was adorable, now stop
+
+[Chorus]
+Let me hear you clip! (Clop!) Clip! (Clop!)
+Clip clop, hooray, and we never gonna stop!
+Let me hear you clip! (Clop!) Clip! (Clop!)
+From the bottom of the barn to the hayloft top!
+
+[Outro]
+Paul, give me back my bucket`,
+  },
+  {
+    file: '39-nine-oclock-sharp', title: "Nine O'Clock Sharp", band: 'millencolt', album: 'ponybridge', secs: 165, ask: 166,
+    prompt: "Early-2000s Swedish melodic skate punk, 172 BPM, bright octave lead guitar hook, crunchy mid-gain power chords, melodic running bass, tight fast drums. Tuneful, friendly male vocal with a slight Scandinavian accent, gang harmonies on the chorus. Starts on the octave hook with a ticking clock. Quiet snowy clean-guitar bridge, key lift for the final chorus. Crisp clean production.",
+    at: [21.6, 24.8, 27.6, 30.5, 35.5, 37.2, 41.1, 42.7, 47.0, 50.8, 53.9, 60.8, 63.9, 66.7, 69.4, 78.7, 80.5, 84.4, 86.0, 88.9, 92.7, 95.5, 101.2, 106.1, 110.8, 115.3, 122.0, 123.7, 127.8, 129.2, 133.5, 137.2, 140.1, 145.0, 149.5],
+    lyrics: `[Verse]
+You said meet me by the water tower, bring your friends and fight
+I wrote it in my calendar and got an early night
+I polished up my horseshoes and I packed a little lunch
+I was there at half past eight to stretch before the punch
+
+[Chorus]
+Nine o'clock sharp!
+I was there and you were not
+Nine o'clock sharp!
+And my coffee isn't hot
+If you want to break my heart, if you want to break my nose
+Be on time, be on time
+That's just how the winter goes
+
+[Verse 2]
+It was quarter past eleven and the snow was at my knees
+I had shovelled out a circle, I had trimmed a couple trees
+You came running down the mountain with your laces on the ground
+Said you couldn't find the parking, so I shook your hoof and frowned
+
+[Chorus]
+Nine o'clock sharp!
+I was there and you were not
+Nine o'clock sharp!
+And my coffee isn't hot
+If you want to break my heart, if you want to break my nose
+Be on time, be on time
+That's just how the winter goes
+
+[Bridge]
+And it's dark at three in the afternoon
+And the lake goes on for miles
+We could fight, or there's cinnamon buns
+I saw one of your smiles
+
+[Chorus]
+Nine o'clock sharp!
+Same again on Saturday
+Nine o'clock sharp!
+Bring your brother, he can stay
+If you want to be my friend, if you want to be my foe
+Be on time, be on time
+That's the only rule I know
+
+[Outro]
+Ten past nine
+Unbelievable`,
+  },
+  {
+    file: '40-wait-for-the-bale', title: "Wait for the Bale", band: 'dubpasture', album: 'pointblanket', secs: 183, ask: 184,
+    prompt: "Late-1990s British big beat, 128 BPM, huge distorted breakbeat, squelching acid bassline, brass stabs, dub siren, twanging western guitar sample and tractor engine noises used as percussion. Hyped London male MC with a rowdy crowd answering. Long filter build, beatless dub breakdown with echoing voice, then an enormous drop. Loud, squashed, festival energy.",
+    at: [11.0, 13.2, 18.8, 20.7, 22.5, 24.3, 41.3, 43.6, 48.7, 51.1, 71.1, 73.0, 76.8, 78.4, 86.3, 88.6, 93.8, 96.1, 106.9, 108.8, 111.9, 115.1, 131.2, 135.0, 138.2, 141.5, 144.8, 144.9, 150.0, 152.4, 168.8, 171.1],
+    lyrics: `[Intro]
+All right, the farmer's gone to bed
+Bring the lorry round
+
+[Verse]
+Two thousand horses in a bean field in the rain
+One extension lead and it's running from a crane
+Dave's on the decks and he's only got the three
+He's nodding to the bassline and he's eating the MC
+
+[Chorus]
+Wait for it! (Wait for it!)
+Wait for the bale to drop!
+Wait for it! (Wait for it!)
+Nobody look at the top!
+
+[Verse 2]
+The sheep on the hill have got their hooves up in the air
+The scarecrow's having it and he's lost his underwear
+There's a light in the sky and it's coming down low
+It's either the law or somebody we know
+
+[Chorus]
+Wait for it! (Wait for it!)
+Wait for the bale to drop!
+Wait for it! (Wait for it!)
+Nobody look at the top!
+
+[Breakdown]
+Hold it
+Hold it there
+Has anybody seen Dave?
+He was under the bale
+
+[Build]
+Five! Four! Move, Dave!
+Three! Two! Move, Dave!
+Move, Dave! Move, Dave!
+Drop!
+
+[Chorus]
+Wait for it! (Wait for it!)
+Wait for the bale to drop!
+Wait for it! (Wait for it!)
+Nobody look at the top!
+
+[Outro]
+Dave's all right
+He wants to know if we can do it again`,
+  },
+  {
+    file: '41-cider-house-fools', title: "Cider House Fools", band: 'frolicking', album: 'lullaneighs', secs: 185, ask: 182,
+    prompt: "Celtic punk in a galloping 6/8 jig, 150 BPM, fiddle and tin whistle trading the melody over distorted guitars, accordion, banjo and pounding drums. Hoarse, joyful Irish-accented male lead, a whole pub singing the chorus and stamping on floorboards. Starts with solo fiddle for four bars. Slow accordion lament in the middle, then a frenzied accelerating finish.",
+    at: [13.1, 16.5, 19.7, 22.9, 32.3, 35.5, 38.9, 42.1, 57.8, 61.6, 64.4, 67.6, 77.1, 80.5, 83.7, 86.9, 103.0, 106.1, 109.2, 112.4, 128.3, 131.4, 134.9, 138.1, 153.9, 157.2, 160.5, 163.7, 173.1],
+    lyrics: `[Verse]
+There's a house at the end of the orchard lane
+With a hole in the roof and a bath for the rain
+The apples roll in through the crack in the door
+And they've been there since August, they're not apples any more
+
+[Chorus]
+So raise up your bucket and lower your head
+We're the cider house fools and we should be in bed
+There's one for the living and two for the road
+And three for the donkey who carried the load
+
+[Verse 2]
+Old Seamus went sideways and married the gate
+The priest was a scarecrow, the service was late
+We danced till the floorboards went in to the ground
+Then we danced in the cellar with nobody round
+
+[Chorus]
+So raise up your bucket and lower your head
+We're the cider house fools and we should be in bed
+There's one for the living and two for the road
+And three for the donkey who carried the load
+
+[Bridge]
+Here's to the mare with the star on her brow
+She could drink the lot of us under the plough
+She's gone up the hill where the clover is deep
+And she still owes me sixpence, God rest her, asleep
+
+[Verse 3]
+Now the farmer has come with a lamp and a list
+Of the fences and trees and the pigs that he's missed
+He looked at the state of us, looked at the brew
+He took off his hat and he said, "Pour me two"
+
+[Chorus]
+So raise up your bucket and lower your head
+We're the cider house fools and we should be in bed
+There's one for the living and two for the road
+And three for the donkey who carried the load
+And three for the donkey who carried the load!`,
+  },
+  {
+    file: '42-shut-the-barn-door', title: "Shut the Barn Door", band: 'distallers', album: 'singsing', secs: 167, ask: 168,
+    prompt: "Early-2000s street punk, 166 BPM, gritty downstroked guitars, tough melodic bass up front, hard simple drums. Raw, gravel-throated female lead vocal that rasps in the verse and roars in the chorus, answered by gang shouts. Starts with bass alone. Bridge of only floor tom, bass and a cracked near-whisper, then the band crashes back in. Hot, dry, live production.",
+    at: [23.0, 25.8, 28.7, 31.7, 36.8, 39.7, 43.8, 48.5, 51.4, 55.1, 69.2, 72.2, 75.3, 78.1, 86.3, 92.2, 93.1, 98.0, 100.9, 105.9, 111.0, 116.6, 118.8, 121.0, 133.2, 136.2, 139.1, 142.3, 150.3, 153.4, 154.2, 156.6, 159.1, 161.5],
+    lyrics: `[Verse]
+They put up a camera, they put up a chain
+They painted the number right under my name
+They counted the bolts and they counted the locks
+Then I was a shape going over the rocks
+
+[Chorus]
+Shut the barn door!
+Shut the barn door!
+It's a little bit late, don't you think?
+Shut the barn door!
+Shut the barn door!
+I'll be gone before the paint on it's dry
+
+[Verse 2]
+There's a hole in the wall in the shape of my side
+There's a sign on the road saying nothing to ride
+The sheriff said, "Which way?" The rooster said, "Out"
+There's four kinds of silence, I've kicked every one out
+
+[Chorus]
+Shut the barn door!
+Shut the barn door!
+It's a little bit late, don't you think?
+Shut the barn door!
+Shut the barn door!
+I'll be gone before the paint on it's dry
+
+[Bridge]
+I remember the dark and the sound of the rain
+I remember a girl who could not say her name
+I left the latch open
+I left it for her
+
+[Verse 3]
+Now there's two sets of tracks going into the trees
+Then there's ten, then a hundred, then nobody sees
+You can buy better hinges, a bigger brass key
+You can lock up the building, you can't lock up me
+
+[Chorus]
+Shut the barn door!
+Shut the barn door!
+It's a little bit late, don't you think?
+Shut the barn door!
+Shut the barn door!
+We were gone before the paint on it dried!`,
   },
 ];
 export const SONGS = RAW.map((s) => { const b = BANDS[s.band], a = b.albums[s.album]; return { ...s, bandId: s.band, artist: b.name, album: a.title, year: a.year, genre: b.genre, art: a.art }; });

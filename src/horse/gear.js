@@ -10,7 +10,7 @@ const star = (R, r, n = 5) => Array.from({ length: n * 2 }, (_, i) => { const a 
 const heart = (s) => Array.from({ length: 26 }, (_, i) => { const t = i / 26 * PI * 2; return [s * Math.sin(t) ** 3, s * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16]; });
 // frames. Hat: brim sits on the skull just in front of the ears. Glasses: plane across the bridge of the nose.
 const HAT = (f) => (k, c, s) => k.at([0, 0.085, 0.04], [0.28, 0, 0], s.head * 1.28, () => f(k, c, s));
-const SPECS = (f) => (k, c, s) => k.at([0, -0.035, 0.235], [0.42, 0, 0], s.head * 1.12, () => { f(k, c, s); });
+const SPECS = (f) => (k, c, s) => k.at([0, -0.089*s.head, 0.232*s.head], [0.38, 0, 0], s.head * 1.12, () => { f(k, c, s); });
 const arms = (k, c, w = 0.13) => { for (const x of [-1, 1]) k.box(0.008, 0.012, 0.2, c, [x * w, 0.012, -0.1]); };
 const MOUTH = (f) => (k, c, s) => k.at([0, -0.405, 0.475], 0, s.head, () => f(k, c, s));
 const NECK = (f) => (k, c, s) => k.at([0, 0.0, 0], [-0.89, 0, 0], [s.bulk, s.bulk, s.bulk], () => f(k, c, s)); // local z runs up the neck
@@ -49,7 +49,7 @@ export const GEAR = {
     { id: 'googly', name: 'Googly Eyes', c: '#ffffff', build: SPECS((k, c) => { for (const x of [-1, 1]) k.ball(0.075, c, [x * 0.09, 0.02, 0.0], 0, [1, 1, 0.55]); }), googly: true },
     { id: 'vr', name: 'Virtual Pasture', c: '#24262c', build: SPECS((k, c) => { k.box(0.3, 0.14, 0.12, c, [0, 0.01, 0.03]); k.box(0.24, 0.08, 0.004, 0x18e0c0, [0, 0.01, 0.092], 0, 0.6); for (const x of [-1, 1]) k.box(0.01, 0.05, 0.3, 0x444850, [x * 0.148, 0.02, -0.15]); k.box(0.3, 0.05, 0.01, 0x444850, [0, 0.06, -0.3]); }) },
     { id: 'deal', name: 'Deal With It', c: '#0b0b0e', build: SPECS((k, c) => { const px = 0.022; [[-6, 6, 1], [-6, -1, 0], [1, 6, 0], [-5, -2, -1], [2, 5, -1]].forEach(([a, b, y]) => k.box((b - a + 1) * px, px, 0.012, c, [(a + b) / 2 * px, y * px, 0])); [[-5, 0], [-4, -1], [2, 0], [3, -1]].forEach(([x, y]) => k.box(px, px, 0.014, WHT, [x * px, y * px, 0])); arms(k, c, 0.138); }) },
-    { id: 'patch', name: 'Pirate Patch', c: '#141214', build: SPECS((k, c) => { k.ball(0.06, c, [-0.1, -0.01, -0.04], [0, -0.8, 0], [1, 1, 0.25]); k.torus(0.135, 0.006, c, [0, 0.0, -0.07], [0.35, 0, 0.3], [1, 0.9, 1]); }) },
+    { id: 'patch', name: 'Pirate Patch', c: '#141214', build: SPECS((k, c) => { k.ball(0.06, c, [-0.114, -0.01, -0.064], [0, -0.8, 0], [1, 1, 0.25]); k.torus(0.115, 0.006, c, [0, -0.072, -0.096], [0.43, 0, 0], [1, 1.32, 1]); }) },
     { id: 'goggles', name: 'Ski Bum Goggles', c: '#ff7a1a', build: SPECS((k, c) => { k.box(0.29, 0.11, 0.05, WHT, [0, 0, 0]); k.ball(0.135, c, [0, 0, 0.008], 0, [1, 0.36, 0.32], 0.15); for (const x of [-1, 1]) k.box(0.012, 0.05, 0.28, 0x2b3a8a, [x * 0.145, 0, -0.14]); }) },
     { id: 'groucho', name: 'Clever Disguise', c: '#17130f', build: SPECS((k, c) => { for (const x of [-1, 1]) { k.torus(0.055, 0.009, c, [x * 0.078, 0, 0]); k.box(0.1, 0.022, 0.02, c, [x * 0.08, 0.085, 0], [0, 0, x * -0.25]); } k.ball(0.045, SKIN, [0, -0.045, 0.05], 0, [0.8, 1, 1.4]); for (const x of [-1, 1]) k.ball(0.04, c, [x * 0.04, -0.11, 0.055], [0, 0, x * 0.4], [1.4, 0.5, 0.6]); arms(k, c, 0.133); }) },
   ],
@@ -139,11 +139,20 @@ export function buildGear(h, cfg) {
       else { k.at([0, 0, 0], 0, [t * 0.95, h.shape.leg, t * 0.95], () => it.build(k, c, h.shape)); h.attach(l + (f ? 2 : 3), k.mesh(mat)); }
     } else {
       const k = new Kit(); it.build?.(k, c, h.shape); if (k.p.length || k.labels) h.attach(slot === 'tail' && ['spoiler', 'light', 'plate', 'balloon'].includes(it.id) ? 'root' : BONE[slot], offsetTail(h, slot, it, k.mesh(mat)));
-      if (it.googly) for (const x of [-1, 1]) { const p = new Kit(); p.ball(0.034, 0x050505, [0, 0, 0], 0, [1, 1, 0.5]); const m = h.attach('head', p.mesh({ rough: 0.1 })), s = h.shape.head, base = new THREE.Vector3(x * 0.09 * s, -0.022 * s, 0.283 * s), o = new THREE.Vector3(), v = new THREE.Vector3(), last = new THREE.Vector3(), w = new THREE.Vector3(), q = new THREE.Quaternion(); m.position.copy(base); ticks.push((dt) => { h.bone('head').getWorldPosition(w); const a = w.clone().sub(last); last.copy(w); h.bone('head').getWorldQuaternion(q).invert(); a.y += 0.012; if (a.lengthSq() < 4) v.addScaledVector(a.applyQuaternion(q), -7); v.multiplyScalar(Math.exp(-4 * dt)); o.addScaledVector(v, dt * 6); if (o.length() > 0.038) { o.setLength(0.038); v.multiplyScalar(-0.4); } o.z = 0; m.position.copy(base).add(o); }); }
+      if (it.googly) for (const x of [-1, 1]) { const p = new Kit(); p.ball(0.034, 0x050505, [0, 0, 0], 0, [1, 1, 0.5]); const m = h.attach('head', p.mesh({ rough: 0.1 })), s = h.shape.head, base = new THREE.Vector3(x * 0.09 * s, -0.085 * s, 0.282 * s), o = new THREE.Vector3(), v = new THREE.Vector3(), last = new THREE.Vector3(), w = new THREE.Vector3(), q = new THREE.Quaternion(); m.position.copy(base); ticks.push((dt) => { h.bone('head').getWorldPosition(w); const a = w.clone().sub(last); last.copy(w); h.bone('head').getWorldQuaternion(q).invert(); a.y += 0.012; if (a.lengthSq() < 4) v.addScaledVector(a.applyQuaternion(q), -7); v.multiplyScalar(Math.exp(-4 * dt)); o.addScaledVector(v, dt * 6); if (o.length() > 0.038) { o.setLength(0.038); v.multiplyScalar(-0.4); } o.z = 0; m.position.copy(base).add(o); }); }
       if (it.spin) { const sp = it.spin, k2 = new Kit(); sp.build(k2, c); const s = slot === 'back' ? 1 : h.shape.head, m = h.attach(BONE[slot], k2.mesh(mat)); m.position.set(sp.pos[0] * s, sp.pos[1] * s, sp.pos[2] * s); m.scale.setScalar(s); let t = 0; ticks.push((dt) => { t += dt; m.rotation[sp.axis] = t * sp.v; if (sp.bob) m.position.y = sp.pos[1] * s + Math.sin(t * 2.2) * sp.bob; if (sp.pulse) { const q = (t % 3.2) / 3.2; m.scale.setScalar(s * (q < 0.9 ? 0.15 + q * 1.2 : 0.02)); } }); }
     }
     out[slot] = it.id;
   }
+  // Closed crowns hold both ears back against the poll, including long mule ears.
+  h.coverEars = ['helmet','snapback','beanie','prop','viking','top','chef','cowboy','sombrero','lamp','shark','cone'].includes(out.hat);
+  if(h.coverEars) for(const name of ['earL','earR']) {
+    const b=h.bone(name);
+    b.scale.set(.67,.5/h.shape.ear,.65);
+    b.position.y-=.025*h.shape.head;
+  }
   h.gearTick = ticks.length ? (dt) => { for (const t of ticks) t(clamp(dt, 0, 0.05)); } : null; return out;
 }
-function offsetTail(h, slot, it, m) { if (slot === 'tail' && ['spoiler', 'light', 'plate', 'balloon'].includes(it.id)) m.position.set(0, h.J.tail1[1] - h.J.root[1], h.J.tail1[2] - h.J.root[2]); return m; }
+function offsetTail(h, slot, it, m) {
+  if(slot==='hat' && ['snapback','beanie','viking','cowboy','chef','top'].includes(it.id)) m.position.y-=.042*h.shape.head;
+  if (slot === 'tail' && ['spoiler', 'light', 'plate', 'balloon'].includes(it.id)) m.position.set(0, h.J.tail1[1] - h.J.root[1], h.J.tail1[2] - h.J.root[2]); return m; }

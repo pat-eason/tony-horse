@@ -38,7 +38,7 @@ export function hairMesh(cfg, J, skeleton) {
     for (let i = 0; i < n - 1; i++) for (let q = 0; q < K; q++) { const a = base + i * (K + 1) + q, b = a + K + 1; idx.push(a, a + 1, b + 1, a, b + 1, b); }
   }
   function lock(pts, w, side, th, bones, colour, out, w0 = 0.026) {
-    if (th < 0.75 && !g) { for (let q = 0; q < 2; q++) { const j = V([(R() - 0.5) * 0.018, 0, (R() - 0.5) * 0.02]); card(pts.map((p, i) => p.clone().addScaledVector(j, 0.4 + i * 0.35)), (t) => w0 + w(Math.min(t, 0.45)) * 1.1, side, bones, colour, out); } return; }
+    if (th < 0.75 && !g) { for (let q = 0; q < 2; q++) { const j = V([(R() - 0.5) * 0.018, 0, (R() - 0.5) * 0.02]); card(pts.map((p, i) => p.clone().addScaledVector(j, 0.4 + i * 0.35)), (t) => (w0 + w(Math.min(t, 0.45)) * 1.1)*(1-.88*t**3), side, bones, colour, out); } return; }
     const base = pos.length / 3, n = pts.length, S = 6;
     for (let i = 0; i < n; i++) {
       const t = i / (n - 1), d = (pts[Math.min(n - 1, i + 1)].clone().sub(pts[Math.max(0, i - 1)])).normalize(), a = side.clone().addScaledVector(d, -side.dot(d)).normalize(), b = d.clone().cross(a), ww = w(t), c = colour(t), bw = bones(t);
@@ -66,21 +66,36 @@ export function hairMesh(cfg, J, skeleton) {
   /** point at arc length l from the crest: hugs the neck to its widest point, then hangs */
   const hang = (c, side, l, off) => { const R0 = (c.r + c.nw) / 2, f = Math.min(1.35, l / R0), rest = Math.max(0, l - f * R0), q = c.c.clone().addScaledVector(c.n, (c.r + off) * Math.cos(f)); q.x += side * (c.nw * (0.78 + 0.22 * Math.sin(f)) + off) * Math.sin(f); q.y -= rest; q.z -= rest * 0.12; return q; };
   /** a continuous curtain of fine hair from withers to poll, several layers deep */
-  const curtain = (side, L, layers, o = {}) => { for (let y = 0; y < layers; y++) { const C = 44, Rw = 9, base = pos.length / 3, ph = R() * 9, k0 = 0.62 + 0.38 * (1 - y / layers); for (let i = 0; i <= C; i++) { const u = (o.u0 ?? 0.0) + ((o.u1 ?? 1.0) - (o.u0 ?? 0.0)) * i / C, c = crest(u), taper = Math.min(1, 0.3 + (u - (o.u0 ?? 0)) * 2.6), l = L * k0 * taper * (0.84 + 0.11 * Math.sin(i * 1.9 + ph) + 0.09 * Math.sin(i * 0.7 + ph * 2) + (R() - 0.5) * 0.16), b = nb(u, o.sway ?? 0.85), sh = 0.72 + 0.3 * R(), pp = (i * 0.19 + y * 0.31) % 2, uu = 0.2 + 0.72 * (pp > 1 ? 2 - pp : pp); for (let j = 0; j <= Rw; j++) { const t = j / Rw, q = hang(c, side, t * l, 0.014 + 0.016 * Math.max(0, 1 - t * 3) + (layers - y) * 0.006 + 0.008 * Math.sin(t * 3)); q.z += Math.sin(i * 0.9 + t * 2 + ph) * 0.008 * t; pos.push(q.x, q.y, q.z); const nn = V([side * (0.35 + 0.65 * Math.min(1, t * 2.5)), 0.75 * (1 - t) + 0.15, Math.sin(i * 1.3 + ph) * 0.35]).normalize(); nor.push(nn.x, nn.y, nn.z); col.push(...shade(t, Math.floor(i / 2), C / 2, sh * (0.55 + 0.45 * (1 - y / layers) + 0.12 * t))); glow.push(g); uv.push(uu, 0.02 + t * 0.95); const bw = b(t); for (let k = 0; k < 4; k++) { si.push(bw[k] ? BI[bw[k][0]] : 0); sw.push(bw[k] ? bw[k][1] : 0); } } } for (let i = 0; i < C; i++) for (let j = 0; j < Rw; j++) { const a = base + i * (Rw + 1) + j, b = a + Rw + 1; idx.push(a, b, b + 1, a, b + 1, a + 1); } } };
+  const curtain = (side, L, layers, o = {}) => { for (let y = 0; y < layers; y++) { const C = 44, Rw = 9, base = pos.length / 3, ph = R() * 9, k0 = 0.62 + 0.38 * (1 - y / layers); for (let i = 0; i <= C; i++) { const u = (o.u0 ?? 0.0) + ((o.u1 ?? 1.0) - (o.u0 ?? 0.0)) * i / C, c = crest(u), taper = Math.min(1, 0.04 + (u - (o.u0 ?? 0)) * 4, .12+(1-u)*6), l = L * k0 * taper * (0.88 + 0.045 * Math.sin(i * .9 + ph) + 0.06 * Math.sin(i * 0.48 + ph * 2) + (R() - 0.5) * 0.05), b = nb(u, o.sway ?? 0.85), sh = 0.72 + 0.3 * R(), pp = (i * 0.19 + y * 0.31) % 2, uu = 0.2 + 0.72 * (pp > 1 ? 2 - pp : pp); for (let j = 0; j <= Rw; j++) { const t = j / Rw, q = hang(c, side, t * l, -.016 + .031*Math.min(1,t*4) + (layers-y)*.003*Math.sin(t*2.6)); q.z += Math.sin(i * 0.9 + t * 2 + ph) * 0.008 * t; pos.push(q.x, q.y, q.z); const nn = V([side * (0.35 + 0.65 * Math.min(1, t * 2.5)), 0.75 * (1 - t) + 0.15, Math.sin(i * 1.3 + ph) * 0.35]).normalize(); nor.push(nn.x, nn.y, nn.z); col.push(...shade(t, Math.floor(i / 2), C / 2, sh * (0.55 + 0.45 * (1 - y / layers) + 0.12 * t))); glow.push(g); uv.push(uu, 0.02 + t * 0.95); const bw = b(t); for (let k = 0; k < 4; k++) { si.push(bw[k] ? BI[bw[k][0]] : 0); sw.push(bw[k] ? bw[k][1] : 0); } } } for (let i = 0; i < C; i++) for (let j = 0; j < Rw; j++) { const a = base + i * (Rw + 1) + j, b = a + Rw + 1; idx.push(a, b, b + 1, a, b + 1, a + 1); } } };
   const drape = (u, side, L, w, i, n, sway = 0.85, th = 0.3) => { // falls down one side of the neck
-    const c = crest(u), j = 0.78 + R() * 0.35, l = L * (0.85 + R() * 0.3), pts = [];
-    for (let k = 0; k <= 5; k++) { const t = k / 5, q = hang(c, side, t * l, 0.012 + R() * 0.008); q.z += Math.sin(t * 3 + i) * 0.012 * t; pts.push(q); }
-    lock(pts, (t) => w * (t < 0.15 ? 0.8 + t : 1 - (t - 0.15) ** 2 * 1.05), c.ax, th, nb(u, sway), (t) => shade(t, i, n, j * (0.8 + 0.3 * t)), V([side, 0.25, 0]));
+    const c = crest(u), j = 0.78 + R() * 0.35, l = L * (0.92 + R() * 0.16), pts = [];
+    for (let k = 0; k <= 5; k++) { const t = k / 5, q = hang(c, side, t * l, -.018 + Math.min(1,t*4)*(.039+R()*.006)); q.z += Math.sin(t * 3 + i) * 0.012 * t; pts.push(q); }
+    lock(pts, (t) => w * (t < 0.15 ? 0.8 + t : 1 - (t - 0.15) ** 2 * 1.05), c.ax, th, nb(u, sway), (t) => shade(t, i, n, j * (0.8 + 0.3 * t)), V([side, 0.25, 0]), .014);
   };
   const up = (u, L, w, i, n, lean = 0, th = 0.35, fireOn = false) => {
     const c = crest(u), j = 0.8 + R() * 0.35, pts = []; for (let k = 0; k <= 4; k++) { const t = k / 4; pts.push(c.p.clone().addScaledVector(c.n, t * L - 0.03).addScaledVector(c.ax, lean * t * t * L).add(new THREE.Vector3((R() - 0.5) * 0.02, 0, 0))); }
     lock(pts, (t) => w * (1 - t * 0.93), c.ax, th, nb(u, 0.25), (t) => (fireOn ? fire(t, j) : shade(t, i, n, j)));
   };
   const HF = (q, p, x) => new THREE.Vector3(x * s.head, J.head[1] + (q * -0.6418 + p * 0.7669) * s.head, J.head[2] + (q * 0.7669 + p * 0.6418) * s.head);
-  const fore = (L, w, n, dir, off = 0) => { const down = dir[0] < 0; for (let i = 0; i < n; i++) { const o = i / Math.max(1, n - 1) - 0.5, pts = [], j = R(); for (let k = 0; k <= 5; k++) { const t = k / 5; if (down) { const q = -0.055 + t * L * (0.86 + 0.23 * j), x = o * (0.075 + t * 0.05) + off * t + (j - 0.5) * 0.02 * t, sf = q < 0.03 ? 0.068 + (q + 0.06) * 0.267 : q < 0.13 ? 0.092 + (q - 0.03) * 0.07 : 0.099 - (q - 0.13) * 0.075, pp = sf * Math.pow(Math.max(0.04, 1 - Math.pow(Math.abs(x) / 0.085, 2.3)), 1 / 2.3); pts.push(HF(q, pp + 0.005 + 0.004 * j, x)); } else { const f = V(J.fore); pts.push(new THREE.Vector3(o * 0.07 + off * t + o * t * 0.06, f.y + 0.014 + dir[0] * t * L * s.head - (t * t) * dir[2] * L, f.z - 0.03 + dir[1] * t * L * s.head)); } }
-    lock(pts, (t) => w * (1 - t * t * 0.7), X, 0.35, (t) => [['head', 1 - t * t * 0.12], ['fore', t * t * 0.12]], (t) => shade(t, i + 3, n + 6, 0.7 + R() * 0.4), V([o, 0.6, 0.8]), 0.004); } };
+  const fore = (L, w, n, dir, off = 0) => { const down = dir[0] < 0; for (let i = 0; i < n; i++) { const o = i / Math.max(1, n - 1) - 0.5, pts = [], j = R(); for (let k = 0; k <= 5; k++) { const t = k / 5; if (down) { const q = -0.083 + t * L * (0.52 + 0.49 * j - .19*o), x = o * (0.085 + t * 0.026) + off * t + .038*Math.sin(t*4)*t + (j - 0.5) * 0.02 * t, sf = q < 0.03 ? 0.068 + (q + 0.06) * 0.267 : q < 0.13 ? 0.092 + (q - 0.03) * 0.07 : 0.099 - (q - 0.13) * 0.075, pp = sf * Math.pow(Math.max(0.04, 1 - Math.pow(Math.abs(x) / 0.085, 2.3)), 1 / 2.3); pts.push(HF(q, pp + .006 + .012*j*Math.sin(t*3.14) - .015*t - .009*(i%3===0?1:0) - .033*(1-t)**8, x)); } else { const f = V(J.fore); pts.push(new THREE.Vector3(o * 0.07 + off * t + o * t * 0.06, f.y + 0.014 + dir[0] * t * L * s.head - (t * t) * dir[2] * L, f.z - 0.03 + dir[1] * t * L * s.head)); } }
+    lock(pts, (t) => w * (1 - t * t * 0.93), X, 0.35, (t) => [['head', 1 - t * t * 0.12], ['fore', t * t * 0.12]], (t) => shade(t, i + 3, n + 6, 0.7 + R() * 0.4), V([o, 0.6, 0.8]), 0.004); } };
+  // The short side sees only the roots turning over the crest.
+  function roll() {
+    const path=new THREE.CatmullRomCurve3(Array.from({length:19},(_,i)=>crest(.105+.87*i/18).p));
+    for(let j=0;j<6;j++) {
+      const pts=[];
+      for(let i=0;i<=52;i++) {
+        const t=i/52, f=Math.sin(Math.PI*t)**.45, p=path.getPoint(t), d=path.getTangent(t);
+        p.x=(j-3)*.005*f;
+        pts.push(p.addScaledVector(V([0,d.z,-d.y]),-.011+f*(.029-.001*(j-3)**2+.0015*Math.cos(i*.7+j))));
+      }
+      const root=t=>nb(.105+.87*t,0)(0), tint=t=>shade(t,j,7,.87);
+      card(pts,t=>.008,X,root,tint,V([0,1,-1]));
+      if(j===5 || j===1) card(pts.map(p=>p.clone().add(V([0,-.011,.011]))),t=>.02,V([0,1,-1]),root,tint,X);
+    }
+  }
   const S = cfg.mane, N = 22;
-  if (S === 0) { curtain(-1, 0.38, 4, { sway: 0.65, u0: 0.1 }); curtain(1, 0.13, 2, { sway: 0.2, u0: 0.17 }); for (let i = 0; i < 64; i++) { const u = 0.1 + 0.89 * i / 63; drape(u, -1, (0.3 + R() * 0.17) * Math.min(1, 0.45 + (u - 0.1) * 2.6), 0.007 + R() * 0.007, i, 64, 0.7); } fore(0.3, 0.013, 14, [-0.75, 0.75, 0]); }
+  if (S === 0) { curtain(-1, 0.38, 4, { sway: 0.65, u0: 0.1 }); roll(); for (let i = 0; i < 64; i++) { const u = 0.1 + 0.845 * i / 63; drape(u, -1, (0.32 + R() * 0.09) * Math.min(1, .08 + (u - 0.1) * 4,.1+(1-u)*6), 0.007 + R() * 0.007, i, 64, 0.7); } fore(0.32, 0.014, 23, [-0.75, 0.75, 0]); }
   if (S === 1) { curtain(-1, 0.72, 5, { sway: 0.95 }); curtain(1, 0.5, 4, { sway: 0.95 }); for (const q of [-1, 1]) for (let i = 0; i < 9; i++) drape(0.04 + 0.94 * i / 8, q, 0.6, 0.035, i, 9, 0.95); fore(0.34, 0.03, 6, [-0.75, 0.7, 0], 0.02); }
   if (S === 2) { for (let i = 0; i < 30; i++) up(0.03 + 0.97 * i / 29, 0.19, 0.035, i, 30, 0.15); fore(0.13, 0.026, 3, [0.7, 0.6, 0]); }
   if (S === 3) { for (let i = 0; i < 8; i++) up(0.06 + 0.93 * i / 7, 0.36, 0.05, i, 8, 0.05, 0.8); fore(0.26, 0.04, 1, [0.9, 0.6, 0]); }
@@ -105,6 +120,22 @@ export function hairMesh(cfg, J, skeleton) {
   if (T === 6) for (let i = 0; i < 2; i++) strand(0.9, 0.012, 0.012, i, 2, { th: 0.9 });
   if (T === 7) { g = 1.1; for (let i = 0; i < 26; i++) strand(0.75, 0.13, 0.05, i, 26, { fire: true, th: 0.6, back: 0.15 }); g = 0; }
   if (T === 8) for (let i = 0; i < 26; i++) strand(0.5, 0.2, 0.035, i, 26, { back: 0.12, rs: 1 });
+  // Short guard hairs follow the rolled edge and point into the ear.
+  g=0;
+  for(const side of [-1,1]) for(let i=0;i<20;i++) {
+    const bone=side>0?'earL':'earR', t=.46+.35*R(), a=.33+.26*t, edge=i%2?1:-1;
+    const w=.039*(.55+.54*Math.sin(Math.PI*t))*THREE.MathUtils.smoothstep(t,-.09,.47)*(1-t**4)*(1+.15*(s.ear-1));
+    const pts=[0,.5,1].map(k=>{
+      const x=w*edge*(.73-.58*k), z=w*(.26+.29*k);
+      return V(J[bone]).addScaledVector(V([side*(-.012+.058*t-.027*t**5-.03*(1-t)**4+x*Math.cos(a)+z*Math.sin(a)),.173*t*s.ear-.059+k*.019,.012-.035*t+.038*t**4+z*Math.cos(a)-x*Math.sin(a)]),s.head);
+    });
+    card(pts,k=>.006*(1-.94*k),V([0,1,0]),()=>[[bone,1]],k=>[.12+.07*k,.079+.05*k,.05+.04*k],V([0,0,1]));
+  }
+  for(const side of [-1,1]) for(let i=0;i<10;i++) {
+    const bone=side>0?'earL':'earR', x=side*(R()-.5)*.046;
+    const pts=[0,.5,1].map(t=>V(J[bone]).addScaledVector(V([x-side*.011*(1-t),-.039+t*(.034+.008*R()),.029+.009*Math.sin(t*Math.PI)-x*x*10]),s.head));
+    card(pts,t=>.0035*(1-.94*t),X,t=>[[bone,.65+.35*t],['head',.35-.35*t]],t=>warm(warm(c1)),V([0,0,1]));
+  }
   if (!pos.length) return null;
   const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); ge.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); ge.setAttribute('glow', new THREE.Float32BufferAttribute(glow, 1)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   ge.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); ge.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); ge.setIndex(idx);

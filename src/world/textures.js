@@ -106,10 +106,145 @@ export function seedSurface(name, { c, rg, nm }) {
 }
 export function surfaceTextures(name) { if (cache.has(name)) return cache.get(name); const p = paintSurface(name); return p ? seedSurface(name, p) : {}; }
 // painted signs -------------------------------------------------------------------------------------------------
+function signStyle(s) {
+  if (/COL\.|MANAGEMENT|OFFICE|BARN [ABC]$/.test(s)) return 'brass';
+  if (/CLEARANCE|REQUIRED|HANDRAIL|CROSSING|NO RUNNING|IN ONLY/.test(s)) return 'safety';
+  if (/SCHOOL|FOALS|101|LGEBRA|EQUESTRY|NURSE|TEAM|SCIENCE/.test(s)) return 'felt';
+  if (/FARM|PUMPKIN|TACK|STAFF|LODGE|STALL|PIER|AGRA|OATMEAL/.test(s)) return 'wood';
+  if (/DAYS|TICKETS|OFF$|PRICE|\$|OPEN|BUY|REFUND|PROPERTY/.test(s)) return 'marquee';
+  if (/FINISH|SALE|TROT|PROM|INGREDIENT|FAMILIES|RENTALS|DYE|POSES|BITCHES|FROWNS/.test(s)) return 'banner';
+  if (/BOTTLE|OATS IN|OATS OUT|THROWN|EXIT|4 FT/.test(s)) return 'stencil';
+  return 'enamel';
+}
+
+const horseProfile = ('M7 62L32 27L30 5L43 18L48 4L54 19Q86 24 95 85L74 68L78 92L39 92Q61 72 59 47L49 62L21 81L9 77Z M32 40L43 34L39 41Z M14 65L20 61L17 68Z');
+const shoe = ('M17 93C-40 -23 140 -23 83 93L62 88C103 1 -3 1 38 88Z M15 55h6v7h-6Z M19 70h6v7h-6Z M79 55h6v7h-6Z M75 70h6v7h-6Z');
 export function signTexture(json) {
-  const [text, fg, bg, font, ratio, border] = JSON.parse(json), H0 = ratio > 6 ? 96 : ratio > 2 ? 160 : 256, W = Math.min(1024, Math.round(H0 * ratio)), c = document.createElement('canvas'); c.width = W; c.height = H0; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, W, H0);
-  if (border) { x.strokeStyle = border; x.lineWidth = H0 * 0.05; x.strokeRect(H0 * 0.05, H0 * 0.05, W - H0 * 0.1, H0 * 0.9); } const lines = text.split('\n'), lh = H0 * 0.86 / lines.length; x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle';
-  lines.forEach((l, i) => { let s = lh * 0.86; x.font = `${s}px "${font}", Impact, sans-serif`; const w = x.measureText(l).width, m = W * 0.92 - (border ? H0 * 0.1 : 0); if (w > m) s *= m / w; x.font = `${s}px "${font}", Impact, sans-serif`; x.fillText(l, W / 2, H0 * 0.07 + lh * (i + 0.53)); });
-  const r = rng(text.length * 77); x.globalAlpha = 0.07; for (let i = 0; i < 60; i++) { x.fillStyle = i % 2 ? '#000' : '#fff'; x.fillRect(r() * W, r() * H0, r() * 30, 1 + r() * 2); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; return t;
+  const [text, fg, bg, font, ratio, border, style] = JSON.parse(json);
+  const kind = style || signStyle(text), r = rng(text.length * 77 + text.charCodeAt(0));
+  const H = ratio > 6 ? 112 : ratio > 2 ? 192 : 304;
+  const c = document.createElement('canvas');
+  c.width = Math.min(1024, Math.round(H * ratio)); c.height = H;
+  // Layout in physical proportions even on very long fascia boards.
+  const x = c.getContext('2d'), W = ratio * 100;
+  x.scale(c.width / W, H / 100);
+  const rect = (a,b,w,h,color) => { x.fillStyle = color; x.fillRect(a,b,w,h); };
+  const disc = (a,b,d,color) => { x.fillStyle = color; x.beginPath(); x.arc(a,b,d,0,7); x.fill(); };
+  const frame = (d,size,color,rad=0) => {
+    x.beginPath(); x.roundRect(d,d,W-2*d,100-2*d,rad);
+    x.strokeStyle = color; x.lineWidth = size; x.stroke();
+  };
+  const wash = (colors, horizontal=false) => {
+    const g = x.createLinearGradient(0,0,horizontal ? W : 0,horizontal ? 0 : 100);
+    colors.forEach((s,i)=>g.addColorStop(i/(colors.length-1),s));
+    rect(0,0,W,100,g);
+  };
+  const ink = '#191a20', ivory = '#fff2ce';
+  let color = fg, face = 'Anton', left = 14, right = W-14, top = 14, bottom = 86;
+  const board = kind === 'marquee' || kind === 'felt';
+  function icon(path,a,b,size,paint) {
+    x.save(); x.translate(a,b); x.scale(size/100,size/100); x.fillStyle = paint; x.fill(new Path2D(path),'evenodd'); x.restore();
+  }
+  function type(s,a,b,w,h,f,paint,loose=false) {
+    x.save();
+    x.font = f === 'serif' ? 'bold 90px Georgia,serif' : (f==='Barlow Condensed'?'700 ':'')+'90px "'+f+'",sans-serif';
+    const m = x.measureText(s), height = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent || 70;
+    x.translate(a+w/2,b+h/2);
+    x.scale(Math.min(w/m.width,h/height*1.6),h/height);
+    x.translate(-m.width/2,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
+    x.fillStyle = paint;
+    if (loose) {
+      let p = 0;
+      for (const ch of s) {
+        x.save(); x.translate(p,r()*4-2); x.rotate((r()-.5)*.065); x.fillText(ch,0,0); x.restore();
+        p+=x.measureText(ch).width;
+      }
+    } else x.fillText(s,0,0);
+    x.restore();
+  }
+  rect(0,0,W,100,bg);
+  switch (kind) {
+    case 'brass':
+      wash(['#855827','#edce81','#bd8a43','#ffe6a1','#99622c'],true);
+      frame(4,2,'#6f451e'); frame(7,1,ivory); color='#382619'; face='serif';
+      x.shadowColor='#ffefae'; x.shadowOffsetY=2; top=22; bottom=78;
+      break;
+    case 'wood':
+      rect(0,0,W,100,'#873823'); color=ivory; face='Permanent Marker';
+      for (let i=0;i<300;i++) rect(r()*W,r()*100,r()*W*.45,r(),i%2?'#220e0833':'#efaa632e');
+      for (const y of [32,67]) { rect(0,y,W,1.4,'#2b130c'); rect(0,y+1.5,W,.7,'#da9759'); }
+      if (W>320) { icon(shoe,14,16,69,ivory); left=96; }
+      top=20; bottom=80;
+      break;
+    case 'banner':
+      for (let i=0;i<W;i+=12) rect(i,0,5,100,'#0000000b');
+      for (let i=0;i<6;i++) {
+        x.beginPath(); x.moveTo(0,i*18-10); x.quadraticCurveTo(W*.5,i*18+32,W,i*18-10);
+        x.strokeStyle='#0000000b'; x.lineWidth=8; x.stroke();
+      }
+      frame(4,1,'#0006'); face=/FINISH|FROWNS/.test(text)?'Black Ops One':'Barlow Condensed';
+      if (/FINISH/.test(text)) {
+        for(let i=0;i<5;i++) for(let j=0;j<3;j++) rect(20*j,20*i,20,20,(i+j)%2?ivory:ink);
+        left=72;
+      }
+      break;
+    case 'safety':
+      rect(0,0,W,100,'#ffce38'); color=ink;
+      rect(0,0,W,30,ink); type('CAUTION',W*.25,5,W*.5,20,'Barlow Condensed',ivory);
+      for(let a=8;a<W-10;a+=17) if(a<W*.21 || a>W*.76) {
+        x.save(); x.translate(a,4); x.transform(1,0,-.35,1,0,0); rect(0,0,9,22,'#ffce38'); x.restore();
+      }
+      icon(horseProfile,9,34,60,ink); left=76; top=40; bottom=89; frame(1.5,3,ink);
+      break;
+    case 'felt':
+    case 'marquee':
+      rect(0,0,W,100,kind==='felt'?'#172840':'#f6e5bb');
+      color=kind==='felt'?'#fff7df':'#261b1c'; face='Barlow Condensed';
+      for (let y=5;y<99;y+=kind==='felt'?5:22) rect(0,y,W,1,'#0004');
+      frame(3,6,kind==='felt'?'#a46b38':'#665d50'); frame(6,1,'#fff9');
+      if (kind==='felt' && W>360) {icon(horseProfile,13,12,76,'#f9bb41');left=98;}
+      break;
+    case 'light':
+      rect(0,0,W,100,'#101622'); frame(3,4,'#444149'); frame(8,1,fg);
+      color=fg==='#fff4d9'?'#94ffea':fg; face=font;
+      x.shadowColor=color; x.shadowBlur=H*.055; top=18; bottom=82;
+      break;
+    case 'stencil':
+      rect(0,0,W,100,'#b9b3a3'); face='Black Ops One'; color='#262423';
+      for(let i=0;i<W*3;i++) disc(r()*W,r()*100,r()*1.3,'#33251a22');
+      break;
+    default:
+      rect(0,0,W,100,'#56554b'); x.beginPath(); x.roundRect(1,1,W-2,98,11); x.fillStyle=bg; x.fill();
+      frame(6,3,border||fg,8);
+      if (W>290 && /HANDS|PONIES|PARK|HORSE|TRAILERS/.test(text)) {
+        icon(horseProfile,14,14,72,fg); left=94;
+      }
+      if (/^(MOGULS|SLALOM|EXPERT-ISH|PARK)$/.test(text)) {
+        x.save(); x.translate(48,50); x.rotate(Math.PI/4); rect(-21,-21,42,42,fg); x.restore(); left=90;
+      }
+      top=18; bottom=82;
+  }
+  let lines=text.split('\n');
+  if (ratio<1.1 && text.split(" ").length===4) lines=text.split(" ");
+  if(lines.length===1 && ratio<2.5 && text.includes(' ')) {
+    const words=text.split(' ');
+    let head=words.shift();
+    while(words.length>1 && head.length+words[0].length<text.length*.62) head+=' '+words.shift();
+    lines=[head,words.join(' ')];
+  }
+  const area=bottom-top;
+  lines.forEach((s,i)=>{
+    const single=lines.length===1, two=lines.length===2;
+    const y=single?0:two?(i?.62:0):i/lines.length;
+    const h=single?1:two?(i?.36:.51):.85/lines.length;
+    type(s,left,top+y*area,right-left,h*area,i?'Barlow Condensed':face,color,board||kind==='wood');
+  });
+  x.shadowBlur=0; x.shadowOffsetY=0;
+  if (kind!=='stencil' && !board) for(const a of [9,W-9]) for(const b of [10,90]){
+    disc(a,b+1,3.3,'#20181099'); disc(a,b,2.8,'#d0c6a8');
+    if(kind==='banner') disc(a,b,1.9,ink); else rect(a-1.8,b,3.6,.8,'#53483e');
+  }
+  wash(['#0005','#fff1','#0000','#0001','#0005']);
+  for(let i=0;i<W*.8;i++) rect(r()*W,r()*100,1+r()*4,r()*1.2,i%2?'#fff2':'#170e0826');
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=aniso; return t;
 }

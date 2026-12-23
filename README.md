@@ -1,6 +1,24 @@
-# Tony Horse's Pro Gaiter
+<p align="center"><img src="docs/logo.png" alt="Tony Horse's Pro Gaiter" width="620"></p>
 
-**No skateboard. Just horse.** A browser homage to the classic Tony Hawk games in which the horse is the skater *and* the skateboard. It plays like the PlayStation 2 era and is built to look like the Xbox 360 and PlayStation 3 era. A game by Pat Eason.
+<p align="center"><b>No skateboard. Just horse.</b><br>A browser homage to the classic Tony Hawk games in which the horse is the skater <i>and</i> the skateboard.<br>A game by Pat Eason.</p>
+
+![Tony Horse over the pool at Mane Beach](docs/screens/beach.jpg)
+
+| | |
+|---|---|
+| ![Hay Fever Farm](docs/screens/farm.jpg) | ![Hoofstra High](docs/screens/school.jpg) |
+| ![Colt City](docs/screens/city.jpg) | ![The Gallop-ria](docs/screens/mall.jpg) |
+| ![Churchill Frowns](docs/screens/track.jpg) | ![Aspen Stables](docs/screens/ski.jpg) |
+| ![The Glue Factory](docs/screens/factory.jpg) | ![Picking a horse in the barn skate shop](docs/screens/select.jpg) |
+| ![Create-A-Horse](docs/screens/workshop.jpg) | ![The jukebox](docs/screens/jukebox.jpg) |
+
+It plays like the PlayStation 2 era and is built to look like the Xbox 360 and PlayStation 3 era: eight stages, eighteen horses, forty-two original songs, split-screen for four and online for eight.
+
+<p align="center"><img src="docs/box/case.jpg" alt="The box: Tony Horse's Pro Gaiter for NeighStation 2" width="820"></p>
+
+It comes with a box and a 24-page manual, like games used to: [front](docs/box/front.jpg), [printable sleeve](docs/box/wrap.jpg), [manual (PDF)](docs/manual/manual.pdf). The cheat codes are on page 22, in somebody else's handwriting.
+
+![Pages from the manual](docs/manual/spreads.jpg)
 
 ## Run it
 
@@ -12,6 +30,8 @@ npm test
 ```
 
 `PORT=8080 npm start` changes the port. The server prints an address for other machines on your network; they can join online games through it. To play over the internet, run the same Node process on any host that allows WebSockets.
+
+The first visit loads twice: once for the intro tape, so it plays without a stutter, and once for everything else before the title. After that the game keeps its files on your machine and starts in a few seconds. Songs are saved in the background while you play, about 290 MB in all. A new build only fetches what changed. This needs `npm start` and either `localhost` or HTTPS; over plain HTTP on a local network the browser's ordinary cache is used instead.
 
 ## Controls
 
@@ -28,15 +48,25 @@ npm test
 
 - **Manewal** (balance on two legs): up, down on the ground. **Nose manewal**: down, up. Balance with up and down.
 - **Specials**: fill the meter, then two directions plus a button. Each horse's signature is on its select card.
+- **Push** by holding up. Let go and the horse coasts to a stop.
 - Two people can share one keyboard: player one uses WASD with F G H T, player two uses the arrows with the number pad.
 - Prompts on screen match the pad in your hands (Xbox 360, Xbox, PS3, PS4, PS5, Switch). **Options > Button prompts** overrides the guess.
-- Hold X or A (or the X key) for three seconds to skip the intro tape.
+- Hold ✕ or A (or the X key) for three seconds to skip the intro tape.
 
 ## Modes
 
-Career, Single Session, Free Range, Create-A-Horse. Multiplayer: Trot Attack, Mark Your Territory and Free Range online for up to 8; the same plus H.O.R.S.E. in split-screen for up to 4.
+Career, Single Session, Free Range, Create-A-Horse. In the workshop, the right stick (Q and E, or a mouse drag) turns your horse, and the camera moves in on whatever part you are changing. Multiplayer: Trot Attack, Mark Your Territory and Free Range online for up to 8; the same plus H.O.R.S.E. in split-screen for up to 4.
 
-The picture is 16:9 with black bars where needed. **Options > Picture shape** switches to 4:3. **MLG Pro mode**, also in Options, celebrates big combos the way 2008 would have wanted.
+The first time you press start, the game asks how you want the picture and then shows the controls for whatever you are holding. Both picture settings stay in **Options**.
+
+| Resolution | |
+|---|---|
+| NeighStation 2 (448 lines) | Just like old times. Jagged edges included. |
+| NeighStation 3 (720 lines) | Just like slightly less old times. |
+| Full Hay-D (1080 lines) | The default. |
+| Quad Hay-D (1440 lines) | You can count the flies. |
+
+The game never draws more lines than your window has, and drops by itself if the frame rate does. Picture shape is 16:9 or 4:3, with black bars where needed. **MLG Pro mode**, also in Options, celebrates big combos the way 2008 would have wanted.
 
 ## Stages
 
@@ -55,16 +85,68 @@ Every stage is open from the start outside Career. Each has 13 or 14 goals, five
 
 Ten of the eighteen horses are locked. The hints on the select screen say how to earn them.
 
+## Cheat codes
+
+**Options > Cheats**, type the word, press Enter. Type it again to switch it off. Codes take effect from the next run you start.
+
+| Code | What it does |
+|---|---|
+| `BIGHEAD` | Big heads. Same brains. |
+| `MOONSHOES` | Less than half the gravity |
+| `GLUESTICK` | Your horse leaves a trail of glue |
+| `FULLHAY` | The special meter never empties |
+| `HORSEPLAY` | Perfect balance on every grind and manewal |
+| ↑ ↑ ↓ ↓ ← → ← → | On any menu, with a pad or the arrow keys. Unlocks somebody who should not exist. |
+
+## Easter eggs
+
+<details>
+<summary>Spoilers: secret horses, hidden jokes and things that react when you hit them</summary>
+
+**Secret horses**
+
+| Horse | How |
+|---|---|
+| MISSING_HORSE | The arrow code above |
+| Pat Neigh-son | Watch the credits to the very end (Extras) |
+| Area Fifty-Hoof | Get abducted by aliens twice while getting up from a bail, playing alone. **Options > Silliness** must be on "All of it", which it is unless you changed it. |
+| Maximus Minimus | Land a 50,000 point combo. He is thirty-one inches tall and he is not a pony. |
+| Butterscotch Biscuit | Flatten 20 ponies. She is one, and she has opinions about it. |
+| Eunice Corn, Peg Assist, Elmare Gluefoot | Find 5, 15 and all 40 bottles of Elmare's Glue |
+| The Trojan, Neighpalm Death | Complete 10 and 40 career goals |
+
+**On the menus**
+
+- Type `GLUE` on any menu. The shop takes it badly. Type it again to clean up.
+- Sir Loin, who runs the shop, is a cow. Everyone is being polite about it.
+- On the horse select screen, press X / □ to hear a horse talk about itself.
+- Leave the shop alone for a while and the horses start talking.
+- **Options > It is 2001 mode** plays the game through a composite cable. **MLG Pro mode** brings back 2009 whenever you land something ridiculous.
+
+**In the stages**
+
+- Fifteen percent is the correct amount to tip a cow. (Farm)
+- Ring the dinner bell. (Farm)
+- Ride over a broken hydrant. (City)
+- Get past mall security without going around him. (Mall)
+- Enter the science fair. (School)
+- Boomboxes skip the song when you ride into them.
+- Ponies react to being jumped over. Then to being landed on. Your horse answers back, and one of the horses is related to them.
+- Stand still too long and the crowd turns on you. One sweet old lady needs new violin strings.
+- The Glue Factory would like you to know who Barbara was.
+
+</details>
+
 ## Layout
 
 | | |
 |---|---|
 | `src/game` | physics, tricks, scoring, camera, match rules |
 | `src/horse` | horse mesh, coat, hair, rig, animation, ragdoll, get-ups, talking mouth |
-| `src/core` | renderer, lighting, input, controller glyphs, audio, background workers |
+| `src/core` | renderer, lighting, input, controller glyphs, audio, background workers, loading and the local file cache |
 | `src/world` | stage builder, surfaces, foliage, props, people, ponies |
 | `src/world/stages` | the eight stages and the barn skate shop; `dress-*.js` for shopfronts and facades, `clutter.js` for the small stuff |
-| `src/ui` | menus, HUD, intro tape, album covers |
+| `src/ui` | menus, first-run setup, HUD, intro tape, album covers |
 | `src/data` | horses, tricks, brands, bands, songs with full lyrics, voice lines |
 | `server` | static files and WebSocket rooms |
 | `tools` | Blender and Python asset builders, light baking, stage checks |
@@ -87,7 +169,7 @@ Everything below needs [Blender](https://www.blender.org) and is only for changi
 
 ### Checks
 
-- `npm test`: data, physics, input, voices and server
+- `npm test`: data, physics, input, voices, server and the local file cache
 - `node tools/check-stages.mjs`: broken geometry, letters and glue in every stage
 - `node tools/check-holes.mjs`: gaps a horse could fall through
 
@@ -95,7 +177,7 @@ Testing shortcuts: `/?play=farm|school|city|beach|mall|track|ski|factory`, plus 
 
 ## Soundtrack
 
-Thirty songs by twenty-five bands, each 2.5 to 4 minutes long, with complete lyrics timed to the recording. The jukebox shows album art, lyrics and band notes, and lets you skip or switch off any track.
+Forty-two songs by twenty-eight bands from thirty-one albums, each 2.5 to 4 minutes long, with complete lyrics timed to the recording. The jukebox shows album art, lyrics and band notes, and lets you skip or switch off any track.
 
 - `src/data/songs.js` holds the lyrics, timings and the prompt behind each recording.
 - `src/data/bands.js` is the catalogue: each band's sound, themes, albums and things it would never do, so a new song can sit next to its old ones.

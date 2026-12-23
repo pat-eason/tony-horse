@@ -44,5 +44,5 @@ export function escalators(B, M, len, o = {}) {
   }
   // truss: clad sides and a lit soffit
   const T = [0.93, 0.9, 0.84], dep = 0.95; for (const x of [-2.08, 2.08]) strip(x, (y) => Math.max(0, y - dep), (y) => y + 0.25, 'paintmetal', { tint: T }); for (const x of [-2.09, 2.09]) strip(x, (y) => Math.max(0, y - dep) + (y > dep ? 0.08 : 0.12), (y) => Math.max(0, y - dep) + (y > dep ? 0.14 : 0.18), o.trim || 'brass'); for (const [y0, y1] of [[1, 1]]) { const lo = pr.map(([z, y]) => [Math.max(0, y - dep), z]).filter(([y]) => y > 0.001); B.patch(lo.map(([y, z]) => [[-2.08, y, z], [2.08, y, z]]), 'paintmetal', { tint: T.map((v) => v * 0.94), double: true }); for (let i = 1; i < 5; i++) { const z = z1 + (z2 - z1) * (0.28 + i * 0.15), y = (z - z1) / (z2 - z1) * M - dep - 0.012, sl = M / (z2 - z1) * 0.6; B.quad([-0.7, y - sl, z - 0.6], [0.7, y - sl, z - 0.6], [0.7, y + sl, z + 0.6], [-0.7, y + sl, z + 0.6], 'coolamp', X); } }
-  for (const c of [-1.9, 1.9]) { B.box(c, 0, -0.98, 0.34, 0.24, 0.3, 'steel', X); B.sign('HOLD HANDRAIL (WITH MOUTH)', c, 0.34, -1.02, 0.42, 0.24, PI, { fg: '#111', bg: '#ffd21f', font: 'Anton', back: 'darksteel' }); }
+  for (const c of [-1.9, 1.9]) { B.box(c, 0, -0.98, 0.34, 0.24, 0.3, 'steel', X); B.sign('BITE HANDRAIL', c, 0.34, -1.02, 0.42, 0.24, PI, { fg: '#111', bg: '#ffd21f', font: 'Anton', back: 'darksteel' }); }
 }

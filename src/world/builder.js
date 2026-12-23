@@ -18,6 +18,7 @@ export class StageBuilder {
     this.items = [];           // dynamic things: { kind, pos, ry, ...}
     this.gaps = []; this.decals = [];
     this.lights = [];
+    this.hangs = []; this.hung = null; // things that swing: see hang.js
     this.xf = [{ x: 0, y: 0, z: 0, c: 1, s: 0 }];
   }
   // --- transforms (yaw + translate is all a level needs)
@@ -29,11 +30,27 @@ export class StageBuilder {
   tn(n) { const t = this.xf[this.xf.length - 1]; return [n[0] * t.c + n[2] * t.s, n[1], -n[0] * t.s + n[2] * t.c]; }
   get yaw() { const t = this.xf[this.xf.length - 1]; return Math.atan2(t.s, t.c); }
 
+  /**
+   * Everything built inside fn hangs from local point `at` and swings toward local facing `ry`. o: { L length, k drag/mass, free (any direction), twist, wave (m of ripple) }
+   * mode 'swing' leans from the pivot, 'string' leans a cable about the chord a-b, 'taut' ripples a w x h sheet fixed round its edge (at = bottom centre)
+   */
+  hang(o, fn) {
+    const [x, y, z] = o.at || o.a, P = this.tp([x, y, z]), ry = (o.ry || 0) + this.yaw; let n = [Math.sin(ry), Math.cos(ry)], c = P, reach = o.reach ?? 0.6, L = o.L || 1; const m = o.mode || 'swing', r = { mode: m, P };
+    if (m === 'string') { const Q = this.tp(o.b), l = Math.hypot(Q[0] - P[0], Q[2] - P[2]) || 1; r.u = [(Q[0] - P[0]) / l, (Q[2] - P[2]) / l]; r.l = l; r.dy = Q[1] - P[1]; n = [-r.u[1], r.u[0]]; c = P.map((v, i) => (v + Q[i]) / 2); reach = l * 0.4; }
+    else if (m === 'taut') { r.w = o.w; r.h = o.h; c = [P[0], P[1] + o.h / 2, P[2]]; reach = o.w / 3; } else c = [P[0], P[1] - L, P[2]];
+    r.n = n; r.id = this.hangs.length + 1; r.fine = m === 'taut' || !!o.wave; r.H = o.H || L; this.hangs.push({ c, n, L, k: o.k ?? 0.05, free: !!o.free, twist: !!o.twist, wave: o.wave || 0, bias: m === 'taut' ? 1.2 : 0, reach, ...(o.max ? { max: o.max } : {}) });
+    const was = this.hung; this.hung = r; fn(this); this.hung = was; return this;
+  }
+  _hv(p) { const h = this.hung, P = h.P, dx = p[0] - P[0], dz = p[2] - P[2], s = dx * h.n[1] - dz * h.n[0]; if (h.mode === 'string') { const t = Math.min(1, Math.max(0, (dx * h.u[0] + dz * h.u[1]) / h.l)); return [h.id, Math.max(0, P[1] + h.dy * t - p[1]), 0, 0]; } if (h.mode === 'taut') return [h.id, 0, s, Math.max(0, Math.sin(Math.PI * (s / h.w + 0.5)) * Math.sin(Math.PI * (p[1] - P[1]) / h.h))]; const d = Math.max(0, P[1] - p[1]); return [h.id, d, s, h.fine ? Math.min(1, d / h.H) : 0]; }
   _group(mat) { let g = this.groups.get(mat); if (!g) this.groups.set(mat, g = { pos: [], nor: [], uv: [], uv1: [], col: [], chart: [] }); return g; }
   _info(mat) { return MAT_INFO[mat] || MAT_INFO[mat.split(':')[0]] || MAT_INFO.concrete; }
 
   /** A strip/grid patch: rows of points (each row left->right as seen from the front, rows bottom->top). One lightmap chart. */
   patch(rows, mat, o = {}) {
+    if (this.hung?.fine && rows.length === 2 && rows[0].length === 2 && o.collide === false) { // cloth needs something to bend
+      const [[a, b], [d, c]] = rows, mix = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t), nx = Math.min(16, Math.max(2, Math.ceil(len(sub(b, a)) / 0.45))), ny = Math.min(6, Math.max(2, Math.ceil(len(sub(d, a)) / 0.45)));
+      rows = Array.from({ length: ny + 1 }, (_, j) => Array.from({ length: nx + 1 }, (_, i) => mix(mix(a, b, i / nx), mix(d, c, i / nx), j / ny)));
+    }
     const g = this._group(mat), info = this._info(mat), nr = rows.length, nc = rows[0].length;
     const P = rows.map((r) => r.map((p) => this.tp(p)));
     // arc-length parametrisation for uvs
@@ -64,7 +81,7 @@ export class StageBuilder {
     const rid = (i) => (o.ramps ? o.ramps[i] : o.rampId); const world = o.worldUV; // continuous texturing for floors
     const vert = (j, i, fj, fi) => {
       const p = P[j][i], n = nAt(j, i, fj, fi);
-      g.pos.push(...p); g.nor.push(...n); g.col.push(...tint);
+      if (this.hung) { const H = g.hang ||= [], n = g.pos.length / 3 * 4; while (H.length < n) H.push(0); H.push(...this._hv(p)); } g.pos.push(...p); g.nor.push(...n); g.col.push(...tint);
       if (world) g.uv.push(p[0] / tile, -p[2] / tile);
       else if (o.uvr) { const r = o.uvr; g.uv.push(r[0] + (r[2] - r[0]) * us[i] / W, r[1] + (r[3] - r[1]) * vs[j] / H); }
       else if (o.fit) g.uv.push(us[i] / W, vs[j] / H);
@@ -85,7 +102,7 @@ export class StageBuilder {
   quad(a, b, c, d, mat, o) { return this.patch([[a, b], [d, c]], mat, o); }
   tri(a, b, c, mat, o) { return this.patch([[a, b], [c, c]], mat, o); }
   floor(x0, z0, x1, z1, y, mat, o = {}) { return this.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], mat, { worldUV: !o.fit, ...o }); }
-  ceil(x0, z0, x1, z1, y, mat, o = {}) { return this.quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], mat, { collide: false, ...o }); }
+  ceil(x0, z0, x1, z1, y, mat, o = {}) { return this.quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], mat, o); }
   /** invisible collision */
   cquad(a, b, c, d, surf = 'concrete') { const p = [a, b, c, d].map((q) => this.tp(q)); this._ctri(p[0], p[1], p[2], surf); this._ctri(p[0], p[2], p[3], surf); return this; }
   cbox(cx, y, cz, w, h, d, surf = 'concrete') {
@@ -204,19 +221,45 @@ export class StageBuilder {
   }
   /** flat sign: centre-bottom at (cx,y,cz), facing local +Z after ry */
   sign(text, cx, y, cz, w, h, ry, o = {}) {
-    const key = `${o.glow ? 'glowsign' : 'sign'}:${JSON.stringify([text, o.fg || '#fff', o.bg || '#222', o.font || 'Anton', +(w / h).toFixed(2), o.border || ''])}`;
+    if (o.style === 'banner' && !o.glow && !this.hung) return this.at(cx, y, cz, ry, () => this.hang({ mode: 'taut', at: [0, 0, 0], w, h, wave: Math.min(0.04, w * 0.011) }, () => this.sign(text, 0, 0, 0, w, h, 0, o)));
+    const key = `${o.glow ? 'glowsign' : 'sign'}:${JSON.stringify([text, o.fg || '#fff', o.bg || '#222', o.font || 'Anton', +(w / h).toFixed(2), o.border || '', o.style || (o.glow ? 'light' : '')])}`;
     return this.at(cx, y, cz, ry, () => {
+      const first = this.groups.get(key)?.chart.length || 0;
       this.quad([-w / 2, 0, 0], [w / 2, 0, 0], [w / 2, h, 0], [-w / 2, h, 0], key, { fit: true, collide: !!o.collide });
+      // Flush notices borrow the underlying rectangular wall's lightmap region.
+      // Keep the chart count and packing of the baked stage identical.
+      if (o.wall) {
+        const wall = this.groups.get(o.wall), sign = this.groups.get(key);
+        const origin = this.tp([0, 0, 0]), normal = this.tn([0, 0, 1]);
+        this.charts.pop();
+        let mounted = false;
+        for (let i = 0; wall && i < wall.chart.length; i += 3) {
+          const id = wall.chart[i], face = this.charts[id];
+          if (face.w < w || face.h < h || wall.uv1[i * 2] || wall.uv1[i * 2 + 1]) continue;
+          if (len(sub(normal, wall.nor.slice(i * 3, i * 3 + 3))) > 0.001) continue;
+          const [dx, y, dz] = sub(origin, wall.pos.slice(i * 3, i * 3 + 3));
+          const depth = dx * normal[0] + dz * normal[2], x = dx * normal[2] - dz * normal[0];
+          if (depth < 0.005 || depth > 0.045 || x < w / 2 || x + w / 2 > face.w || y < 0 || y + h > face.h) continue;
+          for (let j = first; j < sign.chart.length; j++) {
+            sign.chart[j] = id;
+            sign.uv1[2 * j] = (x + (sign.uv1[2 * j] - 0.5) * w) / face.w;
+            sign.uv1[2 * j + 1] = (y + sign.uv1[2 * j + 1] * h) / face.h;
+          }
+          mounted = true;
+          break;
+        }
+        if (!mounted) throw new Error('Missing sign backing for ' + text);
+      }
       if (o.back) this.quad([w / 2, 0, -0.03], [-w / 2, 0, -0.03], [-w / 2, h, -0.03], [w / 2, h, -0.03], o.back === 'same' ? key : o.back, { fit: o.back === 'same', collide: false });
     });
   }
   /** brand artwork: kind banner | poster | sticker | deck | tee, centre-bottom at (cx,y,cz), facing local +Z after ry */
-  art(id, kind, v, cx, y, cz, w, ry = 0, o = {}) { const h = w * { banner: 1 / 3, poster: 600 / 448, sticker: 1, deck: 704 / 192, tee: 1 }[kind]; return this.at(cx, y, cz, ry, () => { this.quad([-w / 2, 0, 0], [w / 2, 0, 0], [w / 2, h, 0], [-w / 2, h, 0], `${o.glow ? 'glowart' : 'art'}:${id}:${kind}:${v}`, { fit: true, collide: false }); if (o.frame) { const f = o.frame; this.box(0, -0.06, -0.05, w + 0.12, h + 0.12, 0.08, f, { collide: !!o.collide, skip: '' }); } }); }
+  art(id, kind, v, cx, y, cz, w, ry = 0, o = {}) { const h = w * { banner: 1 / 3, poster: 600 / 448, sticker: 1, deck: 704 / 192, tee: 1 }[kind]; if (kind === 'banner' && !o.glow && !o.frame && !this.hung) return this.at(cx, y, cz, ry, () => this.hang({ mode: 'taut', at: [0, 0, 0], w, h, wave: Math.min(0.055, w * 0.011) }, () => this.art(id, kind, v, 0, 0, 0, w, 0, o))); return this.at(cx, y, cz, ry, () => { this.quad([-w / 2, 0, 0], [w / 2, 0, 0], [w / 2, h, 0], [-w / 2, h, 0], `${o.glow ? 'glowart' : 'art'}:${id}:${kind}:${v}`, { fit: true, collide: false }); if (o.frame) { const f = o.frame; this.box(0, -0.06, -0.05, w + 0.12, h + 0.12, 0.08, f, { collide: !!o.collide, skip: '' }); } }); }
   /** paint a mark on a floor: k is a painter in decals.js, w x d metres */
   mark(k, x, y, z, w, d, ry = 0) { this.at(x, y + 0.012, z, ry, () => this.decals.push({ k, p: [[-w / 2, 0, d / 2], [w / 2, 0, d / 2], [w / 2, 0, -d / 2], [-w / 2, 0, -d / 2]].map((p) => this.tp(p)) })); return this; }
   /** the same on a wall: centre-bottom at (x,y,z), facing local +Z after ry. ox: lean for sloped faces */
   tag(k, x, y, z, w, h, ry = 0, lean = 0) { this.at(x, y, z, ry, () => this.decals.push({ k, p: [[-w / 2, 0, 0.012], [w / 2, 0, 0.012], [w / 2, h, 0.012 - lean], [-w / 2, h, 0.012 - lean]].map((p) => this.tp(p)) })); return this; }
-  item(kind, x, y, z, ry = 0, o = {}) { const p = this.tp([x, y, z]); this.items.push({ kind, pos: p, ry: ry + this.yaw, ...o }); return this; }
+  item(kind, x, y, z, ry = 0, o = {}) { const p = this.tp([x, y, z]); this.items.push({ kind, pos: p, ry: ry + this.yaw, ...(this.hung ? { hang: [this.hung.id, Math.max(0, this.hung.P[1] - p[1])] } : {}), ...o }); return this; }
   /** gap: leave box A airborne, land in box B. boxes {x,z,w,d,y0,y1} in local space (axis aligned after transform) */
   gap(name, pts, a, b) { this.gaps.push({ name, pts, a: this._bx(a), b: this._bx(b) }); return this; }
   _bx([x, z, w, d, y0 = -50, y1 = 50]) { const p = this.tp([x - w / 2, 0, z - d / 2]), q = this.tp([x + w / 2, 0, z + d / 2]); const o = this.xf[this.xf.length - 1].y; return [Math.min(p[0], q[0]), y0 + o, Math.min(p[2], q[2]), Math.max(p[0], q[0]), y1 + o, Math.max(p[2], q[2])]; }
