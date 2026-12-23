@@ -68,10 +68,12 @@ jobs:
       - name: Verify public game and multiplayer
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
-          curl --fail --silent --show-error --location --retry 5 https://apps.pateason.dev/tony-horse/ | grep -F '/tony-horse/assets/'
-          curl --fail --silent --show-error --output /dev/null https://apps.pateason.dev/tony-horse/models/animals/cow.glb
+          curl --fail --silent --show-error --location --retry 5 https://apps.pateason.dev/tony-horse/ | grep -F 'href="game/"'
+          curl --fail --silent --show-error --location --retry 5 https://apps.pateason.dev/tony-horse/game/ | grep -F '/tony-horse/game/assets/'
+          curl --fail --silent --show-error --output /dev/null https://apps.pateason.dev/tony-horse/media/trailer.mp4
+          curl --fail --silent --show-error --output /dev/null https://apps.pateason.dev/tony-horse/game/models/animals/cow.glb
           timeout 15s node --input-type=module <<'JS'
-          const socket = new WebSocket('wss://apps.pateason.dev/tony-horse/ws');
+          const socket = new WebSocket('wss://apps.pateason.dev/tony-horse/game/ws');
           socket.onopen = () => socket.send(JSON.stringify({ t: 'list' }));
           socket.onerror = () => process.exit(1);
           socket.onmessage = ({ data }) => process.exit(JSON.parse(data).t === 'list' ? 0 : 1);

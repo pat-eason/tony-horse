@@ -1,0 +1,6 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { SONGS } from '../src/data/songs.js';
+/** the frames of an ID3v2.3 tag, and where the sound starts */
+const read = (b) => { assert.equal(b.toString('latin1', 0, 4), 'ID3\x03'); const end = 10 + ((b[6] << 21) | (b[7] << 14) | (b[8] << 7) | b[9]), F = {}; for (let i = 10; i + 10 <= end && b[i];) { const n = b.readUInt32BE(i + 4); F[b.toString('latin1', i, i + 4)] = b.subarray(i + 10, i + 10 + n); i += 10 + n; } return { F, end }; }, words = (d) => d.toString('utf16le', 3);
+test('every recording carries its title, artist, album, lyrics and cover (tools/tag-songs.mjs)', () => {
+  for (const [i, s] of SONGS.entries()) { const b = fs.readFileSync(new URL(`../public/music/${s.file}.mp3`, import.meta.url)), { F, end } = read(b); assert.deepEqual([F.TIT2, F.TPE1, F.TALB, F.TYER, F.TRCK].map(words), [s.title, s.artist, s.album, String(s.year), `${i + 1}/${SONGS.length}`], s.file); assert.ok(F.USLT.includes(Buffer.from(s.lyrics.slice(0, 40), 'utf16le')), `${s.file} lyrics`); assert.ok(F.APIC.includes(Buffer.from([0xff, 0xd8, 0xff])), `${s.file} cover`); assert.equal(b[end], 0xff, `${s.file} sound`); }
+});

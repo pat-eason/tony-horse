@@ -6,8 +6,8 @@
   "description": "A PS2-era skateboarding game where the horse is also the skateboard.",
   "scripts": {
     "dev": "node server/index.js --dev",
-    "build": "vite build",
-    "postbuild": "node tools/files.mjs",
+    "build": "vite build --base=${SITE:-/}game/ --outDir=dist/game --emptyOutDir",
+    "postbuild": "node tools/files.mjs && node tools/licenses.mjs && node tools/site.mjs",
     "start": "npm run build && node server/index.js",
     "serve": "node server/index.js",
     "test": "node --test \"test/*.test.js\""

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tony Horse's Pro Gaiter</title>
+<meta name="description" content="A skateboarding game where the horse is also the skateboard. Eight stages, 42 songs, up to eight horses online. Free in your browser, or download it for Mac, Windows and Linux.">
+<meta name="theme-color" content="#10121c">
+<meta property="og:type" content="website"><meta property="og:title" content="Tony Horse's Pro Gaiter"><meta property="og:description" content="The horse is the skateboard. Play it free in your browser."><meta property="og:url" content="https://apps.pateason.dev/tony-horse/"><meta property="og:image" content="https://apps.pateason.dev/tony-horse/art/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://apps.pateason.dev/tony-horse/">
+<link rel="icon" href="art/icon-48.png"><link rel="apple-touch-icon" href="art/icon-180.png">
+<link rel="preload" href="fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.className = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'still' : 'motion';</script>
+</head>
+<body>
+<header class="hero" id="top">
+  <div class="reel" aria-hidden="true"><video id="loop" muted loop playsinline preload="none" poster="art/loop.jpg"></video></div>
+  <div class="pitch">
+    <h1><img src="art/logo.webp" width="1000" height="467" alt="Tony Horse's Pro Gaiter" fetchpriority="high"></h1>
+    <p class="line">Kickflip a horse.</p>
+    <p>Grind him down a handrail. Bail him off an escalator. Then help him up and do it again for points.</p>
+    <div class="go">
+      <a class="btn play" href="game/">Play free now</a>
+      <a class="btn grab" id="get" href="#download"><b>Download the game</b><small>Mac, Windows and Linux</small></a>
+    </div>
+    <p class="also"><a href="#trailer">Watch the trailer</a><a href="#download" id="others" hidden>Other systems</a></p>
+    <p class="pads" id="pads"><span class="pair" aria-hidden="true"><img src="art/pad-xbox.webp" alt=""><img src="art/pad-dualsense.webp" alt=""></span><span id="padsay" role="status"><b>Best with an Xbox or PlayStation controller.</b> Plug it in and press any button.</span></p>
+  </div>
+  <button type="button" class="hush" id="hush" hidden>Pause background</button>
+</header>
+
+<main>
+<section class="art" id="art" aria-label="The horse is the skateboard">
+  <div class="pin"><div class="plate"><img class="sky" src="art/key-back.jpg" width="1920" height="1080" alt=""></div>
+    <p class="shout"><span>The horse</span> <span>is the</span> <span>skateboard</span></p>
+    <div class="plate"><img class="jump" src="art/key-horse.webp" width="1920" height="1080" alt="Tony Horse, a bay horse in a black skate helmet and knee pads, flying over the lip of a concrete bowl at sunset"></div></div>
+</section>
+
+<section class="tape" id="trailer" aria-labelledby="t-h">
+  <h2 id="t-h">See it move</h2>
+  <div class="screen"><video controls playsinline preload="none" poster="art/poster.jpg" width="1920" height="1080"><source src="media/trailer.mp4" type="video/mp4">Your browser cannot play this video. <a href="media/trailer.mp4">Download the trailer</a>.</video></div>
+  <p class="under">Some of this is actual gameplay. We checked.</p>
+</section>
+
+<section class="box" aria-labelledby="b-h">
+  <div class="stand">
+    <div class="case" id="case" role="img" aria-label="The game's box: Tony Horse on the front, screenshots on the back">
+      <i class="f front"></i><i class="f back"></i><i class="f spine"></i><i class="f edge"></i><i class="f top"></i><i class="f base"></i>
+    </div>
+    <button type="button" id="turn">Turn it over</button>
+  </div>
+  <div class="blurb">
+    <h2 id="b-h">He cut out the middleman</h2>
+    <p>For years, skateboarding games have asked you to stand on something. Tony Horse is the skater and the board, he weighs half a ton, and he has never once landed the way he planned to.</p>
+    <p>String flips, grabs, grinds and manewals into one long line before the clock runs out. Miss the landing and real horse physics take over. There are several ways to get a horse back on its feet. One of them involves a spaceship.</p>
+    <dl class="spec">
+      <div><dt>Players</dt><dd>1 to 4 on one couch</dd></div>
+      <div><dt>Online</dt><dd>Up to 8 horses</dd></div>
+      <div><dt>Horses</dt><dd>18, ten of them locked</dd></div>
+      <div><dt>Songs</dt><dd>42, all about horses</dd></div>
+      <div><dt>Ponies</dt><dd>Not welcome</dd></div>
+      <div><dt>Memory card</dt><dd>1 hoofprint</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="stages" aria-labelledby="s-h">
+  <div class="pin"><h2 id="s-h">Eight places a horse should not be</h2>
+  <ul id="track">
+    <li><img loading="lazy" src="art/farm.jpg" width="960" height="540" alt="A farmyard with ramps between the barns"><h3>Hay Fever Farm</h3><p>One barn. One ditch. No supervision.</p></li>
+    <li><img loading="lazy" src="art/school.jpg" width="960" height="540" alt="A brick high school with a drained pool"><h3>Hoofstra High</h3><p>Go to class. Leave through the window.</p></li>
+    <li><img loading="lazy" src="art/city.jpg" width="960" height="540" alt="A downtown plaza at dusk"><h3>Colt City</h3><p>Marble ledges, brick banks, and no leash laws.</p></li>
+    <li><img loading="lazy" src="art/beach.jpg" width="960" height="540" alt="A beachfront skatepark at sunset"><h3>Mane Beach</h3><p>Sun, sand, and somewhere to put it.</p></li>
+    <li><img loading="lazy" src="art/mall.jpg" width="960" height="540" alt="A shopping mall with a skate pit"><h3>The Gallop-ria</h3><p>142 stores. One pit. Zero refunds.</p></li>
+    <li><img loading="lazy" src="art/track.jpg" width="960" height="540" alt="A floodlit racetrack"><h3>Churchill Frowns</h3><p>You used to be good at this.</p></li>
+    <li><img loading="lazy" src="art/ski.jpg" width="960" height="540" alt="A ski resort in the snow"><h3>Aspen Stables</h3><p>Fresh powder. Four left feet.</p></li>
+    <li><img loading="lazy" src="art/factory.jpg" width="960" height="540" alt="The inside of a glue factory at night"><h3>The Glue Factory</h3><p>Everybody ends up here. Leave a mark.</p></li>
+  </ul></div>
+</section>
+
+<section class="more" aria-label="What else is in the box">
+  <article><div class="win"><img loading="lazy" src="art/workshop.jpg" width="960" height="540" alt="The horse workshop, with sliders for body, coat and mane"></div><div><h3>Create-A-Horse</h3><p>Pick the coat, the mane, the tack and how long the neck is. Nobody will stop you.</p></div></article>
+  <article><div class="win"><img loading="lazy" src="art/split.jpg" width="960" height="540" alt="Four horses in split-screen"></div><div><h3>Bring your herd</h3><p>Up to four horses on one screen, with H.O.R.S.E. on the menu, naturally. Or make a room online, share the code and fill it with eight.</p></div></article>
+  <article><div class="win"><img loading="lazy" src="art/jukebox.jpg" width="960" height="540" alt="The jukebox showing an album cover and lyrics"></div><div><h3>The Neighbox</h3><p>42 original songs by 28 bands that do not exist, with album covers and every last lyric. Turn off the ones about hay.</p></div></article>
+</section>
+
+<section class="hands" id="controller" aria-labelledby="c-h">
+  <div class="say"><h2 id="c-h">Bring a controller</h2>
+    <p>You can play on a keyboard. People have. But this is a game for two sticks and too many buttons. Use an Xbox 360, One or Series controller, or one from a PlayStation 3, 4 or 5. The game notices which one you are holding and shows you its buttons.</p>
+    <div class="pick" role="group" aria-label="Show the buttons for"><button type="button" data-pad="xbox" aria-pressed="true">Xbox</button><button type="button" data-pad="ps5" aria-pressed="false">PlayStation</button></div>
+    <p class="live" id="live">Plug yours in and press something. The buttons light up here too.</p></div>
+  <div class="pad"><div id="pad"></div><ul id="moves"></ul></div>
+</section>
+
+<section class="press" aria-labelledby="p-h">
+  <h2 id="p-h">The critics have spoken.<small>Some of them are people.</small></h2>
+  <div class="wall">
+    <blockquote class="q1"><p>Finally, knees.</p><cite>Hoof &amp; Controller, 11/10</cite></blockquote>
+    <blockquote class="q2"><p>My vet says this is impossible.</p><cite>Stable Gamer Monthly</cite></blockquote>
+    <blockquote class="q3"><p>400 hours played. I am a horse.</p><cite>Verified horse</cite></blockquote>
+    <blockquote class="q4"><p>0/10. Rude to ponies.</p><cite>Pony Weekly</cite></blockquote>
+    <blockquote class="q5"><p>He should call more.</p><cite>The developer's mum</cite></blockquote>
+  </div>
+</section>
+
+<section class="get" id="download" aria-labelledby="d-h">
+  <h2 id="d-h">Take him home</h2>
+  <p class="lead">The download has the whole game inside: every stage, horse and song. Nothing streams, and it plays without a connection. Only online rooms need the internet.</p>
+  <ul class="dl">
+    <li data-os="mac"><h3>Mac</h3><p id="macchip">Apple Silicon (M1 or newer)</p><a class="btn" href="https://github.com/pat-eason/tony-horse/releases/latest/download/Tony-Horse-mac.dmg">Download for Mac</a><small>About 400 MB. Open it and drag the horse to Applications.</small></li>
+    <li data-os="windows"><h3>Windows</h3><p>64-bit, Windows 10 or newer</p><a class="btn" href="https://github.com/pat-eason/tony-horse/releases/latest/download/Tony-Horse-windows.zip">Download for Windows</a><small>About 450 MB. Unpack it and open tony-horse.exe. If Windows warns you, choose More info, then Run anyway.</small></li>
+    <li data-os="linux"><h3>Linux</h3><p>64-bit</p><a class="btn" href="https://github.com/pat-eason/tony-horse/releases/latest/download/Tony-Horse-linux.deb">Download .deb</a><small>About 400 MB. Not on Debian, Ubuntu or Mint? Take the <a href="https://github.com/pat-eason/tony-horse/releases/latest/download/Tony-Horse-linux.tar.gz">.tar.gz</a>.</small></li>
+  </ul>
+  <p class="or">Or skip all that and <a href="game/">play in your browser</a>.</p>
+</section>
+</main>
+
+<footer>
+  <div class="who">
+    <p class="rating"><span>Stable rating</span><b>High in fiber</b><small>Contains strong language towards ponies.</small></p>
+    <div><p class="by">A game by <b>Pat Eason</b></p><p>Horse sold separately. No horses were turned into anything during development.</p>
+    <p class="links"><a href="game/">Play</a><a href="game/licenses.txt">Licenses</a><a href="https://github.com/pat-eason/tony-horse">Source on GitHub</a></p></div>
+  </div>
+  <div class="fineprint">
+    <div><h3>Credits</h3>
+      <p>Game, design and direction by Pat Eason. Built with Claude. Logo, box art, key art, album covers and controller pictures by Astra.</p>
+      <p>Music, voices and sound effects created in collaboration with <a href="https://elevenlabs.io">ElevenLabs</a>.</p>
+      <p>Uses <a href="https://threejs.org">three.js</a> (© three.js authors), three-mesh-bvh (© Garrett Johnson) and ws (© Einar Otto Stangvik, Arnout Kazemier, Luigi Pinca and contributors) under the MIT License. The desktop app is built on Electron and Chromium, whose licenses come with it.</p>
+      <p>Lettering: Anton, Barlow Condensed, Black Ops One, Rubik Spray Paint and Rubik Wet Paint under the SIL Open Font License 1.1, and Permanent Marker under the Apache License 2.0. Full texts are in <a href="game/licenses.txt">licenses.txt</a>.</p></div>
+    <div><h3>Legal, unfortunately</h3>
+      <p>© 2026 Pat Eason. Tony Horse's Pro Gaiter is a free fan parody. It is not affiliated with, sponsored by or endorsed by Activision, Tony Hawk, Microsoft, Sony Interactive Entertainment or anyone else it pokes fun at. The bands, brands, magazines, reviews, awards and ratings on this page are made up. Any resemblance to real horses is flattering.</p>
+      <p>Tony Hawk and Pro Skater are trademarks of their owners. Xbox, Xbox 360, Xbox Series X|S and Windows are trademarks of the Microsoft group of companies. PlayStation, PS3, PS4, PS5 and DualSense are trademarks or registered trademarks of Sony Interactive Entertainment Inc. Mac is a trademark of Apple Inc. Linux is a registered trademark of Linus Torvalds. Debian and Ubuntu are trademarks of Software in the Public Interest, Inc. and Canonical Ltd. They are named here only to say what the game works with.</p>
+      <p>The game is provided as is, without warranty of any kind, express, implied or whinnied. Do not try any of this on, with or near a real horse.</p></div>
+  </div>
+</footer>
+<script type="module" src="page.js"></script>
+</body>
+</html>

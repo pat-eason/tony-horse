@@ -2,6 +2,8 @@
 
 <p align="center"><b>No skateboard. Just horse.</b><br>A browser homage to the classic Tony Hawk games in which the horse is the skater <i>and</i> the skateboard.<br>A game by Pat Eason.</p>
 
+<p align="center"><a href="https://apps.pateason.dev/tony-horse/game/"><b>Play it now</b></a> &nbsp;·&nbsp; <a href="https://apps.pateason.dev/tony-horse/">Trailer and downloads</a></p>
+
 ![Tony Horse over the pool at Mane Beach](docs/screens/beach.jpg)
 
 | | |
@@ -45,13 +47,13 @@ Options → Downloads overrides the guess.
 
 ## Desktop app
 
-`desktop/` wraps the game in an app for Macs with Apple Silicon. Everything is inside it, all forty-two songs included, so nothing streams and it plays without a connection. Only online rooms use the internet, and they are the same rooms the website uses. Full screen is in Options, and the main menu gets a way out: Hang Up Your Shoes.
+`desktop/` wraps the game in an app for Macs with Apple Silicon, 64-bit Windows and 64-bit Linux. Everything is inside it, all forty-two songs included, so nothing streams and it plays without a connection. Only online rooms use the internet, and they are the same rooms the website uses. Full screen is in Options, and the main menu gets a way out: Hang Up Your Shoes.
 
 ```sh
 npm install && cd desktop && npm install
 npm run game     # build the game for the desktop
 npm start        # run it in a window
-npm run pack     # make the app and a .dmg in desktop/out (about 400 MB)
+npm run pack     # make the app for the system you are on, in desktop/out (about 400 MB): .dmg, .zip, or .deb and .tar.gz
 ```
 
 Released copies are built and signed by GitHub Actions (`.github/workflows/desktop.yml`). Set `version` in `desktop/package.json`, then push the matching tag, for example `v1.0.0`. Running the workflow by hand builds the app without publishing it. Signing needs these repository secrets: `APPLE_CERTIFICATE` (the .p12 file in base64), `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD` (an app-specific password) and `APPLE_TEAM_ID`. If any is missing, the release stays a draft.
@@ -172,6 +174,8 @@ Ten of the eighteen horses are locked. The hints on the select screen say how to
 | `src/ui` | menus, first-run setup, HUD, intro tape, loading horse, album covers |
 | `src/data` | horses, tricks, brands, bands, songs with full lyrics, voice lines |
 | `server` | static files and WebSocket rooms |
+| `site` | the front page: trailer, box, downloads. `tools/site.mjs` puts it next to the game after a build |
+| `tools/trailer` | how the trailer was filmed, rendered, cut and mixed |
 | `desktop` | the desktop app around the game, its icon and its packaging |
 | `tools` | Blender and Python asset builders, light baking, stage checks |
 
@@ -205,9 +209,11 @@ Testing shortcuts: `/?play=farm|school|city|beach|mall|track|ski|factory`, plus 
 Forty-two songs by twenty-eight bands from thirty-one albums, each 2.5 to 4 minutes long, with complete lyrics timed to the recording. The jukebox shows album art, lyrics and band notes, and lets you skip or switch off any track.
 
 - `src/data/songs.js` holds the lyrics, timings and the prompt behind each recording.
+- The recordings carry their own title, artist, album, year, lyrics and cover. After adding a song, run `node tools/tag-songs.mjs`; it never touches the sound.
+- `.github/workflows/soundtrack.yml` zips the whole soundtrack when you push a tag such as `soundtrack-v1`, and leaves it as a draft release. ElevenLabs' [music terms](https://elevenlabs.io/music-terms) (4.2) want written permission before a collection of songs is offered for download, so check that before publishing it.
 - `src/data/bands.js` is the catalogue: each band's sound, themes, albums and things it would never do, so a new song can sit next to its old ones.
 
-The music, voices, some sound effects and the reference pictures behind the people, farm animals and surfaces were generated with ElevenLabs, the earliest effects on its free plan and the rest on a paid one. Check its current licence terms before publishing or selling the game.
+The music, voices, some sound effects and the reference pictures behind the people, farm animals and surfaces were generated with ElevenLabs, the earliest effects on its free plan and the rest on a paid one. Check its current licence terms before selling the game. `tools/licenses.mjs` writes `licenses.txt`, the credits and licences of the fonts and libraries, into every build.
 
 ## References
 
@@ -239,7 +245,7 @@ No photographs, models or logos from these references are included in the game. 
 
 ## Deploy
 
-The hosted game lives at [apps.pateason.dev/tony-horse/](https://apps.pateason.dev/tony-horse/).
+The front page is [apps.pateason.dev/tony-horse/](https://apps.pateason.dev/tony-horse/) and the game is [apps.pateason.dev/tony-horse/game/](https://apps.pateason.dev/tony-horse/game/). `npm run build` makes both in `dist/`; `SITE=/tony-horse/` tells it the folder they will be served from. The game used to live at the front page's address: old links with `?play=` are sent on, and files players had saved are moved by `public/sw.js`.
 One Docker container serves the built game and the multiplayer relay, behind the shared Caddy
 proxy from `droplet-infra`. GitHub Actions builds and tests the image on pull requests; pushes to
 `main` (and manual runs on `main`) also send it to the droplet over SSH and publish the route.
@@ -249,4 +255,4 @@ optionally, `DROPLET_SSH_PORT`.
 
 Rooms are kept in memory, so a redeploy ends any matches in progress.
 
-Anything fetched from `public/` must go through `asset()` in `src/core/asset.js`, or it will 404 under `/tony-horse/`.
+Anything fetched from `public/` must go through `asset()` in `src/core/asset.js`, or it will 404 under `/tony-horse/game/`.

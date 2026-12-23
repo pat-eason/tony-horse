@@ -1,0 +1,6 @@
+// After `vite build`: put the front page (site/) next to the game, so dist/ is the whole website: / and /game/.
+import fs from 'node:fs'; import path from 'node:path'; const root = path.resolve(import.meta.dirname, '..'), dist = path.join(root, 'dist'), site = path.join(root, 'site');
+for (const f of fs.readdirSync(dist)) if (f !== 'game') fs.rmSync(path.join(dist, f), { recursive: true, force: true }); fs.cpSync(site, dist, { recursive: true, filter: (p) => !path.basename(p).startsWith('.') });
+for (const f of ['core/glyphs.js', 'ui/controls.js']) { const to = path.join(dist, 'pad', f); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(root, 'src', f), to); } // the page draws controllers the way the game does
+const text = fs.readFileSync(path.join(site, 'index.html'), 'utf8') + fs.readFileSync(path.join(site, 'style.css'), 'utf8') + ['media/loop.mp4', 'media/loop-small.mp4', 'art/pads.json'].map((f) => `src="${f}"`).join(''), gone = [...new Set([...text.matchAll(/(?:src|href|srcset|poster)="((?:art|media|fonts)\/[^"]+)"|url\(((?:art|fonts)\/[^)]+)\)/g)].map((m) => m[1] || m[2]))].filter((f) => !fs.existsSync(path.join(dist, f)));
+if (gone.length) { console.error('The front page asks for files that are not in site/:', gone.join(', ')); process.exitCode = 1; } else console.log('front page: ready');

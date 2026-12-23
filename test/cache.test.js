@@ -31,3 +31,7 @@ test('real downloads are timed, copies on this machine are not', async () => {
 test('a streamed song is played without being filed', async () => {
   const s = boot({ '/files.json': JSON.stringify({ files: { '/music/a.mp3': ['h1', 5] } }), '/music/a.mp3': 'hello' }); await s.get('/music/a.mp3?stream', 'bytes=0-'); await new Promise((r) => setTimeout(r, 5)); assert.ok(![...s.C.keys()].some((k) => k.includes('/music/'))); assert.equal(s.log.filter((p) => p === '/music/a.mp3').length, 1); await s.get('/music/a.mp3'); assert.equal((await s.get('/music/a.mp3?stream', 'bytes=1-2')).status, 206);
 });
+test('files saved at the game\'s old address move along, unless they have changed since', async () => {
+  const s = boot({ '/tony-horse/game/files.json': JSON.stringify({ files: { '/tex/a.jpg': ['h1', 5], '/tex/b.jpg': ['h2', 5] } }), '/tony-horse/game/tex/b.jpg': 'fresh' }, '/tony-horse/game/'); s.C.set('http://h/tony-horse/tex/a.jpg?v=h1', new Response('hello')); s.C.set('http://h/tony-horse/tex/b.jpg?v=old', new Response('stale')); await s.activate();
+  assert.equal(await (await s.get('/tony-horse/game/tex/a.jpg')).text(), 'hello'); assert.equal(s.log.filter((p) => p.endsWith('a.jpg')).length, 0); assert.equal(await (await s.get('/tony-horse/game/tex/b.jpg')).text(), 'fresh'); assert.ok(![...s.C.keys()].some((k) => k.includes('/tony-horse/tex/')));
+});

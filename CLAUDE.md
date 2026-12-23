@@ -8,7 +8,7 @@ Tony Horse's Pro Gaiter: a browser skateboarding game (three.js, plain ES module
 
 ```bash
 npm run dev      # Node server with Vite middleware, http://localhost:5199 (also in .claude/launch.json)
-npm start        # vite build + files.json, then serve dist/ (needed to exercise the service worker)
+npm start        # vite build + files.json + the front page, then serve dist/: / is site/, /game/ is the game (needed to exercise the service worker)
 npm test         # node --test
 node --test test/stages.test.js
 node --test --test-name-pattern=farm test/stages.test.js
@@ -47,6 +47,7 @@ The stage id list is repeated: `world/stage.js`, `server/rooms.js`, `tools/bake.
 
 ## Hosting
 
-- Anything fetched from `public/` must go through `asset()` in `src/core/asset.js`, or it will 404 under `/tony-horse/`.
+- Anything fetched from `public/` must go through `asset()` in `src/core/asset.js`, or it will 404 under `/tony-horse/game/`.
+- `site/` is the front page at `/tony-horse/` (plain HTML, CSS and JS, no build). `tools/site.mjs` copies it into `dist/` with the game's controller drawings, and fails if it asks for a file that is not there.
 - Pushing to `main` deploys to production. CI is `docker build`, which runs `npm test`.
 - `.dockerignore` is an allow-list and the `Dockerfile` copies only `tools/files.mjs` from `tools/`, so a test or build step that needs another file must add it to both.

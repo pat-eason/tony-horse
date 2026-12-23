@@ -10,5 +10,9 @@
 !test/**
 !tools/
 !tools/files.mjs
+!tools/licenses.mjs
+!tools/site.mjs
+!site/
+!site/**
 !public/
 !public/**

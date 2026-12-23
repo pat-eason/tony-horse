@@ -6,9 +6,10 @@ COPY index.html ./
 COPY src ./src
 COPY server ./server
 COPY test ./test
-COPY tools/files.mjs ./tools/files.mjs
+COPY tools/files.mjs tools/licenses.mjs tools/site.mjs ./tools/
+COPY site ./site
 COPY public ./public
-RUN npm test && npm run build -- --base=/tony-horse/
+RUN npm test && SITE=/tony-horse/ npm run build
 
 FROM node:24-bookworm-slim
 WORKDIR /app
