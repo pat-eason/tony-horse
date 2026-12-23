@@ -1,4 +1,5 @@
 // Every surface texture is painted in code: colour, height (-> normal map) and roughness. 512px, PS2-memory-card friendly.
+import { asset } from '../core/asset.js';
 import * as THREE from 'three';
 import { MAT_INFO } from './matinfo.js';
 import { rng, clamp, lerp, hexRgb } from '../core/util.js';
@@ -91,7 +92,7 @@ const LIKE = { road: ['asphalt', 1, 1], rooftar: ['asphalt', 1.05, 1.3], curb: [
 /** metres of ground each photograph really covers, where that differs from the material's tile */
 const SPAN = { granite: 1.2, terrazzo: 2.4, ice: 6, grass: 2.1, dirt: 3.2, soil: 3, gravel: 2, track: 3.4, sand: 4, asphalt: 3.6, snow: 6, packsnow: 3.6, hedge: 1.5, bark: 1.1, rock: 4.2, oilfloor: 5, hay: 1.3 }, SOFT = { grass: 0.55, dirt: 0.75, gravel: 0.8, sand: 0.8, soil: 0.8, hedge: 0.8 };
 const lin = (h) => hexRgb(h).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)), L = typeof document === 'undefined' ? null : new THREE.TextureLoader(), shots = new Map();
-const shot = (f, srgb) => { if (!shots.has(f)) shots.set(f, L.loadAsync(`/tex/env/${f}.jpg`).then((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; })); return shots.get(f); };
+const shot = (f, srgb) => { if (!shots.has(f)) shots.set(f, L.loadAsync(asset(`tex/env/${f}.jpg`)).then((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; })); return shots.get(f); };
 export const isPhoto = (n) => PHOTO.has(n) || !!LIKE[n];
 export async function loadPhoto(n) {
   if (cache.has(n)) return; const [src, rk, nk] = LIKE[n] || [n, 1, 1]; try {

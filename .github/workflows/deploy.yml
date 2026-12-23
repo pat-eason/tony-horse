@@ -1,0 +1,78 @@
+name: Build & deploy Tony Horse
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: tony-horse-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Test and build production image
+        run: docker build -t tony-horse:production .
+
+      - name: Configure SSH
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          SSH_KEY: ${{ secrets.DROPLET_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DROPLET_KNOWN_HOSTS }}
+          DROPLET_HOST: ${{ secrets.DROPLET_HOST }}
+          DROPLET_USER: ${{ secrets.DROPLET_USER }}
+          DROPLET_PORT: ${{ secrets.DROPLET_SSH_PORT || '22' }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<CONF
+          Host droplet
+            HostName $DROPLET_HOST
+            User $DROPLET_USER
+            Port $DROPLET_PORT
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+          CONF
+
+      - name: Deploy game and multiplayer service
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          ssh droplet 'mkdir -p ~/apps/tony-horse'
+          scp docker-compose.yml droplet:apps/tony-horse/
+          docker save tony-horse:production | gzip | ssh droplet 'docker load'
+          ssh droplet 'cd ~/apps/tony-horse && docker compose up -d --no-build --wait --wait-timeout 90'
+
+      - name: Publish route to Caddy
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: ssh droplet 'proxy-site install tony-horse' < deploy/tony-horse.caddy
+
+      - name: Verify public game and multiplayer
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          curl --fail --silent --show-error --location --retry 5 https://apps.pateason.dev/tony-horse/ | grep -F '/tony-horse/assets/'
+          curl --fail --silent --show-error --output /dev/null https://apps.pateason.dev/tony-horse/models/animals/cow.glb
+          timeout 15s node --input-type=module <<'JS'
+          const socket = new WebSocket('wss://apps.pateason.dev/tony-horse/ws');
+          socket.onopen = () => socket.send(JSON.stringify({ t: 'list' }));
+          socket.onerror = () => process.exit(1);
+          socket.onmessage = ({ data }) => process.exit(JSON.parse(data).t === 'list' ? 0 : 1);
+          JS

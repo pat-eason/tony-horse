@@ -1,0 +1,4 @@
+redir /tony-horse /tony-horse/
+handle_path /tony-horse/* {
+	reverse_proxy tony-horse-web:80
+}

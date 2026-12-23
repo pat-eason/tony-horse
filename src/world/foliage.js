@@ -1,8 +1,9 @@
 // Trees, corn and grass built from photographed branches (tools/tex.py, leaf_*.png): limbs, layered leaf cards with dark interiors, swaying in the wind. All instanced.
+import { asset } from '../core/asset.js';
 import * as THREE from 'three'; import { patchAmbient } from '../core/dynlight.js'; import { rng } from '../core/util.js'; import { MAT_INFO } from './matinfo.js'; import { surfaceTextures, loadPhoto } from './textures.js';
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(), C = new THREE.Color(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
 const TEX = new Map(), FILE = { fern: 'palm' }, file = (sp) => FILE[sp] || (['oak', 'fall', 'pine', 'snowpine', 'palm', 'tuft', 'weeds', 'corn'].includes(sp) ? sp : 'oak');
-const leaf = (n) => { if (!TEX.has(n)) TEX.set(n, new THREE.TextureLoader().loadAsync(`/tex/env/leaf_${n}.png`).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; TEX.get(n).t = t; return t; })); return TEX.get(n); };
+const leaf = (n) => { if (!TEX.has(n)) TEX.set(n, new THREE.TextureLoader().loadAsync(asset(`tex/env/leaf_${n}.png`)).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; TEX.get(n).t = t; return t; })); return TEX.get(n); };
 /** fetch the pictures a stage's plants need before anything is built */
 export const loadLeaves = (items) => { const n = new Set(); for (const i of items) { if (i.kind === 'tree') n.add(file(i.sp || 'oak')); if (i.kind === 'corn') n.add('corn'); if (i.kind === 'tufts') n.add('tuft').add('weeds'); } return Promise.all([...[...n].map(leaf), n.size ? loadPhoto('bark') : null]); };
 const map = (n) => leaf(n).t;
