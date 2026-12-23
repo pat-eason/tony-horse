@@ -34,7 +34,7 @@ jobs:
 
   mac:
     needs: check
-    runs-on: macos-latest # Apple Silicon
+    runs-on: macos-15-intel # builds the Apple Silicon app all the same. GitHub is often out of Apple Silicon machines and gives up after 15 minutes; these start at once
     timeout-minutes: 60
     env:
       # secrets cannot be used in a step's `if`, so only whether they exist is passed on
@@ -98,12 +98,27 @@ jobs:
         if: always() && env.HAS_SIGNING == 'true'
         run: security delete-keychain "$RUNNER_TEMP/tony.keychain-db" || true
 
-      - name: Start it
-        run: node desktop/smoke.mjs "$(find "$PWD/desktop/out" -path '*Pro Gaiter.app/Contents/MacOS/*' -type f -print -quit)" start-mac.png
-
       - run: mkdir ship && mv desktop/out/*.dmg ship/Tony-Horse-mac.dmg
       - uses: actions/upload-artifact@v4
         with: { name: Tony-Horse-mac, path: ship/*, compression-level: 0, if-no-files-found: error }
+
+  mac-start: # needs an Apple Silicon machine, so it runs when there is one and holds nothing up. Before a release, start the app from a hand-started run on a real Mac: node desktop/smoke.mjs <program> <picture.png>
+    needs: mac
+    runs-on: macos-latest
+    continue-on-error: true
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with: { name: Tony-Horse-mac, path: ship }
+      - name: Open the disk image and start it
+        run: |
+          hdiutil attach ship/Tony-Horse-mac.dmg -nobrowse -quiet -mountpoint "$RUNNER_TEMP/dmg"
+          ditto "$RUNNER_TEMP/dmg/Tony Horse's Pro Gaiter.app" "$RUNNER_TEMP/Tony Horse's Pro Gaiter.app"
+          node desktop/smoke.mjs "$(find "$RUNNER_TEMP/Tony Horse's Pro Gaiter.app/Contents/MacOS" -type f -print -quit)" start-mac.png
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: picture-mac, path: start-mac.png, if-no-files-found: ignore }
