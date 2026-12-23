@@ -146,7 +146,7 @@ Ten of the eighteen horses are locked. The hints on the select screen say how to
 | `src/core` | renderer, lighting, input, controller glyphs, audio, background workers, loading and the local file cache |
 | `src/world` | stage builder, surfaces, foliage, props, people, ponies |
 | `src/world/stages` | the eight stages and the barn skate shop; `dress-*.js` for shopfronts and facades, `clutter.js` for the small stuff |
-| `src/ui` | menus, first-run setup, HUD, intro tape, album covers |
+| `src/ui` | menus, first-run setup, HUD, intro tape, loading horse, album covers |
 | `src/data` | horses, tricks, brands, bands, songs with full lyrics, voice lines |
 | `server` | static files and WebSocket rooms |
 | `tools` | Blender and Python asset builders, light baking, stage checks |
@@ -165,6 +165,7 @@ Everything below needs [Blender](https://www.blender.org) and is only for changi
 | a person | `blender -b -t 3 -P tools/models/people2.py -- ped8` |
 | a farm animal | `blender -b -P tools/models/animals.py -- cow pig hen` |
 | a surface | `blender -b -P tools/tex.py -- <folder of photos> brick` |
+| the horse on the loading screens | run `tools/loader/film.js` in the development page, then save its sheets to `public/ui/loader/` |
 | a stage's light, after moving anything solid | `SAMPLES=256 tools/bake.sh farm` |
 
 ### Checks
