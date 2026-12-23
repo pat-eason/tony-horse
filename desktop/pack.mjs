@@ -17,7 +17,9 @@ fs.chmodSync(out, 0o755); /* it was made in a private folder: other users could 
 if (platform === 'darwin') { // the usual disk image: drag the horse to Applications
   const dmg = path.join(here, 'out', `Tony-Horse-${pkg.version}-mac-${arch}.dmg`), tray = path.join(here, 'out', 'tray'); fs.rmSync(tray, { recursive: true, force: true }); fs.mkdirSync(tray);
   execFileSync('ditto', [path.join(out, pkg.productName + '.app'), path.join(tray, pkg.productName + '.app')]); fs.symlinkSync('/Applications', path.join(tray, 'Applications')); execFileSync('hdiutil', ['create', '-volname', 'Tony Horse', '-srcfolder', tray, '-ov', '-format', 'UDZO', dmg], { stdio: 'inherit' });
-  fs.rmSync(tray, { recursive: true, force: true }); if (sign) execFileSync('codesign', ['--sign', sign, '--timestamp', dmg], { stdio: 'inherit' }); console.log(dmg, (fs.statSync(dmg).size / 1e6).toFixed(0) + ' MB');
+  fs.rmSync(tray, { recursive: true, force: true }); 
+  for (let go = 1; sign; go++) try { execFileSync('codesign', ['--force', '--sign', sign, '--timestamp', dmg], { stdio: 'inherit' }); break; } catch (e) { if (go === 6) throw new Error('could not sign the disk image'); console.log(`signing the disk image: try ${go} failed, waiting`); await new Promise((r) => setTimeout(r, go * 15000)); } // Apple's timestamp server does not always answer
+  console.log(dmg, (fs.statSync(dmg).size / 1e6).toFixed(0) + ' MB');
 }
 const label = `Tony-Horse-${pkg.version}`, run = (c, a, o = {}) => execFileSync(c, a, { stdio: 'inherit', ...o }), size = (f) => console.log(f, (fs.statSync(f).size / 1e6).toFixed(0) + ' MB');
 if (platform === 'win32') { const zip = path.join(here, 'out', `${label}-windows-${arch}.zip`), dir = path.join(here, 'out', 'Tony Horse'); fs.rmSync(dir, { recursive: true, force: true }); fs.renameSync(out, dir); fs.rmSync(zip, { force: true }); run('7z', ['a', '-tzip', '-mx=5', '-bso0', '-bsp0', zip, 'Tony Horse'], { cwd: path.join(here, 'out') }); size(zip); }
