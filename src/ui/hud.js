@@ -11,7 +11,7 @@ export class Hud {
   letters(got) { this.let.innerHTML = [...'HORSE'].map((c, i) => `<b class="${got[i] ? 'on' : ''}">${c}</b>`).join(''); }
   notify(t, cls = '') { const n = el(`<div class="note ${cls}">${t}</div>`); this.msg.append(n); while (this.msg.children.length > 3) this.msg.firstChild.remove(); setTimeout(() => n.remove(), 3400); }
   shout(t, cls = '', ms = 1500) { this.big.innerHTML = `<div class="${cls}">${t}</div>`; clearTimeout(this.bt); this.bt = setTimeout(() => { this.big.innerHTML = ''; }, ms); }
-  say(t) { this.sayE.innerHTML = `<span>“${esc(t)}”</span>`; clearTimeout(this.st); this.st = setTimeout(() => { this.sayE.innerHTML = ''; }, 2600); }
+  say(t, sec = 2.4) { this.sayE.innerHTML = `<span>“${esc(t)}”</span>`; clearTimeout(this.st); this.st = setTimeout(() => { this.sayE.innerHTML = ''; }, sec * 1000 + 350); }
   banked(r) { this.trick.className = 'h-trick banked'; this.pts.innerHTML = `<b>${fmt(r.score)}</b>`; this.hold = 1.5; this.key = ''; }
   lost(d) { this.trick.className = 'h-trick lost'; this.hold = 1.3; this.key = ''; }
   update(dt) {

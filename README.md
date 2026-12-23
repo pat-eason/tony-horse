@@ -1,6 +1,6 @@
 # Tony Horse's Pro Gaiter
 
-**No skateboard. Just horse.** A browser homage to the sixth-generation Tony Hawk games in which the horse is the skater *and* the skateboard. A game by Pat Eason.
+**No skateboard. Just horse.** A browser homage to the classic Tony Hawk games in which the horse is the skater *and* the skateboard. It plays like the PlayStation 2 era and is built to look like the Xbox 360 and PlayStation 3 era. A game by Pat Eason.
 
 ## Run it
 
@@ -29,33 +29,78 @@ npm test
 - **Manewal** (balance on two legs): up, down on the ground. **Nose manewal**: down, up. Balance with up and down.
 - **Specials**: fill the meter, then two directions plus a button. Each horse's signature is on its select card.
 - Two people can share one keyboard: player one uses WASD with F G H T, player two uses the arrows with the number pad.
+- Prompts on screen match the pad in your hands (Xbox 360, Xbox, PS3, PS4, PS5, Switch). **Options > Button prompts** overrides the guess.
 - Hold X or A (or the X key) for three seconds to skip the intro tape.
 
 ## Modes
 
-Career (13 goals on each of three stages), Single Session, Free Range, Create-A-Horse. Multiplayer: Trick Attack, Mark Your Territory and Free Range online for up to 8; the same plus H.O.R.S.E. in split-screen for up to 4.
+Career, Single Session, Free Range, Create-A-Horse. Multiplayer: Trot Attack, Mark Your Territory and Free Range online for up to 8; the same plus H.O.R.S.E. in split-screen for up to 4.
+
+The picture is 16:9 with black bars where needed. **Options > Picture shape** switches to 4:3. **MLG Pro mode**, also in Options, celebrates big combos the way 2008 would have wanted.
+
+## Stages
+
+| | Stage | Career goals needed |
+|---|---|---|
+| 1 | Hay Fever Farm | 0 |
+| 2 | Hoofstra High | 0 |
+| 3 | Colt City | 3 |
+| 4 | Mane Beach | 6 |
+| 5 | The Gallop-ria (mall) | 10 |
+| 6 | Churchill Frowns (racetrack) | 16 |
+| 7 | Aspen Stables (ski resort) | 22 |
+| 8 | The Glue Factory | 30 |
+
+Every stage is open from the start outside Career. Each has 13 or 14 goals, five letters, five bottles of glue and a resident gang of ponies. Horses do not like ponies.
+
+Ten of the eighteen horses are locked. The hints on the select screen say how to earn them.
 
 ## Layout
 
 | | |
 |---|---|
 | `src/game` | physics, tricks, scoring, camera, match rules |
-| `src/horse` | horse mesh, coat, rig, animation, ragdoll, get-ups, talking mouth |
-| `src/world` | stage builder, materials, props, the three stages and the barn skate shop |
+| `src/horse` | horse mesh, coat, hair, rig, animation, ragdoll, get-ups, talking mouth |
+| `src/core` | renderer, lighting, input, controller glyphs, audio, background workers |
+| `src/world` | stage builder, surfaces, foliage, props, people, ponies |
+| `src/world/stages` | the eight stages and the barn skate shop; `dress-*.js` for shopfronts and facades, `clutter.js` for the small stuff |
 | `src/ui` | menus, HUD, intro tape, album covers |
-| `src/data` | horses, tricks, brands, songs and full lyrics |
+| `src/data` | horses, tricks, brands, bands, songs with full lyrics, voice lines |
 | `server` | static files and WebSocket rooms |
-| `tools` | Blender Cycles light baking, sound synthesis, stage checks |
+| `tools` | Blender and Python asset builders, light baking, stage checks |
 
-After changing a stage's geometry, rebake its light with `SAMPLES=300 tools/bake.sh farm` (needs Blender).
+### The crowd
 
-Testing shortcuts: `/?play=farm|city|mall`, plus `&mode=attack|territory|horse|free`, `&n=2` for split-screen and `&ni=1` to skip the stage intro. `/?fast=1` skips to the title and `/?video=1&fast=1` plays the tape.
+`src/world/crowd.js` runs the people. Twenty of them, from schoolkids to pensioners, are cast eight to ten to a stage. They stroll, chat, read, order food, sweep, feed pigeons and take photos. They also watch you: big combos draw a crowd, bails get laughed at, and anyone in your way dives. Their lines are recorded, with captions, and play from where the speaker is standing.
+
+### Rebuilding assets
+
+Everything below needs [Blender](https://www.blender.org) and is only for changing the game, not for playing it.
+
+| To change | Run |
+|---|---|
+| a prop | `blender -b -P tools/assets/build.py -- bench taxi` |
+| a person | `blender -b -t 3 -P tools/models/people2.py -- ped8` |
+| a farm animal | `blender -b -P tools/models/animals.py -- cow pig hen` |
+| a surface | `blender -b -P tools/tex.py -- <folder of photos> brick` |
+| a stage's light, after moving anything solid | `SAMPLES=256 tools/bake.sh farm` |
+
+### Checks
+
+- `npm test`: data, physics, input, voices and server
+- `node tools/check-stages.mjs`: broken geometry, letters and glue in every stage
+- `node tools/check-holes.mjs`: gaps a horse could fall through
+
+Testing shortcuts: `/?play=farm|school|city|beach|mall|track|ski|factory`, plus `&mode=attack|territory|horse|free`, `&n=2` for split-screen, `&h=3` for a horse and `&ni=1` to skip the stage intro. `/?fast=1` skips to the title and `/?video=1&fast=1` plays the tape. In development, `/stage-lab.html?s=farm` and `/horse-lab.html?m=roster` show stages and horses on their own.
 
 ## Soundtrack
 
-All ten songs have full-length lyrics in `src/data/songs.js`. **The recordings are 34–36 second radio edits** (first verse and chorus), because the ElevenLabs account ran short of credits. Each entry holds the exact prompt and target length (2.5–4 minutes) for the long version. To install one, replace the file in `public/music`, then set `full: true` on the song.
+Thirty songs by twenty-five bands, each 2.5 to 4 minutes long, with complete lyrics timed to the recording. The jukebox shows album art, lyrics and band notes, and lets you skip or switch off any track.
 
-The audio was made on an ElevenLabs free plan. Check that plan's licence terms before publishing or selling anything with it.
+- `src/data/songs.js` holds the lyrics, timings and the prompt behind each recording.
+- `src/data/bands.js` is the catalogue: each band's sound, themes, albums and things it would never do, so a new song can sit next to its old ones.
+
+The music, voices, some sound effects and the reference pictures behind the people, farm animals and surfaces were generated with ElevenLabs, the earliest effects on its free plan and the rest on a paid one. Check its current licence terms before publishing or selling the game.
 
 ## References
 
@@ -70,11 +115,17 @@ The audio was made on an ElevenLabs free plan. Check that plan's licence terms b
 - [Tony Hawk's Games Wiki](https://tonyhawkgames.fandom.com): Foundry, Los Angeles, Mall
 
 **Music and brands**
+- Track lists: [THPS2](https://tonyhawkgames.fandom.com/wiki/Tony_Hawk%27s_Pro_Skater_2/Soundtrack), [THPS3](https://tonyhawkgames.fandom.com/wiki/Tony_Hawk%27s_Pro_Skater_3/Soundtrack), [THPS4](https://tonyhawkgames.fandom.com/wiki/Tony_Hawk%27s_Pro_Skater_4/Soundtrack)
 - [Every THPS soundtrack ranked, Louder](https://www.loudersound.com/features/every-tony-hawks-pro-skater-soundtrack-ranked-from-worst-to-best), [Kotaku](https://kotaku.com/the-original-tony-hawks-pro-skater-soundtrack-is-still-1836549933), [NME](https://www.nme.com/features/tony-hawks-pro-skater-soundtrack-2020-vicarious-visions-2778165)
 - [Birdhouse Skateboards](https://en.wikipedia.org/wiki/Birdhouse_Skateboards)
+
+**Look**
+- [Polygon counts in Xbox 360 and PS3 games](https://polycount.com/discussion/141061/polycounts-in-next-gen-games-thread), Polycount
+- [The digital horses of Red Dead Redemption](https://www.gamespot.com/articles/breaking-in-the-digital-horses-of-red-dead-redemption/1100-6261863/), GameSpot
+- [Skate (2007)](https://en.wikipedia.org/wiki/Skate_(2007_video_game))
 
 **The horse**
 - Wikimedia Commons photographs: `AngloKabardiner2.jpg`, `American_quarter_horse.jpg`, `Head_conformation.JPG`, `Olderquartermaresideshot.jpg`, `Gelding-_8522_(9803062114).jpg`
 - 3D models used for comparison only: [Poly Haven horse head](https://polyhaven.com/a/horse_head), [Poly Haven horse statue](https://polyhaven.com/a/horse_statue_01), and the three.js example horse
 
-No reference images, models or logos are included in the game. The brands, bands and characters are parodies and are not affiliated with or endorsed by Activision, Tony Hawk or any company or artist they poke fun at.
+No photographs, models or logos from these references are included in the game. The brands, bands and characters are parodies and are not affiliated with or endorsed by Activision, Tony Hawk or any company or artist they poke fun at.

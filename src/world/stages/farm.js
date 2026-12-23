@@ -1,6 +1,6 @@
 // Hay Fever Farm. References: gambrel barns with staved silos and split-rail fences, and the open, line-everywhere layout of
 // classic outdoor stages: one dominant building you ride through, over and along, with transition on every edge.
-import { PI, fence, gable, ledge, tree, bounds, pyramid, letters, glue } from './kit.js'; import { dressFarm, yardFarm } from './dress-farm.js';
+import { clutter } from './clutter.js'; import { PI, fence, gable, ledge, tree, bounds, pyramid, letters, glue } from './kit.js'; import { dressFarm, yardFarm } from './dress-farm.js';
 const WHITE = [1, 1, 1], RED = [1, 1, 1];
 function build(B) {
   // ---- ground
@@ -13,6 +13,7 @@ function build(B) {
   B.floor(-46, 24 + Lq, 14, 40 - Lq, -3, 'concrete', { tint: [0.86, 0.84, 0.8] });
   B.quarter(-16, -3, 40 - Lq, 60, 3, 0, { ...q, name: 'Ditch Lip' }); B.quarter(-16, -3, 24 + Lq, 60, 3, PI, { ...q, name: 'Ditch Lip' });
   B.quarter(14 - Lq, -3, 32, 9.34, 3, PI / 2, { ...q }); B.quarter(-46 + Lq, -3, 32, 9.34, 3, -PI / 2, { ...q });
+  for (const [z0, z1] of [[24, 24 + Lq], [40 - Lq, 40]]) { B.quad([-46, -3, z1], [-46, -3, z0], [-46, 0, z0], [-46, 0, z1], 'concrete'); B.quad([14, -3, z0], [14, -3, z1], [14, 0, z1], [14, 0, z0], 'concrete'); } // close the corners
   B.cyl(14 - Lq + 1.6, -2.2, 32, 1.1, 0.1, 'darksteel', { cap: true }); B.ramp(-8, 0, 20.4, 5, 1.25, 3.4, 0, 'planks', { side: 'greywood' });
   B.box(-28, -0.02, 32, 2.6, 0.24, 17.4, 'planks', { grind: 'z', gname: 'Troll Bridge', bottom: true }); fence(B, [[-29.2, 24.2], [-29.2, 39.8]], { y: 0.2, h: 0.9, name: 'Troll Bridge' });
   // ---- the barn: ride through, over, and along it
@@ -67,7 +68,7 @@ function build(B) {
   B.item('corn', 51, 0, 28, 0, { w: 24, d: 44, holes: [[-2, 4, 5.4], [5, -11, 2.6]], paths: [[-3.2, -22, -0.8, 4], [-3, 1, 12, 3.4], [-12, -12.4, 5, -10]] });
   for (const [x, z, s, sp] of [[-60, -40, 1.9], [-58, 20, 1.7], [60, -50, 2], [30, -54, 1.7], [22, 60, 1.7, 'fall'], [-46, 60, 1.9], [34, 48, 1.5, 'fall'], [58, -26, 1.6], [47, -38, 1.7, 'fall'], [-20, -60, 1.5], [6, -60, 1.6]]) tree(B, x, 0, z, s, sp);
   dressFarm(B); yardFarm(B); for (const [x, y, z, r, k] of [[21.4, 0, 13.6, 0.4, 0], [23, 0, 12.8, -0.5, 2], [19.8, 0, 12.4, 1.0, 3], [-22, 0, 20, 0.6, 1], [-20.6, 0, 21.2, -0.9, 4], [30, 0, 2, -1.4, 0]]) B.item('pony', x, y, z, r, { k });
-   bounds(B, -65, -65, 65, 65);
+   clutter(B, 'farm'); bounds(B, -65, -65, 65, 65);
   { const R = [76, 92, 112, 155, 235], n = 48, H = (a, r) => (r < 77 ? -0.05 : (Math.sin(a * 3 + 1) * 0.5 + Math.sin(a * 7) * 0.25 + 0.8) * (r - 76) * 0.14), ring = (r) => Array.from({ length: n + 1 }, (_, i) => { const a = -i / n * PI * 2, k = r; return [Math.sin(a) * k, H(a, r), Math.cos(a) * k]; }); for (let k = 0; k < R.length - 1; k++) B.patch([ring(R[k]), ring(R[k + 1])], k === 1 ? 'wheat' : 'hill', { smooth: true, loop: true, collide: false, tile: 24 }); for (const [x0, z0, x1, z1] of [[-94, -94, 94, -66], [-94, 66, 94, 94], [-94, -66, -66, 66], [66, -66, 94, 66]]) B.floor(x0, z0, x1, z1, -0.02, 'hill', { collide: false, lm: 0.03 }); for (let i = 0; i < 46; i++) { const a = i * 2.399, r = 92 + (i * 37 % 62), x = Math.sin(a) * r, z = Math.cos(a) * r; B.item('tree', x, H(-a, r) - 0.5, z, 0, { h: 3.2, r: 3 + (i % 4) * 0.8, sq: i % 3 ? 0.9 : 1.6, sp: i % 5 === 0 ? 'fall' : i % 3 ? 'oak' : 'pine' }); } }
   // ---- living things and stuff to break
   B.item('spawn', 2, 0.05, 12, PI).item('spawn', -4, 0.05, 14, PI).item('spawn', 8, 0.05, 14, PI).item('spawn', 14, 0.05, 14, PI);

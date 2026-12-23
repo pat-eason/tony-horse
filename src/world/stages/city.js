@@ -1,6 +1,6 @@
 // Colt City. References: granite plazas with hubbas and stepped ledges, brick banks under an elevated road, a rooftop car park
 // and a half-finished building site. The plaza is the hub; every street edge feeds a line back into it.
-import { PI, building, ledge, planter, lampPost, bounds, letters, glue, tree } from './kit.js'; import { storefront } from './shops.js'; import { dressCity, streetCity } from './dress-city.js';
+import { clutter } from './clutter.js'; import { PI, building, ledge, planter, lampPost, bounds, under, letters, glue, tree } from './kit.js'; import { storefront } from './shops.js'; import { dressCity, streetCity } from './dress-city.js';
 const S = 0.14, P = 1.3; // kerb and plaza heights
 function build(B) {
   // ---- streets
@@ -68,11 +68,11 @@ function build(B) {
   for (const [x, z] of [[-49.5, 8], [-49, 10], [-49.6, -12], [-40.6, 38.2], [-39.6, 38.6]]) B.item('cone', x, S, z, x); for (const [x, z] of [[-57, -12], [-56, -13], [-51, 29]]) B.item('barrel', x, S, z, 0, { c: 0xd9661a }); for (const [x, z] of [[47, -44], [41.4, -52]]) B.item('crate', x, S, z, x);
   B.gap('Stair Master', 750, [0, 16, 13, 7, P, 6], [0, 25.6, 14, 6, -1, 1.2]); B.gap('Wallenbarn Drop', 1000, [0, -8, 9, 5, P + U, 8], [0, 1, 10, 6, P - 0.2, P + 0.6]); B.gap('Street Leap', 1500, [0, 22, 60, 9, 0.5, 8], [0, 39, 90, 5, -0.1, 1]); B.gap('Car Park to Sidewalk', 1200, [54, -20, 13, 34, 4.8, 12], [44, -20, 7.6, 36, -1, 1]); B.gap('Bank to Bank', 800, [0, 44, 90, 5, 1, 8], [0, 48, 90, 5, 2.4, 3.6]);
   dressCity(B, S, P); streetCity(B, S, P); for (const [x, y, z, r, k] of [[-8, P, 8, 0.4, 1], [-6.4, P, 7.2, -0.5, 2], [-9.4, P, 6.8, 1.0, 3], [14, P, -6, 0.6, 0], [15.4, P, -5, -0.9, 4], [-30, S, -38, 0.2, 1]]) B.item('pony', x, y, z, r, { k });
-   bounds(B, -65, -64, 65.5, 52, 40);
+   clutter(B, 'city'); bounds(B, -65, -64, 65.5, 52, 40); under(B, -67, 41.8, 67, 54); under(B, -67, -66, 67, -39.7); B.cbox(-42.4, 0, -42.2, 2.4, 14, 0.6, 'concrete'); B.cbox(39.1, 0, -43.4, 0.6, 14, 3.4, 'concrete');
 }
 export default {
   id: 'city', name: 'Colt City', place: 'Downtown', time: '5:48 PM', blurb: 'Marble ledges, brick banks, and no leash laws.', build, extent: { r: 82, cx: 0, cz: 0 }, killY: -6, amb: 'city', intro: [[[30, 14, 34], [0, 3, 0]], [[-33, 6.5, 33], [4, 3, 47]], [[6, 3.4, 14], [0, 5, -13]]],
   goals: { high: 20000, pro: 60000, sick: 150000, combo: 18000, smash: ['hydrant', 5, 'Pop 5 fire hydrants'], gaps: [['The Big Bray', 'Grind The Big Bray handrail'], ['Crosstown Traffic', 'Grind the cable over the street'], ['Car Park to Sidewalk', 'Launch off the car park']], tasks: [['dive', 5, 'Make 5 commuters dive'], ['geyser', 1, 'Ride a hydrant geyser'], ['pigeons', 2, 'Scatter both pigeon flocks'], ['pony', 5, 'Knock 5 ponies off their high horse']], tape: 'Find the lost tape' },
-  light: { skyGain: 1.35, lamp: 14, exposure: 1.14, ambSky: [0.52, 0.56, 0.84], ambGround: [0.3, 0.23, 0.18], spec: 0.55, sky: { zenith: [0.12, 0.2, 0.56], horizon: [1.9, 0.86, 0.36], ground: [0.26, 0.2, 0.18], sunDir: [-0.66, 0.36, 0.5], sunCol: [2.6, 1.2, 0.45], cloud: [1.7, 0.98, 0.68], cover: 0.5 }, sun: { dir: [-0.66, 0.36, 0.5], col: [1, 0.66, 0.36], i: 9, soft: 2 }, fog: [[1.05, 0.66, 0.44], 80, 380],
+  light: { skyGain: 1.35, lamp: 14, exposure: 1.14, fill: 0.3, ambSky: [0.52, 0.56, 0.84], ambGround: [0.3, 0.23, 0.18], spec: 0.55, sky: { zenith: [0.12, 0.2, 0.56], horizon: [1.9, 0.86, 0.36], ground: [0.26, 0.2, 0.18], sunDir: [-0.66, 0.36, 0.5], sunCol: [2.6, 1.2, 0.45], cloud: [1.7, 0.98, 0.68], cover: 0.5 }, sun: { dir: [-0.66, 0.36, 0.5], col: [1, 0.66, 0.36], i: 9, soft: 2 }, fog: [[1.05, 0.66, 0.44], 80, 380],
     air: { d: 0.007, far: 80, g: 0.74, fall: 0.03, k: 1.5, ao: 0.8 }, grade: { lo: [0.88, 0.95, 1.18], hi: [1.06, 1, 0.92], con: 0.36, sat: 1.12, bloom: 0.45 } },
 };

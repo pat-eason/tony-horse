@@ -1,6 +1,6 @@
 // The Gallop-ria. References: late-80s and 90s malls: a barrel skylight, white tiered balconies with brass and glass rails,
 // brick planters full of palms, a round fountain, crossing escalators. The conversation pit doubles as a bowl.
-import { PI, ledge, planter, bounds, letters, glue } from './kit.js'; import { storefront, escalators } from './shops.js'; import { bowl, place } from './kit2.js'; import { dressMall } from './dress-mall.js';
+import { clutter } from './clutter.js'; import { PI, ledge, planter, bounds, letters, glue } from './kit.js'; import { storefront, escalators } from './shops.js'; import { bowl, place } from './kit2.js'; import { dressMall } from './dress-mall.js';
 const M = 5, R = 12.5; // mezzanine and roof heights
 function build(B) {
   const X = 44, Z = 23, w = 14, pit = { x: 12, z: 8, d: 2.4 }, t = 'malltile';
@@ -67,6 +67,7 @@ function build(B) {
   dressMall(B, M, w, Z);for (const [x, y, z, r, k] of [[-8, 0, 14, 0.4, 2], [-6.4, 0, 13.2, -0.5, 0], [-9.4, 0, 12.8, 1.0, 3], [24, 0, -16, 0.6, 1], [25.4, 0, -15, -0.9, 4], [-34, 0, 4, 1.4, 2]]) B.item('pony', x, y, z, r, { k });
    bounds(B, -X, -36, X, 38, 40); B.cbox(0, R + 5.2, 0, 90, 1, 80, 'soft'); for (const s of [1, -1]) B.cbox(0, R, s * 15.6, 88, 0.4, 15, 'concrete');
   B.floor(-140, -140, 140, 140, -8, 'asphalt', { collide: false, lm: 0.02 });
+  clutter(B, 'mall');
 }
 export default {
   id: 'mall', name: 'The Gallop-ria', place: 'Suburbia', time: '1:15 PM', blurb: '142 stores. One pit. Zero refunds.', build, extent: { r: 52, cx: 0, cz: 0 }, killY: -9, amb: 'mall', intro: [[[34, 9, 9], [0, 1, 0]], [[-36, 6.6, 17], [10, 4, -10]], [[24, 2.4, 6], [0, 1, 0]]],

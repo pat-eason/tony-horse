@@ -12,13 +12,23 @@ class Sound {
     const len = C.sampleRate * 1.3, ir = C.createBuffer(2, len, C.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3.2; } this.verb = C.createConvolver(); this.verb.buffer = ir; this.wet = g(0.16, this.verb); this.verb.connect(this.sfx);
     this.el = new Audio(); this.el.preload = 'auto'; this.el.crossOrigin = 'anonymous'; const src = C.createMediaElementSource(this.el); this.an = C.createAnalyser(); this.an.fftSize = 512; this.fd = new Uint8Array(256); src.connect(this.an); this.an.connect(this.duck); this.el.addEventListener('ended', () => this.next(1, true)); this.el.addEventListener('error', () => { this.playing = false; });
     document.addEventListener('visibilitychange', () => { if (document.hidden) C.suspend(); else C.resume(); });
-    return this.loading = Promise.all(NAMES.map(async (n) => { try { const r = await fetch(`/sfx/${n}.mp3`); this.buf[n] = await C.decodeAudioData(await r.arrayBuffer()); } catch { /* one missing sound is not fatal */ } })).then(() => { this.ready = true; if (this.wantAmb) { const a = this.wantAmb; this.wantAmb = null; this.ambience(a); } });
+    return this.loading = Promise.all(NAMES.map(async (n) => { try { const r = await fetch(`/sfx/${n}.mp3`); this.buf[n] = await C.decodeAudioData(await r.arrayBuffer()); } catch { /* one missing sound is not fatal */ } })).then(() => { this.ready = true; if (this.wantVox) this.loadVoices(this.wantVox); if (this.wantAmb) { const a = this.wantAmb; this.wantAmb = null; this.ambience(a); } });
   }
   setVol(k, v) { this.vol[k] = clamp(v); store.set('vol', this.vol); if (this.ctx) (k === 'sfx' ? this.sfx : this.mus).gain.setTargetAtTime(this.vol[k], this.ctx.currentTime, 0.03); }
   /** o: vol, rate, pan, var (random pitch), gap (min seconds between repeats), dry */
   play(n, o = {}) {
     const C = this.ctx, b = this.buf[n]; if (!C || !b || C.state !== 'running') return null; const t = C.currentTime; if (o.gap && t - (this.lastPlay[n] || -9) < o.gap) return null; this.lastPlay[n] = t;
     const s = C.createBufferSource(), g = C.createGain(); s.buffer = b; s.playbackRate.value = (o.rate || 1) * (1 + (Math.random() - 0.5) * (o.var ?? 0.06)); g.gain.value = o.vol ?? 1; s.connect(g); let out = g; if (o.pan) { const p = C.createStereoPanner(); p.pan.value = clamp(o.pan, -1, 1); g.connect(p); out = p; } out.connect(this.sfx); if (!o.dry) out.connect(this.wet); s.start(t + (o.at || 0), o.from || 0); return s;
+  }
+  /** fetch the recorded voices a stage needs and drop the rest. Half-rate mono: speech does not miss the top octave, memory does */
+  async loadVoices(ids) {
+    const V = this.vox ||= {}; for (const k of Object.keys(V)) if (!ids.includes(k)) delete V[k]; if (!this.ctx) { this.wantVox = ids; return; }
+    for (const id of ids) if (!V[id]) try { const b = await (await fetch(`/sfx/vo/${id}.mp3`)).arrayBuffer(); V[id] = await new OfflineAudioContext(1, 1, 24000).decodeAudioData(b); } catch { /* they mime */ }
+  }
+  /** one recorded line. cue: [start, length] in seconds */
+  vo(id, cue, o = {}) {
+    const C = this.ctx, b = this.vox?.[id]; if (!C || !b || C.state !== 'running') return null; const s = C.createBufferSource(), g = C.createGain(), p = C.createStereoPanner(), t = C.currentTime; s.buffer = b; s.playbackRate.value = o.rate || 1; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime((o.vol ?? 1) * 1.15, t + 0.012); p.pan.value = clamp(o.pan || 0, -1, 1);
+    s.connect(g); g.connect(p); p.connect(this.sfx); p.connect(this.wet); s.start(t, Math.max(0, cue[0] - 0.02), cue[1] + 0.06); if ((o.vol ?? 1) > 0.4 && this.duck) this.duckFor(cue[1], 0.62); return s;
   }
   loop(key, n, vol, rate = 1) {
     const C = this.ctx; if (!C || !this.buf[n]) return; let L = this.loops[key]; if (L && L.n !== n) { this.stopLoop(key); L = null; }

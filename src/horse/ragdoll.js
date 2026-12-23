@@ -28,13 +28,17 @@ export class Ragdoll {
     this.acc += Math.min(dt, 0.05); this.impact = 0; while (this.acc >= 1 / 120) { this.acc -= 1 / 120; this._sub(1 / 120, world); }
     this.t += dt; if (this.hist.length < 400) this.hist.push(this.x.map((p) => p.clone())); this.apply();
   }
+  /** nothing may start on the wrong side of a wall or floor */
+  settle(world) { const m0 = v(); for (let i = 0; i < 6; i++) m0.addScaledVector(this.x[i], 1 / 6); P.forEach((n, i) => { const x = this.x[i], r = RAD[i] * this.sc; a.copy(x).sub(m0); const L = a.length(); if (L < 1e-4) return; const hit = world.ray(m0, a.divideScalar(L), L + r * 0.5); if (!hit) return; c.copy(this.o[i]).sub(x); x.copy(hit.p).addScaledVector(hit.n, r); this.o[i].copy(x).add(c); if (c.dot(hit.n) > 0 === false) this.o[i].addScaledVector(hit.n, -c.dot(hit.n)); }); }
+  /** put the whole heap somewhere else, at rest */
+  shift(d) { this.x.forEach((p, i) => { p.add(d); this.o[i].copy(p); }); this.center.add(d); }
   _sub(h, world) {
     let mv = 0; for (let i = 0; i < P.length; i++) { const x = this.x[i], o = this.o[i]; a.copy(x).sub(o).multiplyScalar(0.9992).clampLength(0, 42 * h); mv = Math.max(mv, a.length() / h); o.copy(x); x.add(a); x.y -= 19 * h * h; }
     for (let it = 0; it < 7; it++) this.C.forEach(([i, j, st, min], k) => { a.copy(this.x[j]).sub(this.x[i]); const d = a.length() || 1e-6, L = this.D[k]; if (min && d > L * min && d < L) return; const goal = min && d < L * min ? L * min : L, wi = INV[i], wj = INV[j]; a.multiplyScalar((d - goal) / d * st / (wi + wj)); this.x[i].addScaledVector(a, wi); this.x[j].addScaledVector(a, -wj); });
     for (let i = 0; i < P.length; i++) {
       const x = this.x[i], o = this.o[i], r = RAD[i] * this.sc, hit = world.sphere(o, x, r); if (!hit) continue;
       a.copy(x).sub(o); const vn = a.dot(hit.n); x.copy(hit.p); b.copy(a).addScaledVector(hit.n, -vn); // tangential motion
-      if (-vn / h > this.impact) this.impact = -vn / h; const fr = i < 9 ? 0.955 : 0.9; o.copy(x).addScaledVector(b, -fr).addScaledVector(hit.n, vn * 0.28);
+      if (-vn / h > this.impact) this.impact = -vn / h; const fr = i < 9 ? 0.955 : 0.9; o.copy(x).addScaledVector(b, -fr).addScaledVector(hit.n, Math.max(vn * 0.28, -r * 0.7)); // never leave the old position under the floor: the next step would not see it cross
     }
     this.still = mv < 1.4 ? this.still + h : 0;
   }

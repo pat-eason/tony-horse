@@ -325,3 +325,4 @@ b { font-weight: 700; } small { font-size: .55em; }
 .stg.lk .im {filter:grayscale(1) contrast(1.6) brightness(.45)} .stg.lk p {color:#a11}
 .stg.lk .im::after {content:'LOCKED'; display:grid; place-items:center; font:400 2em var(--display); color:var(--paper); background:none}
 .ar43 .stages {left:2em; right:2em; gap:1.2em}
+.recs table { width: 100%; border-collapse: collapse; font: 600 .92em/1.25 'Barlow Condensed'; } .recs th { text-align: left; font-weight: 700; padding: .34em 0; } .recs td { text-align: right; padding: .34em 0 .34em .6em; font-variant-numeric: tabular-nums; } .recs tr + tr { border-top: 1px solid #0003; } .recs tr:first-child td { opacity: .65; font-size: .85em; } .recs tr:last-child { border-top: 2px solid currentColor; }

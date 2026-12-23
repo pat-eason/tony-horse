@@ -84,6 +84,21 @@ export function paintSurface(name) {
   const k = 2.4 * info.nrm; if (info.nrm > 0) for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) { const dx = (h[y * N + (x + 1) % N] - h[y * N + (x + N - 1) % N]) * k, dy = (h[((y + 1) % N) * N + x] - h[((y + N - 1) % N) * N + x]) * k, l = 1 / Math.hypot(dx, dy, 1); nm[i * 4] = (-dx * l * 0.5 + 0.5) * 255; nm[i * 4 + 1] = (-dy * l * 0.5 + 0.5) * 255; nm[i * 4 + 2] = (l * 0.5 + 0.5) * 255; nm[i * 4 + 3] = 255; }
   return { c, rg, nm };
 }
+/** surfaces made from photographs (tools/tex.py): colour, and a second picture holding bump direction (rg) and roughness (b) */
+const PHOTO = new Set('concrete slab asphalt brick tanbrick plaster stone cobble marble malltile ply planks greywood barnred whitewood parquet hay grass dirt soil gravel bark snow packsnow rock sand boardwalk track hedge oilfloor rustplate rusttin block shingle aptbrick apttan aptgrey office schoolwin factwin terrazzo lino granite logs ice foodtile ceiltile siding'.split(' '));
+/** the same photograph, recoloured: [source, roughness x, bump x] */
+const LIKE = { road: ['asphalt', 1, 1], rooftar: ['asphalt', 1.05, 1.3], curb: ['concrete', 1, 0.8], smooth: ['concrete', 0.7, 0.5], brickbank: ['brick', 1, 0.8], stucco: ['plaster', 1, 1.6], turf: ['grass', 1, 0.8], hill: ['grass', 1, 0.6], leaves: ['hedge', 1, 1], wetsand: ['sand', 0.34, 0.5], plyside: ['planks', 1, 0.6] };
+/** metres of ground each photograph really covers, where that differs from the material's tile */
+const SPAN = { granite: 1.2, terrazzo: 2.4, ice: 6, grass: 2.1, dirt: 3.2, soil: 3, gravel: 2, track: 3.4, sand: 4, asphalt: 3.6, snow: 6, packsnow: 3.6, hedge: 1.5, bark: 1.1, rock: 4.2, oilfloor: 5, hay: 1.3 }, SOFT = { grass: 0.55, dirt: 0.75, gravel: 0.8, sand: 0.8, soil: 0.8, hedge: 0.8 };
+const lin = (h) => hexRgb(h).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)), L = typeof document === 'undefined' ? null : new THREE.TextureLoader(), shots = new Map();
+const shot = (f, srgb) => { if (!shots.has(f)) shots.set(f, L.loadAsync(`/tex/env/${f}.jpg`).then((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; })); return shots.get(f); };
+export const isPhoto = (n) => PHOTO.has(n) || !!LIKE[n];
+export async function loadPhoto(n) {
+  if (cache.has(n)) return; const [src, rk, nk] = LIKE[n] || [n, 1, 1]; try {
+    const [map, normalMap] = await Promise.all([shot(src, true), shot(src + '_n')]), o = { map, normalMap, photo: true, rough: rk, bump: nk * (SOFT[src] || 1) }; const k = SPAN[src] ? (MAT_INFO[n].lm < 0.1 ? 4 : MAT_INFO[n].tile / SPAN[src]) : 1; if (k !== 1) for (const q of ['map', 'normalMap']) { o[q] = o[q].clone(); o[q].repeat.setScalar(k); }
+    if (LIKE[n]) { const a = lin(MAT_INFO[n].col), b = lin(MAT_INFO[src].col); o.tint = new THREE.Color().setRGB(...a.map((v, i) => Math.min(4, v / b[i]))); } cache.set(n, o);
+  } catch { console.warn('surface photo missing', n); PHOTO.delete(n); delete LIKE[n]; }
+}
 export const hasSurface = (n) => cache.has(n) || !PAINT[n];
 export function seedSurface(name, { c, rg, nm }) {
   const info = MAT_INFO[name], T = (d, srgb) => { const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };

@@ -1,6 +1,6 @@
 // Aspen Stables. References: Colorado and Tyrolean ski villages (log lodges under heavy snow roofs, quad lifts, terrain parks, superpipes, frozen ponds, fire pits).
 // One long hill feeds everything: park line, moguls and a slalom run into a village square; the pipe lies under the ridge to the west.
-import { PI, ledge, lampPost, bounds, letters, glue, tree, gable, fence } from './kit.js'; import { place, bulbs, horizon, people, ponies, flat } from './kit2.js'; import { storefront } from './shops.js';
+import { clutter } from './clutter.js'; import { PI, ledge, lampPost, bounds, letters, glue, tree, gable, fence } from './kit.js'; import { place, bulbs, horizon, people, ponies, flat } from './kit2.js'; import { storefront } from './shops.js';
 const X = { collide: false }, S = [[-66, 14.2], [-52, 14], [-41, 9.8], [-35, 9.3], [-21, 4.2], [-15, 3.9], [-2, 0], [90, 0]], base = (z) => { let i = 0; while (i < S.length - 2 && z > S[i + 1][0]) i++; const t = Math.min(1, Math.max(0, (z - S[i][0]) / (S[i + 1][0] - S[i][0]))), k = t * t * (3 - 2 * t); return S[i][1] + (S[i + 1][1] - S[i][1]) * (k * 0.45 + t * 0.55); };
 const mog = (x, z) => (x > -7 && x < 3 && z > -43 && z < -8 ? 0.42 * Math.sin((x + 7) * PI / 2.5) ** 2 * Math.sin((z + 43) * PI / 3.5) ** 2 * Math.sin((z + 43) / 35 * PI) ** 0.5 : 0), T = (x, z) => base(z) + mog(x, z);
 const hill = (a) => 8 + Math.sin(a * 5) * 4 + 14 * Math.min(1, Math.max(0, -Math.cos(a) * 1.6 - 0.1)), far = (x, z) => { const r = Math.hypot(x + 6, z), t = (r - 84) / 36; return t < 0 ? (z < -60 ? 12 : -0.6) : -0.6 + Math.min(1.2, t) * (hill(Math.atan2(x + 6, z)) + 0.6) - 0.4; };
@@ -53,6 +53,7 @@ function build(B) {
   const st = T(-16, -56.6) + 0.05; it('spawn', -18, st, -56.6, 0).item('spawn', -14, st, -56.6, 0).item('spawn', -10, st, -56.6, 0).item('spawn', -22, st, -56.6, 0);
   letters(B, [[-18, T(-18, -24) + 3, -24], [-50, 6.4, 0], [38 - 2.3, 14.6, -20], [-12, 2.4, 27], [28, 11.2, 47.5]]); glue(B, [[28, 5.4, 60], [-60.6, 9.4, -58], [38, T(38, -60) + 6.4, -60.6], [-10, 10.6, 52], [-31.6, 1.2, -26]]); it('tape', 24, T(24, -36) + 4.6, -36);
   B.gap('Cold Shoulder', 1000, [-18, -44, 9, 6, 9, 24], [-18, -34, 11, 11, 7, 11.4]); B.gap('Avalanche', 2500, [-28, -20, 8, 40, 1.4, 20], [-42, -14, 18, 52, -0.1, 4.8]); B.gap('Lodge Hop', 1500, [28, 47.5, 36, 20, 5, 22], [28, 30, 44, 14, -0.1, 1.2]); B.gap('Pond Skim', 900, [-12, 15, 30, 5, 0.3, 8], [-12, 39, 30, 5, -0.1, 1]); B.gap('Hot Tub Time Trot', 1200, [17, 27, 6, 5, 0.6, 8], [17, 35.6, 8, 4, 0.4, 1.4]);
+  clutter(B, 'ski');
   bounds(B, -65, -65.6, 52, 65, 60);
 }
 export default {

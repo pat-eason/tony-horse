@@ -32,14 +32,14 @@ export class Actor {
     this.on(n, d);
   }
   bail(d) {
-    this.phase = 'rag'; this.why = d.why; this.talk.stop(); this.place(); this.rag.start(d.vel, d.spin); this.focus.copy(this.rider.pos); this.focus.y += 1; this.slam = 0; this.sfx('bail', 1); this.sfx('panic', 0.55, 1 + Math.random() * 0.2); this.mash = 0; if (this.rider.special) this.sfx('ooh', 0.7);
+    this.phase = 'rag'; this.why = d.why; this.talk.stop(); this.place(); this.rag.start(d.vel, d.spin); this.rag.settle(this.stage); this.focus.copy(this.rider.pos); this.focus.y += 1; this.slam = 0; this.sfx('bail', 1); this.sfx('panic', 0.55, 1 + Math.random() * 0.2); this.mash = 0; if (this.rider.special) this.sfx('ooh', 0.7);
   }
   endBail() { if (this.phase === 'ride') return; this.up?.end(); this.up = null; this.phase = 'ride'; this.h.over = 0; this.h.mouth = 0; }
   frame(dt, pad) {
     const r = this.rider, S = this.stage; pad ||= emptyPad(); r.frame(dt, pad); this.ambT -= dt; if (this.ambT < 0) { this.ambT = 0.12; S.lightAt(this.phase === 'ride' ? r.pos : this.focus, this.amb); } C.copy(this.h.amb?.value || this.amb); this.h.setAmbient(C.lerp(this.amb, 1 - Math.exp(-6 * dt)));
     if (this.phase === 'ride') { this.pose(dt); this.place(); this.loops(dt); }
     else if (this.phase === 'rag') {
-      this.h.mouth = 0.6 + 0.4 * Math.sin(this.rag.t * 30); this.rag.step(dt, S); this.h.update(dt, 22); this.focus.lerp(this.rag.center, 1 - Math.exp(-10 * dt)); if (this.rag.impact > 3.5 && this.rag.t - this.slam > 0.12) { this.slam = this.rag.t; const k = clamp(this.rag.impact / 14); this.sfx(k > 0.5 ? 'bail' : 'hoof_dirt', 0.35 + k * 0.6, 1.1 - k * 0.3); S.fx.dust(this.rag.center.clone().setY(this.rag.center.y - 0.4), 4 + k * 10, '#bcae96', 0.8 + k); this.on('slam', k); }
+      this.h.mouth = 0.6 + 0.4 * Math.sin(this.rag.t * 30); this.rag.step(dt, S); if ((this.under = (this.under || 0) + 1) % 6 === 0) { const up = S.rescue(this.rag.center); if (up) this.rag.shift(t1.set(0, up.p.y + 0.6 - this.rag.center.y, 0)); const L = S.B?.limit, c = this.rag.center; if (L && (c.x < L[0] || c.x > L[2] || c.z < L[1] || c.z > L[3])) this.rag.shift(t1.set(clamp(c.x, L[0] + 0.8, L[2] - 0.8) - c.x, 0, clamp(c.z, L[1] + 0.8, L[3] - 0.8) - c.z)); } this.h.update(dt, 22); this.focus.lerp(this.rag.center, 1 - Math.exp(-10 * dt)); if (this.rag.impact > 3.5 && this.rag.t - this.slam > 0.12) { this.slam = this.rag.t; const k = clamp(this.rag.impact / 14); this.sfx(k > 0.5 ? 'bail' : 'hoof_dirt', 0.35 + k * 0.6, 1.1 - k * 0.3); S.fx.dust(this.rag.center.clone().setY(this.rag.center.y - 0.4), 4 + k * 10, '#bcae96', 0.8 + k); this.on('slam', k); }
       if (pad.pressed.ollie || pad.pressed.flip) this.mash++; if (this.rag.center.y < S.killY) { this.endBail(); r.respawn(true); return; } if (this.rag.still > 0.3 || this.rag.t > (this.mash > 1 ? 1.3 : 3.6)) this.rise();
     } else if (this.phase === 'up') { this.h.mouth = damp(this.h.mouth, 0, 4, dt); if (this.up.update(dt, 1 + Math.min(0.8, this.mash * 0.12))) this.risen(); else if (pad.pressed.ollie) this.mash++; }
     this.shade();

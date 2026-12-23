@@ -157,3 +157,33 @@ def busshelter():
     a.box(-1.75, .3, -.05, .1, 1.95, 1.05, m, .01); [a.box(-1.75 + s * .053, .38, -.05, .006, 1.8, .92, 'lamp:e8e0cc', 0) for s in (-1, 1)]; [a.img('brands/ponystable-poster.jpg', -1.75 + s * .058, 1.28, -.05, .9, 1.78, (0, s * pi / 2, 0), 'imgl', (0, 0, 1, 1)) for s in (-1, 1)]
     for i in range(4): a.box(.5, .46, -.22 - i * .085, 2.1, .03, .072, 'steel:9a9da0', .006)
     [a.box(x, 0, -.35, .05, .46, .3, m, .006) for x in (-.4, 1.4)]; return a
+@asset
+def pigeon():
+    """feral rock dove: dark head, green-purple neck, pale wings with two dark bars, dark tail tip, red feet"""
+    a = Asset('pigeon', 512, ao=.12, grime=.12, smooth=60); n = 14
+    # skin rings from bill to tail: z, y, half width, half height, lean (rings follow the S of the neck)
+    R = [(.147, .262, .010, .010, .1), (.140, .266, .018, .019, .1), (.124, .270, .0235, .0255, .1), (.106, .266, .025, .029, .35), (.094, .250, .0255, .032, .75), (.086, .230, .029, .036, .95), (.078, .208, .036, .043, .85), (.066, .186, .045, .052, .6), (.045, .166, .053, .059, .35), (.015, .152, .057, .061, .2), (-.025, .144, .055, .056, .12), (-.065, .138, .046, .044, .1), (-.100, .134, .034, .028, .08), (-.130, .130, .027, .015, .08)]
+    def ring(z, y, w, h, l): return [(cos(i / n * tau) * w, y + sin(i / n * tau) * h * cos(l), z - sin(i / n * tau) * h * sin(l)) for i in range(n)]
+    zones = [(0, 4, '4b525c'), (4, 5, '45575a'), (5, 6, '3d6156'), (6, 7, '575064'), (7, 8, '6c6776'), (8, 13, '8b929c')]
+    for i, j, c in zones: a.loft([ring(*r) for r in R[i:j + 1]], 'cloth:' + c, cap=False)
+    # tail: grey fan with the dark band at its end
+    T = lambda z, y, w, h: [(cos(i / n * tau) * w, y + sin(i / n * tau) * h, z) for i in range(n)]
+    a.loft([ring(*R[-1]), T(-.165, .125, .029, .009), T(-.196, .121, .032, .006)], 'cloth:868d97', cap=False); a.loft([T(-.196, .121, .032, .006), T(-.226, .117, .034, .005), T(-.234, .116, .030, .003)], 'cloth:2b2e35')
+    # folded wings, in bands so the two bars and dark tips sit where they do on the bird
+    def wing(s, z, y, h, o):
+        k = 8; return [(s * (o + .010 * sin(i / (k - 1) * pi)), y + (i / (k - 1) - .5) * 2 * h, z + (i / (k - 1) - .5) * h * .9) for i in range(k)] + [(s * (o - .010), y + (.5 - i / (k - 1)) * 1.7 * h, z + (.5 - i / (k - 1)) * h * .9) for i in range(k)]
+    W = [(.052, .176, .018, .046), (.040, .172, .036, .050), (.010, .164, .043, .052), (-.030, .155, .040, .050), (-.043, .152, .038, .049), (-.062, .148, .034, .046), (-.075, .146, .031, .044), (-.100, .141, .024, .038), (-.150, .134, .014, .028), (-.200, .128, .005, .020)]
+    for s in (-1, 1):
+        for i, j, c in ((0, 3, 'a4aab3'), (3, 4, '2e3138'), (4, 5, 'a0a6af'), (5, 6, '2e3138'), (6, 7, '8d949e'), (7, 9, '33363d')): a.loft([wing(s, *w) for w in W[i:j + 1]], 'cloth:' + c, cap=i in (0, 7))
+        # leg: feathered thigh, red shank, three toes forward and one back
+        a.cyl((s * .024, .112, .004), (s * .024, .066, .010), .015, 'cloth:8b929c', 8, .007); a.cyl((s * .024, .07, .010), (s * .026, .008, .004), .0040, 'plastic:a84a44', 6)
+        for q, l in ((-.5, .036), (0, .042), (.5, .036), (pi, .02)): a.cyl((s * .026, .007, .004), (s * .026 + sin(q) * l, .003, .004 + cos(q) * l), .0042, 'plastic:b0483f', 5, .002)
+        a.ball(s * .0215, .273, .126, .0050, 'plastic:c25a1c', 10, 7); a.ball(s * .0238, .273, .127, .0033, 'plastic:0c0c0e', 8, 6)
+    a.loft([[(cos(i / 8 * tau) * r, y + sin(i / 8 * tau) * r * .9, z) for i in range(8)] for z, y, r in ((.128, .265, .0125), (.147, .262, .0098), (.158, .259, .0062), (.170, .254, .0044), (.177, .249, .002))], 'plastic:26262a'); [a.ball(s * .0032, .2685, .1485, .0046, 'cloth:cfcac0', 8, 6) for s in (-1, 1)]
+    # open wings for flight, hinged at the shoulder and folded away on the ground
+    for s, nm in ((1, 'wingL'), (-1, 'wingR')):
+        with a.node(nm, s * .045, .185, .03):
+            sec = [(0, .055, -.075), (.07, .072, -.080), (.15, .078, -.085), (.23, .045, -.095), (.30, -.010, -.105), (.335, -.055, -.110)]
+            P = lambda x, z, y=0: (s * (x + .045), .185 + y + .02 * sin(x * 9), .03 + z - .02)
+            for f0, f1, c in ((0, .5, 'a4aab3'), (.5, .62, '2e3138'), (.62, .74, 'a0a6af'), (.74, 1, '3a3d45')): a.sheet([[P(x, z0 + (z1 - z0) * f) for x, z0, z1 in sec] for f in (f0, f1)], 'cloth:' + c)
+    return a

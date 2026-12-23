@@ -1,11 +1,11 @@
 // Hoofstra High. References: 1950s-60s brick American high schools (two storeys, big sash windows, concrete canopies), quads with planters and
 // picnic tables, drained school pools, bus loops, blacktop courts. A corridor runs right through the building and spits you out down the front steps.
-import { PI, ledge, planter, lampPost, bounds, letters, glue, tree, pyramid, building } from './kit.js'; import { place, bowl, floorWith, wire, house, horizon, people, ponies, flat, strip } from './kit2.js';
+import { clutter } from './clutter.js'; import { PI, ledge, planter, lampPost, bounds, under, letters, glue, tree, pyramid, building } from './kit.js'; import { place, bowl, floorWith, wire, house, horizon, people, ponies, flat, strip } from './kit2.js';
 const U = 2.2, H = 10.4, X = { collide: false }, CR = [1.02, 1, 0.95];
 function build(B) {
   const P = (id, x, y, z, r, o) => place(B, id, x, y, z, r, o), it = (k, x, y, z, r, o) => B.item(k, x, y, z, r, o), white = (x0, z0, x1, z1, y = 0.012, t = [1.4, 1.4, 1.35]) => B.floor(x0, z0, x1, z1, y, 'smooth', { tint: t, collide: false, lm: 0.3 });
   // ---- ground
-  floorWith(B, -28, -12, 28, 46, 0, 'slab', [[-14, 22, 14, 40]]); B.floor(-62, -12, -28, 46, 0, 'asphalt'); B.floor(28, -12, 60, 46, 0, 'asphalt', { tint: [0.8, 1.15, 0.95] }); B.floor(-62, 46, 60, 52, 0, 'grass'); B.floor(-62, -52, -48, -12, 0, 'grass'); B.floor(48, -52, 60, -12, 0, 'grass');
+  floorWith(B, -28, -12, 28, 46, 0, 'slab', [[-14, 22, 14, 40]]); B.floor(-62, -12, -28, 46, 0, 'asphalt'); B.floor(28, -12, 60, 46, 0, 'asphalt', { tint: [0.8, 1.15, 0.95] }); B.floor(-62, 46, 60, 52, 0, 'grass'); B.floor(-62, -52, -46, -12, 0, 'grass'); B.floor(46, -52, 60, -12, 0, 'grass');
   // ---- the school: solid wings with a corridor and lobby cut through them
   const W = 'schoolwin', bx = (x0, z0, x1, z1, y0 = 0, y1 = H, o = {}) => B.box((x0 + x1) / 2, y0, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, W, { top: 'rooftar', ...o });
   bx(-46, -28, -20.4, -24); bx(-15.6, -28, 15.6, -24); bx(20.4, -28, 46, -24); for (const s of [-1, 1]) bx(s * 18 - 2.4, -28, s * 18 + 2.4, -24, U + 3.2, H, { bottom: true }); bx(-46, -50, 46, -44); bx(-46, -44, -34, -28); bx(34, -44, 46, -28); bx(-34, -44, -9, -34); bx(9, -44, 34, -34); B.box(0, U + 3.6, -36, 68, H - U - 3.6, 16, 'brick', { top: 'rooftar', skip: 'nsew' });
@@ -56,7 +56,8 @@ function build(B) {
   it('spawn', 0, 0.05, 20.4, PI).item('spawn', -4.4, 0.05, 20.4, PI).item('spawn', -8.4, 0.05, 20.4, PI).item('spawn', 11.4, 0.05, 20.4, PI);
   letters(B, [[2.6, U + 1.6, -9.6], [-49.6, 5.4, 6], [44, 4.6, 40.6], [0, -1.4, 31], [0, U + 2.6, -31]]); glue(B, [[-59, 2.7, -7], [55, 3.6, 14.4], [0, 6.4, 4.2], [-31.6, U + 3.6, -31], [18, U + 4.8, -22.4]]); it('tape', -29.4, 4.8, 12);
   B.gap('Skipping Class', 800, [0, -16, 15, 9, U, 9], [0, -4, 16, 7, -0.1, 1]); B.gap('Bus to Bus', 1200, [-54, 13, 3, 9, 2.4, 9], [-45.2, 13, 3, 9, 2.4, 4]); B.gap('Permission Slip', 1500, [-49.6, 6, 14, 7, 1.4, 10], [-49.6, 24, 16, 14, -0.1, 3.4]); B.gap('Pool Pass', 1000, [0, 20, 40, 4, 0, 8], [0, 42, 40, 4, -0.1, 1.5]); B.gap('Statue Leap', 900, [0, -1, 7, 4, 0.3, 9], [0, 10, 9, 6, -0.1, 1]);
-  bounds(B, -62, -52, 60, 52, 40);
+  clutter(B, 'school');
+  bounds(B, -62, -52, 60, 52, 40); under(B, -47, -53, 47, -49.8, -0.02);
 }
 export default {
   id: 'school', name: 'Hoofstra High', place: 'Long Mane Island', time: '2:58 PM', blurb: 'Go to class. Leave through the window.', build, extent: { r: 84, cx: 0, cz: 0 }, killY: -9, amb: 'school', intro: [[[32, 12, 22], [0, 3, -12]], [[-58, 5, 30], [-46, 2, 8]], [[24, U + 1.8, -31], [-10, U + 1, -31]]],

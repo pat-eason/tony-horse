@@ -33,10 +33,12 @@ export class Rider {
   _manualInput() { const h = this.hist, n = h.length; if (n < 2) return; const a = h[n - 2], b = h[n - 1]; if (b.t - a.t > 0.36) return; const u = (d) => d.includes('U'), d = (x) => x.includes('D'); if (u(a.d) && d(b.d)) this.buf.manual = 0.38, this.manNose = false; else if (d(a.d) && u(b.d)) this.buf.manual = 0.38, this.manNose = true; }
   take(k) { if (this.buf[k] > 0) { this.buf[k] = 0; return true; } return false; }
   _special(btn) { if (!this.special) return null; const s = SPECIALS.find((q) => q.btn === btn && this._recent(q.seq)); if (s) this.hist.length = 0; return s; }
+  /** the map ends here, whatever the collision thinks */
+  _inside() { const L = this.stage.B?.limit, p = this.pos, v = this.vel; if (!L) return; if (p.x < L[0] + 0.2) { p.x = L[0] + 0.2; v.x = Math.max(v.x, 0); } else if (p.x > L[2] - 0.2) { p.x = L[2] - 0.2; v.x = Math.min(v.x, 0); } if (p.z < L[1] + 0.2) { p.z = L[1] + 0.2; v.z = Math.max(v.z, 0); } else if (p.z > L[3] - 0.2) { p.z = L[3] - 0.2; v.z = Math.min(v.z, 0); } }
   step(dt) {
     this.time += dt; for (const k in this.buf) this.buf[k] -= dt; if (this.frozen) return; this.landT += dt;
     if (this.pos.y < this.stage.killY) { this.respawn(true); return; }
-    switch (this.state) { case 'ground': this.ground(dt); break; case 'air': this._airStep(dt); break; case 'rail': this._railStep(dt); break; case 'manual': this.manual(dt); break; case 'lip': this.lip(dt); break; case 'wall': this.wall(dt); break; } this._orient(dt);
+    switch (this.state) { case 'ground': this.ground(dt); break; case 'air': this._airStep(dt); break; case 'rail': this._railStep(dt); break; case 'manual': this.manual(dt); break; case 'lip': this.lip(dt); break; case 'wall': this.wall(dt); break; } this._inside(); this._orient(dt);
     if (this.full) this.combo.special = 1; if (this.special) this.combo.special = Math.max(1, this.combo.special); else this.combo.special = Math.max(0, this.combo.special - dt * 0.006);
     if (this.combo.active && !this._comboAlive()) { const r = this.combo.bank(); this.on('bank', r); }
   }
@@ -129,6 +131,7 @@ export class Rider {
     // feet
     const o = t1.copy(prev); o.y += 0.8; const to = t2.copy(this.pos).sub(o), d = to.length(); to.divideScalar(d); const hit = w.ray(o, to, d);
     if (hit && hit.n.y > 0.12 && this.vel.dot(hit.n) < 0.4) { this.pos.copy(hit.p); this._land(hit); return; }
+    if (this.vel.y < -2) { const up = w.rescue?.(this.pos); if (up && up.n.y > 0.12) { this.pos.copy(up.p); this._land(up); return; } }
     // level out toward whatever we are about to land on
     const look = w.ray(t1.copy(this.pos).addScaledVector(Y, 0.4), t2.copy(this.vel).normalize().lerp(t3.set(0, -1, 0), 0.35).normalize(), 5); const goal = look && look.n.y > 0.4 && this.vel.y < 1 ? look.n : Y; this.up.lerp(goal, 1 - Math.exp(-(this.vel.y < 0 ? 6 : 2.2) * dt)).normalize();
   }

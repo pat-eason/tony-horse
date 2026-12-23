@@ -303,6 +303,11 @@ def render(names):
  for j,id in enumerate(names):
   b.ops.import_scene.gltf(filepath=str(O/(id+'.glb')))
   rig=next(o for o in b.context.selected_objects if o.type=='ARMATURE')
+  for o in b.context.selected_objects:
+   if '_lo' in o.name:o.hide_render=True
+  for m in b.data.materials:   # the blue channel of the bump picture is shine, which Blender would read as depth
+   for n in (m.node_tree.nodes if m.node_tree else []):
+    if n.type=='NORMAL_MAP':n.inputs[0].default_value=0
   rig.rotation_mode='XYZ'
   if many:rig.location.x=(j-5.5)*1.17;rig.rotation_euler.z=.65
  if many:

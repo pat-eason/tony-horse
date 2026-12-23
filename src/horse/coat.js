@@ -7,7 +7,7 @@ export const BLAZES = ['None', 'Star', 'Stripe', 'Blaze', 'Bald Face', 'Lightnin
 
 const GLSL = /* glsl */`
 varying vec3 vRest; varying float vPart,vAO,vMo;
-uniform vec3 uBase,uSecond,uPoint; uniform float uPat,uPoints,uSocks,uBlaze,uTime,uDirt; uniform vec4 uRef; uniform vec3 uEye,uNos;
+uniform vec3 uBase,uSecond,uPoint,uHair; uniform float uPat,uPoints,uSocks,uBlaze,uTime,uDirt,uLean; uniform vec4 uRef; uniform vec3 uEye,uNos;
 float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -15,7 +15,7 @@ float fbm(vec3 p){return vn(p)*.55+vn(p*2.1+7.)*.3+vn(p*4.3+3.)*.15;}
 vec2 cell(vec3 p){vec3 i=floor(p),f=fract(p);float a=9.,id=0.;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){vec3 g=vec3(x,y,z);vec3 q=i+g;vec3 o=vec3(h31(q),h31(q+17.),h31(q+41.));float d=length(g+o-f);if(d<a){a=d;id=h31(q+5.);}}return vec2(a,id);}
 vec3 pal(float t){return .5+.5*cos(6.2831*(t+vec3(0.,.33,.67)));}
 vec3 coat(out float metal,out float rough,out vec3 glowC){
- vec3 p=vRest; metal=0.;rough=.58;glowC=vec3(0.);vec3 c=uBase;float leg=1.-smoothstep(.35,.95,p.y); float pat=floor(uPat+.5);
+ vec3 p=vRest; metal=0.;rough=.5;glowC=vec3(0.);vec3 c=uBase;float leg=1.-smoothstep(.35,.95,p.y); float pat=floor(uPat+.5);
  float leg2=1.-smoothstep(.78,1.08,p.y); vec3 fp=mix(vec3(p.x*320.,p.y*205.,p.z*85.),vec3(p.x*320.,p.y*85.,p.z*320.),leg2); float fur=vn(fp)*.6+vn(fp*.37+9.)*.4;
  float belly=smoothstep(1.15,.9,p.y)*step(.7,p.y);
  if(pat==1.){float n=fbm(p*2.6+3.);c=mix(uBase,uSecond,smoothstep(.49,.51,n));}
@@ -43,7 +43,7 @@ vec3 coat(out float metal,out float rough,out vec3 glowC){
  if(pat<14.||pat>19.){
   float pts=smoothstep(.74,.46,p.y+(vn(p*18.)-.5)*.1)*uPoints; c=mix(c,uPoint,pts*(pat==0.||pat==2.||pat==3.?1.:0.));
   if(pat==0.){float m=smoothstep(uRef.z+.18,uRef.z+.42,p.z)*uPoints;c=mix(c,uPoint,m*.8);c*=.82+.36*fbm(p*2.7);vec2 dp=cell(p*vec3(9.,9.,9.)+fbm(p*6.)*.6);float bd=smoothstep(.95,1.1,p.y)*smoothstep(uRef.z-.25,uRef.z-.6,p.z);c*=1.+bd*.13*(smoothstep(.62,.15,dp.x)-.45);c*=mix(1.,.8,smoothstep(1.42,1.56,p.y-uRef.x)*bd);}
-  float sk=uSocks*.62; if(sk>.01)c=mix(c,vec3(.93,.91,.87),smoothstep(sk+.02,sk-.02,p.y+(vn(p*40.)-.5)*.05));
+  float sk=uSocks*.62; if(sk>.01)c=mix(c,vec3(.74,.70,.64)*(.8+.3*vn(p*vec3(160.,30.,160.))),smoothstep(sk+.02,sk-.02,p.y+(vn(p*40.)-.5)*.05));
   c=mix(c,c*1.12+.012,belly*.45);
  }
  if(uBlaze>.5&&p.z>uRef.z-.02&&(pat<14.||pat>19.)){
@@ -57,27 +57,42 @@ vec3 coat(out float metal,out float rough,out vec3 glowC){
  }
  if(vPart>1.5)c=mix(c*.8,vec3(.16,.105,.085),.55+.25*fur);else if(vPart>.5&&pat<14.)c=mix(c,uPoint,.35*uPoints);
  float mz=smoothstep(uRef.z+.36,uRef.z+.47,p.z)*step(uRef.y-.62,p.y);if(pat<14.)c=mix(c,vec3(.05,.036,.034)+c*.18,mz*.82);c*=1.-smoothstep(.046,.026,length(vec3(abs(p.x)-uEye.x,p.y-uEye.y,p.z-uEye.z)))*.8;c*=1.-smoothstep(.024,.013,length(vec3((abs(p.x)-uNos.x)*.8,p.y-uNos.y,(p.z-uNos.z)*1.1)))*.93;
- if(metal<.5){c*=.93+.14*fur;rough=max(rough,.5)+(fur-.5)*.16+mz*.08;if(vPart>.5)rough=.85;} {float mo=smoothstep(.35,.75,vMo);c=mix(c,vec3(.21,.045,.05),mo);rough=mix(rough,.34,mo);} 
+ if(metal<.5){c*=.93+.14*fur;rough=max(rough,.45)+(fur-.5)*.14+mz*.08;if(vPart>.5)rough=.85;} {float mo=smoothstep(.35,.75,vMo);c=mix(c,vec3(.21,.045,.05),mo);rough=mix(rough,.34,mo);} 
+ if(metal<.5){float dk=smoothstep(.075,.05,abs(p.x))*smoothstep(-.925,-.965,p.z+(vn(p*60.)-.5)*.03)*step(1.12,p.y-uRef.x);c=mix(c,uHair*(.6+.6*vn(p*vec3(300.,20.,60.))),dk);}
  c=mix(c,vec3(.26,.17,.10),uDirt*smoothstep(.45,.6,fbm(p*6.)+.2-leg*-.2)); return c;}
+`;
+// Surface veins and the lay of the coat, traced from photographs of clipped thoroughbreds. (z, y) pairs on the flank, mirrored left and right.
+const VEIN = [[[0.50, 1.06], [0.44, 0.95], [0.47, 0.82], [0.44, 0.68]], [[0.44, 0.95], [0.53, 0.88], [0.52, 0.76]], [[0.28, 1.0], [0.1, 0.955], [-0.12, 0.955], [-0.32, 1.02]], [[0.1, 0.955], [0.02, 1.03], [-0.08, 1.05]], [[-0.6, 1.0], [-0.66, 0.88], [-0.74, 0.76], [-0.78, 0.64]], [[-0.66, 0.88], [-0.61, 0.8]], [[0.56, 1.3], [0.48, 1.2], [0.5, 1.06]], [[0.48, 1.2], [0.36, 1.14]]];
+const SEG = VEIN.flatMap((L) => L.slice(1).map((b, i) => `vec4(${[...L[i], ...b].map((v) => v.toFixed(3))})`));
+const LAY = /* glsl */`
+float sg(vec2 p,vec4 s){vec2 d=s.zw-s.xy,q=p-s.xy;float t=clamp(dot(q,d)/dot(d,d),0.,1.);return length(q-d*t);}
+float veins(vec3 r){float up=uRef.x;vec2 p=vec2(r.z,r.y-up*smoothstep(.6,1.,r.y));p+=(vec2(vn(r*17.),vn(r*17.+31.))-.5)*.05;float m=1.;${SEG.map((s) => `m=min(m,sg(p,${s}));`).join('')}
+ vec2 h=vec2((r.y-uRef.y)/1.,r.z-uRef.z);m=min(m,sg(h,vec4(-.16,.20,-.23,.30)));m=min(m,sg(h,vec4(-.23,.30,-.25,.37)));m=min(m,sg(h,vec4(-.16,.20,-.12,.25)));return smoothstep(.015,.0,m)*smoothstep(.045,.075,abs(r.x))*(.55+.45*vn(r*8.));}
+vec3 lay(vec3 r){vec3 d=vec3(0.,-.35,-1.);d=mix(d,vec3(0.,-1.,-.12),smoothstep(1.0,.82,r.y));float n=smoothstep(uRef.z-.62,uRef.z-.35,r.z)*step(1.1,r.y);d=mix(d,vec3(0.,-.85,-.4),n);d=mix(d,vec3(0.,-.62,.76),smoothstep(uRef.z+.05,uRef.z+.16,r.z));d.y+=.5*sin(r.z*9.+r.y*4.)*.35;return normalize(d);}
+`, SHEEN = /* glsl */`
+#if NUM_DIR_LIGHTS > 0
+ if(cMetal<.5&&vMo<.5){ vec3 rx=dFdx(vRest),ry=dFdy(vRest),vx=dFdx(-vViewPosition),vy=dFdy(-vViewPosition),f=lay(vRest); float A=dot(rx,rx),B=dot(rx,ry),C=dot(ry,ry),D=A*C-B*B; if(D>1e-16){ float p1=dot(f,rx),p2=dot(f,ry); vec3 T=vx*((C*p1-B*p2)/D)+vy*((A*p2-B*p1)/D); T=normalize(T+normal*((vn(fp*1.1)-.5)*.3+(vn(vRest*9.)-.5)*.25)+1e-5);
+  vec3 hv=normalize(normalize(vViewPosition)+directionalLights[0].direction); float th=dot(T,hv),s=sqrt(max(0.,1.-th*th)); vec3 lit=directLight.color*saturate(dot(normal,directionalLights[0].direction)*1.1)*.3183; reflectedLight.directSpecular += lit*(pow(s,60.)*.05+pow(s,14.)*.016)*(vec3(.34)+diffuseColor.rgb*(2.1-1.9*max(diffuseColor.r,diffuseColor.g)))*(vPart>.5?.3:1.)*clamp(vAO*1.2,0.,1.); } }
+#endif
 `;
 export function coatMaterial() {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.55, side: THREE.FrontSide });
-  const u = m.userData.u = { uBase: { value: new THREE.Color() }, uSecond: { value: new THREE.Color() }, uPoint: { value: new THREE.Color() }, uPat: { value: 0 }, uPoints: { value: 0 }, uSocks: { value: 0 }, uBlaze: { value: 0 }, uTime: { value: 0 }, uDirt: { value: 0 }, uRef: { value: new THREE.Vector4() }, uEye: { value: new THREE.Vector3() }, uNos: { value: new THREE.Vector3() } };
+  const u = m.userData.u = { uBase: { value: new THREE.Color() }, uSecond: { value: new THREE.Color() }, uPoint: { value: new THREE.Color() }, uHair: { value: new THREE.Color() }, uPat: { value: 0 }, uPoints: { value: 0 }, uSocks: { value: 0 }, uBlaze: { value: 0 }, uTime: { value: 0 }, uLean: { value: 1 }, uDirt: { value: 0 }, uRef: { value: new THREE.Vector4() }, uEye: { value: new THREE.Vector3() }, uNos: { value: new THREE.Vector3() } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aPart, aAO, aMouth; varying vec3 vRest; varying float vPart, vAO, vMo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest=position; vPart=aPart; vAO=aAO; vMo=aMouth;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GLSL)
-      .replace('#include <color_fragment>', 'float cMetal,cRough; vec3 cGlow; diffuseColor.rgb = coat(cMetal,cRough,cGlow); diffuseColor.rgb *= mix(vec3(1.), pow(vec3(clamp(vAO,.05,1.)),vec3(.95,1.08,1.15)), cMetal>.5?.5:.85);')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GLSL + LAY)
+      .replace('#include <color_fragment>', 'float cMetal,cRough; vec3 cGlow; diffuseColor.rgb = coat(cMetal,cRough,cGlow); if(cMetal<.5) diffuseColor.rgb *= 1.-.42*diffuseColor.rgb; diffuseColor.rgb *= mix(vec3(1.), pow(vec3(clamp(vAO,.05,1.)),vec3(.95,1.08,1.15)), cMetal>.5?.5:.85);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         if(!(dot(normal,normal)>.5)) normal=normalize(vViewPosition);
-        { vec3 fp = vRest.y<.95 ? vec3(vRest.x*230.,vRest.y*38.,vRest.z*230.) : vec3(vRest.x*230.,vRest.y*130.,vRest.z*38.); float fd = clamp(1.6-length(vViewPosition)*.16, 0., 1.); float hh = (vn(fp)*.0005 + fbm(vRest*24.)*.0004)*(cMetal>.5?0.:1.)*fd; vec3 sx=dFdx(vViewPosition), sy=dFdy(vViewPosition); vec3 r1=cross(sy,normal), r2=cross(normal,sx); float dt=dot(sx,r1)*faceDirection; vec3 gr=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2); vec3 nb=abs(dt)*normal-gr; if(dot(nb,nb)>1e-24) normal=normalize(nb); }`)
+        vec3 fp; { fp = vRest.y<.95 ? vec3(vRest.x*230.,vRest.y*38.,vRest.z*230.) : vec3(vRest.x*230.,vRest.y*130.,vRest.z*38.); fp=fp.xzy*mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)+vec3(vn(vRest*31.),vn(vRest*29.+7.),vn(vRest*37.+3.))*7.; float fd = clamp(1.6-length(vViewPosition)*.16, 0., 1.); float hh = (vn(fp)*.0004 + fbm(vRest*24.)*.0004 + (fd>.02&&vPart<.5?veins(vRest)*.00115*uLean:0.))*(cMetal>.5?0.:1.)*fd; vec3 sx=dFdx(vViewPosition), sy=dFdy(vViewPosition); vec3 r1=cross(sy,normal), r2=cross(normal,sx); float dt=dot(sx,r1)*faceDirection; vec3 gr=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2); vec3 nb=abs(dt)*normal-gr; if(dot(nb,nb)>1e-24) normal=normalize(nb); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = cRough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = cMetal;')
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += cGlow;');
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += cGlow;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + SHEEN);
   };
-  patchAmbient(m); m.customProgramCacheKey = () => 'coat'; return m;
+  patchAmbient(m); m.customProgramCacheKey = () => 'coat4'; return m;
 }
 export function applyCoat(m, cfg, J) {
-  const u = m.userData.u; u.uBase.value.set(cfg.coat); u.uSecond.value.set(cfg.coat2); u.uPoint.value.set(cfg.points);
-  u.uPat.value = cfg.pattern; u.uPoints.value = cfg.pointsOn ? 1 : 0; u.uSocks.value = cfg.socks; u.uBlaze.value = cfg.blaze;
+  const u = m.userData.u; u.uBase.value.set(cfg.coat); u.uSecond.value.set(cfg.coat2); u.uPoint.value.set(cfg.points); u.uHair.value.set(cfg.hair || cfg.points);
+  u.uLean.value = cfg.pony || cfg.id === 'mini' || cfg.shape?.barrel > 1.1 ? 0 : 1; u.uPat.value = cfg.pattern; u.uPoints.value = cfg.pointsOn ? 1 : 0; u.uSocks.value = cfg.socks; u.uBlaze.value = cfg.blaze;
   u.uEye.value.set(...J.eyeS); u.uNos.value.set(...J.nosS); u.uRef.value.set(J.root[1] - 1.30, J.head[1] - 0.02, J.head[2], J.head[1] + 0.1);
 }

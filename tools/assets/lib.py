@@ -16,9 +16,13 @@ K = dict(
   rubber=('rubber', (8, 1, .15), (.3, '55534f'), .45, .1, .8), cloth=('matte', (9, 1, .16), (.15, 'ffffff'), .2, .12, .8), leather=('plastic', (9, 1, .2), (.4, 'a07850'), .3, .1, .8), straw=('matte', (10, 30, .75), (.3, 'ecd58e'), .3, .3, .9),
   conc=('matte', (5, 1, .22), (.3, 'd8d4ca'), .45, .16, .8), clay=('matte', (5, 1, .2), (.3, 'e0a27c'), .4, .1, .8), leaf=('matte', (6, 3, .4), (.2, 'b5c777'), .1, .15, .7), snow=('matte', (3, 1, .05), (0, 'ffffff'), 0, .03, .5), food=('matte', (8, 1, .3), (0, 'ffffff'), 0, .15, .7), flat=('matte', (4, 1, .03), (0, 'ffffff'), .1, .02, .6), paper=('matte', (4, 1, .05), (.05, 'ffffff'), .12, .03, .5),
   glass=('glass', (3, 1, .05), (0, 'ffffff'), .1, .0, .4), lamp=('lamp', (3, 1, .02), (0, 'ffffff'), 0, 0, .1), clear=('clear', None, None, 0, 0, 0), img=('matte', None, None, .15, 0, .5), imgl=('lamp', None, None, 0, 0, .1), imgg=('paint', None, None, .1, 0, .5))
+# relief in metres (grain, fine speckle) and how shiny each class is; both are baked into the second picture
+REL = dict(paint=(.0008, .0004), body=(0, .0001), enamel=(.0005, .0002), plastic=(.0003, .0005), wood=(.003, .0008), oldwood=(.007, .0015), varnish=(.0012, .0003), metal=(.0004, .0003), chrome=(0, 0), steel=(.0012, .0008), rust=(.005, .003), galv=(.0008, .0006), rubber=(.001, .0014), cloth=(.004, .0022), leather=(.002, .0022), straw=(.016, .004), conc=(.003, .0028), clay=(.0016, .0014), leaf=(.004, .001), snow=(.01, .003), food=(.004, .002), flat=(0, 0), paper=(.0006, .0002))
+ROUGH = dict(body=.28, paint=.42, plastic=.55, matte=.9, steel=.46, metal=.26, glass=.07, rubber=.88, lamp=.3)
+fine = lambda n: n if n < 8 else round(n * 1.5)
 class Asset:
     def __init__(s, id, tex=512, grime=1, seed=1, ao=.35, samples=28, smooth=42):
-        s.id, s.tex, s.grime, s.ao, s.samples, s.smooth = id, tex, grime, ao, samples, smooth; s.nodes = {'': (V((0, 0, 0)), [])}; s.cur = ''; s.xf = [M.Identity(4)]; s.R = random.Random(seed); s.r = s.R.random
+        s.id, s.tex, s.grime, s.ao, s.samples, s.smooth = id, min(1024, tex * 2), grime, ao, samples, smooth; s.nodes = {'': (V((0, 0, 0)), [])}; s.cur = ''; s.alt = {}; s.xf = [M.Identity(4)]; s.R = random.Random(seed); s.r = s.R.random
     @contextlib.contextmanager
     def at(s, x=0, y=0, z=0, ry=0, rx=0, rz=0, k=1): s.xf.append(s.xf[-1] @ M.Translation((x, y, z)) @ Euler((rx, ry, rz), 'YXZ').to_matrix().to_4x4() @ (M.Diagonal((*(k if isinstance(k, tuple) else (k, k, k)), 1)))); yield; s.xf.pop()
     @contextlib.contextmanager
@@ -30,7 +34,7 @@ class Asset:
         if X.determinant() < 0: fs = [f[::-1] for f in fs]; uv = [u[::-1] for u in uv] if uv else None
         s.nodes[s.cur][1].append((W, fs, mat, L, sm, uv, s.r(), vc)); return s
     def _bm(s, bm, mat, sm=True): bm.verts.index_update(); s.add([v.co[:] for v in bm.verts], [[v.index for v in f.verts] for f in bm.faces], mat, sm); bm.free(); return s
-    def box(s, x, y, z, w, h, d, mat, b=.008, r=(0, 0, 0), seg=1, taper=1):
+    def box(s, x, y, z, w, h, d, mat, b=.008, r=(0, 0, 0), seg=2, taper=1):
         bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
         for v in bm.verts: k = taper if v.co.y > 0 else 1; v.co = V((v.co.x * w * k, v.co.y * h, v.co.z * d * k))
         b = min(b, w * .3, h * .3, d * .3)
@@ -54,21 +58,22 @@ class Asset:
         return s._bm(bm, mat, sm)
     def lathe(s, x, y, z, prof, mat, n=16, axis='y', cap=True, sm=True, a0=0, flip=False):
         """prof: [(radius, along), ...]"""
+        n = fine(n)
         def pt(r, t, i): a = a0 + i / n * tau; u, w = cos(a) * r, sin(a) * r; return {'y': (u, t, w), 'x': (t, u, w), 'z': (u, w, t)}[axis]
         with s.at(x, y, z): return s.loft([[pt(max(r, 1e-4), t, i) for i in range(n)] for r, t in prof], mat, cap, sm, flip=flip)
     def cyl(s, p, q, r, mat, n=14, r2=None, cap=True, b=0):
-        p, q = V(p), V(q); d = q - p; L = d.length; w = d / L; u = (V((1, 0, 0)) if abs(w.y) > .9 else V((0, 1, 0))).cross(w).normalized(); v = w.cross(u); r2 = r if r2 is None else r2; R = [(0, r), (L, r2)] if not b else [(0, r - b), (b, r), (L - b, r2), (L, r2 - b)]
+        n = fine(n); p, q = V(p), V(q); d = q - p; L = d.length; w = d / L; u = (V((1, 0, 0)) if abs(w.y) > .9 else V((0, 1, 0))).cross(w).normalized(); v = w.cross(u); r2 = r if r2 is None else r2; R = [(0, r), (L, r2)] if not b else [(0, r - b), (b, r), (L - b, r2), (L, r2 - b)]
         return s.loft([[p + w * t + (u * cos(i / n * tau) + v * sin(i / n * tau)) * k for i in range(n)] for t, k in R], mat, cap)
     def tube(s, pts, r, mat, n=8, closed=False, cap=True):
-        P = [V(p) for p in pts]; k = len(P); rows = []; u = None
+        n = fine(n); P = [V(p) for p in pts]; k = len(P); rows = []; u = None
         for i, p in enumerate(P):
             w = (P[(i + 1) % k] - P[i - 1]) if closed else (P[min(i + 1, k - 1)] - P[max(i - 1, 0)]); w.normalize(); u = (V((1, 0, 0)) if abs(w.y) > .9 else V((0, 1, 0))).cross(w) if u is None else u - w * u.dot(w); u.normalize(); v = w.cross(u); q = r[i] if isinstance(r, (list, tuple)) else r; rows.append([p + (u * cos(j / n * tau) + v * sin(j / n * tau)) * q for j in range(n)])
         return s.loft(rows, mat, cap, closed=closed)
     def torus(s, x, y, z, R, r, mat, axis='y', n=20, m=8, a=(0, tau)):
-        full = abs(a[1] - a[0] - tau) < 1e-6; N = n if full else n + 1; T = [a[0] + (a[1] - a[0]) * i / n for i in range(N)]; f = {'y': lambda t: (cos(t) * R, 0, sin(t) * R), 'x': lambda t: (0, cos(t) * R, sin(t) * R), 'z': lambda t: (cos(t) * R, sin(t) * R, 0)}[axis]
+        n = fine(n); full = abs(a[1] - a[0] - tau) < 1e-6; N = n if full else n + 1; T = [a[0] + (a[1] - a[0]) * i / n for i in range(N)]; f = {'y': lambda t: (cos(t) * R, 0, sin(t) * R), 'x': lambda t: (0, cos(t) * R, sin(t) * R), 'z': lambda t: (cos(t) * R, sin(t) * R, 0)}[axis]
         with s.at(x, y, z): return s.tube([f(t) for t in T], r, mat, m, closed=full)
     def ball(s, x, y, z, r, mat, n=12, m=8, rot=(0, 0, 0), half=False):
-        R = r if isinstance(r, tuple) else (r, r, r); a0 = 0 if half else -pi / 2; prof = [(cos(a0 + (pi / 2 - a0) * i / m), sin(a0 + (pi / 2 - a0) * i / m)) for i in range(m + 1)]
+        m = fine(m); R = r if isinstance(r, tuple) else (r, r, r); a0 = 0 if half else -pi / 2; prof = [(cos(a0 + (pi / 2 - a0) * i / m), sin(a0 + (pi / 2 - a0) * i / m)) for i in range(m + 1)]
         with s.at(x, y, z, rot[1], rot[0], rot[2], k=R): return s.lathe(0, 0, 0, prof, mat, n)
     def ext(s, poly, d, mat, x=0, y=0, z=0, r=(0, 0, 0), b=0, plane='xy'):
         """polygon in xy (or zy) pushed through depth d, centred"""
@@ -141,7 +146,22 @@ class Asset:
         ao = N('ShaderNodeAmbientOcclusion', samples=16); ao.inputs['Distance'].default_value = s.ao; A = ao.outputs[1]
         if dirt and s.grime:
             col = mix(mth('MULTIPLY', mth('MULTIPLY', rng(A, .75, .2), rng(noise(4, 1, 6, .7), .3, .6, .4, 1)), dirt * 1.5 * s.grime, True), col, hexc('3b2f24')); gp = N('ShaderNodeNewGeometry'); xy = N('ShaderNodeSeparateXYZ'); L(gp.outputs['Position'], xy.inputs[0]); low = mth('MULTIPLY', rng(xy.outputs[2], .5, 0), rng(noise(6, 1, 5), .35, .65, .2, 1)); col = mix(mth('MULTIPLY', low, dirt * .55 * s.grime), col, hexc('7a6a55'))
-        col = mix(1, col, grey(rng(A, 0, 1, 1 - aos, 1)), 'MULTIPLY'); L(col, e.inputs[0]); i = N('ShaderNodeTexImage'); i.image = img; t.nodes.active = i; i.select = True; return m
+        col = mix(1, col, grey(rng(A, 0, 1, 1 - aos, 1)), 'MULTIPLY'); L(col, e.inputs[0])
+        rel = REL.get(kind, (0, 0)); hs = []
+        if rel[0]: hs.append(mth('MULTIPLY', noise(grain[0] * 2.2, grain[1], 6, .7), rel[0] * 2))
+        if rel[1]: hs.append(mth('MULTIPLY', noise(85, 1, 3, .75), rel[1] * 2))
+        if kind in ('wood', 'oldwood', 'varnish'): hs.append(mth('MULTIPLY', rng(w.outputs[1], .5, .95), -rel[0] * .7))
+        if kind in ('cloth', 'leather'): v1 = N('ShaderNodeTexVoronoi'); L(scaled((130, 130, 130)), v1.inputs[0]); hs.append(mth('MULTIPLY', v1.outputs[0], -rel[1]))
+        if kind in ('paint', 'steel', 'rust', 'galv') and s.grime: hs.append(mth('MULTIPLY', rng(noise(5, 1, 7, .8), .6, .68), -.0012))
+        tot = None
+        for h in hs: tot = h if tot is None else mth('ADD', tot, h)
+        ed = N('ShaderNodeBevel', samples=8); ed.inputs[0].default_value = s.ao * .03; pb = N('ShaderNodeBsdfPrincipled'); nout = ed.outputs[0]
+        if tot is not None: bu = N('ShaderNodeBump'); bu.inputs['Strength'].default_value = .85; bu.inputs['Distance'].default_value = 1; L(tot, bu.inputs['Height']); L(nout, bu.inputs['Normal']); nout = bu.outputs[0]
+        L(nout, pb.inputs['Normal']); ro = ROUGH.get(cls, .8); rv = mth('ADD', ro, mth('MULTIPLY', mth('SUBTRACT', noise(3.2, 1, 6, .7), .5), .5 if cls in ('steel', 'paint', 'plastic', 'metal', 'body') else .2))
+        if dirt and s.grime: rv = mth('ADD', rv, mth('MULTIPLY', rng(A, .8, .3), .35 * dirt * s.grime))
+        if kind in ('paint', 'steel', 'rust', 'galv') and s.grime: rv = mth('ADD', rv, mth('MULTIPLY', rng(noise(5, 1, 7, .8), .62, .7), .3))
+        e2 = N('ShaderNodeEmission'); L(grey(mth('MAXIMUM', mth('MINIMUM', rv, 1), .04)), e2.inputs[0]); s.alt[m.name] = (o, pb, e2)
+        i = N('ShaderNodeTexImage'); i.image = img; t.nodes.active = i; i.select = True; return m
     # ------------------------------------------------------------------ build
     def build(s, out=None):
         sc = bpy.context.scene; [bpy.data.objects.remove(o) for o in list(sc.collection.objects)]; img = bpy.data.images.new(s.id, s.tex, s.tex, alpha=False); img.colorspace_settings.name = 'sRGB'; mats = {}; obs = []; tris = 0; G = lambda p: V((p[0], -p[2], p[1]))
@@ -164,20 +184,27 @@ class Asset:
         for o, k, c in obs: o.hide_render = c
         bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in bk]; bpy.context.view_layer.objects.active = bk[0]
         bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=1.2 / s.tex, correct_aspect=False, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
-        sc.cycles.samples = s.samples; bpy.ops.object.bake(type='EMIT', margin=4, use_clear=True)
+        sc.cycles.samples = s.samples; bpy.ops.object.bake(type='EMIT', margin=6, use_clear=True)
         bpy.ops.object.shade_smooth_by_angle(angle=math.radians(s.smooth))
         for o in bk: w = o.modifiers.new('w', 'WEIGHTED_NORMAL'); w.keep_sharp = True
+        def second(name, pick, kind, smp):
+            im = bpy.data.images.new(name, s.tex, s.tex, alpha=False); im.colorspace_settings.name = 'Non-Color'
+            for mm in mats.values():
+                if mm.name not in s.alt: continue
+                o_, pb, e2 = s.alt[mm.name]; t = mm.node_tree; t.links.new((pb, e2)[pick].outputs[0], o_.inputs[0]); t.nodes.active.image = im
+            sc.cycles.samples = smp; bpy.ops.object.bake(type=kind, margin=6, use_clear=True); a = np.empty(s.tex * s.tex * 4, 'f'); im.pixels.foreach_get(a); return im, a
+        nim, na = second(s.id + '_n', 0, 'NORMAL', 10); _, ra = second(s.id + '_r', 1, 'EMIT', 4); na[2::4] = ra[0::4]; nim.pixels.foreach_set(na); nim.update(); nim.pack()
         cls = {}
         def final(k):
             c = K[k.split(':')[0]][0]; key = k if c == 'clear' else c
             if key in cls: return cls[key]
             m = cls[key] = bpy.data.materials.new(c); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
             if c == 'clear': b.inputs[0].default_value = (*hexc(k.split(':')[1]), 1)
-            else: i = m.node_tree.nodes.new('ShaderNodeTexImage'); i.image = img; m.node_tree.links.new(i.outputs[0], b.inputs[0])
+            else: i = m.node_tree.nodes.new('ShaderNodeTexImage'); i.image = img; m.node_tree.links.new(i.outputs[0], b.inputs[0]); j = m.node_tree.nodes.new('ShaderNodeTexImage'); j.image = nim; q = m.node_tree.nodes.new('ShaderNodeNormalMap'); m.node_tree.links.new(j.outputs[0], q.inputs['Color']); m.node_tree.links.new(q.outputs[0], b.inputs['Normal'])
             return m
         for o, keys, c in obs:
             me = o.data; idx = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('material_index', idx); F = [final(k) for k in keys]; U = list(dict.fromkeys(F)); idx = np.array([U.index(f) for f in F], np.int32)[idx]; me.materials.clear(); [me.materials.append(m) for m in U]; me.polygons.foreach_set('material_index', idx); me.uv_layers.remove(me.uv_layers['src']); [me.attributes.remove(me.attributes[a]) for a in ('loc', 'rnd', 'vc')]; o.hide_render = False; o.select_set(True)
-        p = (out or ROOT + '/public/models') + f'/{s.id}.glb'; img.pack(); bpy.ops.export_scene.gltf(filepath=p, use_selection=True, export_apply=True, export_image_format='JPEG', export_image_quality=86, export_animations=False, export_yup=True, export_attributes=False)
+        p = (out or ROOT + '/public/models') + f'/{s.id}.glb'; img.pack(); bpy.ops.export_scene.gltf(filepath=p, use_selection=True, export_apply=True, export_image_format='JPEG', export_image_quality=82, export_animations=False, export_yup=True, export_attributes=False)
         lo = V((9e9,) * 3); hi = -lo
         for o, *_ in obs:
             for v in o.data.vertices: q = v.co + o.location; lo = V(map(min, lo, q)); hi = V(map(max, hi, q))
