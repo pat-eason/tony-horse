@@ -75,7 +75,7 @@ class Sound {
   // ---- jukebox
   get song() { return SONGS[this.idx]; }
   emit() { this._dust(); for (const f of this.on) f(this.song); }
-  start(i) { this.unlock(); if (i !== undefined) this.idx = (i + SONGS.length) % SONGS.length; const u = asset(`music/${this.song.file}.mp3`); if (!this.el.src.endsWith(u)) this.el.src = u; this.el.play().then(() => { this.playing = true; this.emit(); }).catch(() => { this.playing = false; }); this.playing = true; this.emit(); }
+  start(i) { this.unlock(); if (i !== undefined) this.idx = (i + SONGS.length) % SONGS.length; this.up = undefined; const u = asset(`music/${this.song.file}.mp3`); if (!this.el.src.split('?')[0].endsWith(u)) this.el.src = u + (this.stream ? '?stream' : ''); this.el.play().then(() => { this.playing = true; this.emit(); clearTimeout(this.upT); this.upT = setTimeout(() => { const n = this.upcoming(); if (n >= 0) this.ahead?.(`/music/${SONGS[n].file}.mp3`); }, 4000); }).catch(() => { this.playing = false; }); this.playing = true; this.emit(); }
   first() { return SONGS.findIndex((_, k) => !this.off.has(k)); }
   /** the file it will open with, so it can be here before the tape starts and nothing can make it stall */
   opener() { const i = this.first(); return i < 0 ? '' : `/music/${SONGS[i].file}.mp3`; }
@@ -84,9 +84,11 @@ class Sound {
   /** carry on with the current song; if nothing has played yet, open the tape */
   resume() { if (!this.el?.src || this.off.has(this.idx)) this.open(); else this.start(this.idx); }
   toggle() { if (!this.el?.src) return this.open(); if (this.el.paused) { this.el.play().catch(() => {}); this.playing = true; } else { this.el.pause(); this.playing = false; } this.emit(); }
-  next(d = 1) { const L = SONGS.map((_, i) => i).filter((i) => !this.off.has(i)); if (!L.length) { this.playing = false; this.emit(); return; } let i; if (this.shuffle && d > 0 && L.length > 1) { do i = pick(L); while (i === this.idx); } else { i = this.idx; do i = (i + d + SONGS.length) % SONGS.length; while (this.off.has(i)); } this.start(i); }
+  /** the song after this one, decided early so it can be fetched early */
+  upcoming() { const L = SONGS.map((_, i) => i).filter((i) => !this.off.has(i)); if (!L.length) return -1; if (this.up !== undefined && !this.off.has(this.up) && (this.up !== this.idx || L.length < 2)) return this.up; let i; if (this.shuffle && L.length > 1) { do i = pick(L); while (i === this.idx); } else { i = this.idx; do i = (i + 1) % SONGS.length; while (this.off.has(i)); } return this.up = i; }
+  next(d = 1) { let i = this.upcoming(); if (i < 0) { this.playing = false; this.emit(); return; } if (d < 0) { i = this.idx; do i = (i + d + SONGS.length) % SONGS.length; while (this.off.has(i)); } this.start(i); }
   setOn(i, on) { if (on) this.off.delete(i); else this.off.add(i); store.set('songsOff', [...this.off]); if (!on && i === this.idx && this.playing) this.next(1); this.emit(); }
-  setShuffle(v) { this.shuffle = v; store.set('shuffle', v); this.emit(); }
+  setShuffle(v) { this.shuffle = v; this.up = undefined; store.set('shuffle', v); this.emit(); }
   /** drop the music for a moment, then bring it back */
   duckFor(sec, v = 0.25) { this.duckTo(v, 0.05); clearTimeout(this.dkT); this.dkT = setTimeout(() => this.duckTo(1, 0.4), sec * 1000); }
   duckTo(v, t = 0.2) { if (this.ctx) this.duck.gain.setTargetAtTime(v, this.ctx.currentTime, t); }

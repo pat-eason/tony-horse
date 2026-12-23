@@ -1,11 +1,12 @@
 // Keeps the game on the player's own machine. Downloaded files live in Cache Storage (see public/sw.js); horse bodies and textures we grow ourselves live in IndexedDB.
-import { asset } from './asset.js'; import workerURL from './gen.worker.js?worker&url';
+import { asset, DESKTOP } from './asset.js'; import workerURL from './gen.worker.js?worker&url';
 const DEV = import.meta.env.DEV;
 // ------------------------------------------------------------------ downloaded files
 let ready = null, files = null;
 /** start the service worker and wait, briefly, until it is the one answering */
 export const cacheOn = () => ready ||= (async () => {
   if (DEV) { navigator.serviceWorker?.getRegistrations?.().then((L) => L.forEach((g) => g.unregister())).catch(() => {}); return false; } // same address as `npm start`: its copies must not shadow files being worked on
+  if (DESKTOP) return false; // nothing to download
   if (!('serviceWorker' in navigator) || !globalThis.caches) return false; // plain http on a LAN address has neither, and falls back to the browser's own cache
   try { await navigator.serviceWorker.register(asset('sw.js')); if (!navigator.serviceWorker.controller) await Promise.race([new Promise((r) => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true })), new Promise((r) => setTimeout(r, 2500))]); return !!navigator.serviceWorker.controller; } catch (e) { console.warn('no local cache', e); return false; }
 })();

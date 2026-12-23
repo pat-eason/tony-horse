@@ -1,0 +1,5 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { plan } from '../src/core/line.js';
+test('a quick line gets the whole game, a middling one all but the records, a slow one only what it needs', () => { assert.equal(plan(6).songs, 'all'); assert.equal(plan(1.2).songs, 'next'); assert.equal(plan(1.2).stages, true); const s = plan(0.3); assert.equal(s.songs, 'stream'); assert.equal(s.stages, false); });
+test('a phone plan or a data saver is respected however fast it is', () => { for (const net of [{ type: 'cellular' }, { saveData: true }]) { const p = plan(9, net); assert.equal(p.stages, false); assert.equal(p.songs, 'stream'); } });
+test('nothing measured yet: the browser hint decides, or a careful middle', () => { assert.equal(plan(null, { effectiveType: '3g' }).songs, 'stream'); assert.equal(plan(null, { effectiveType: '4g' }).songs, 'next'); assert.equal(plan(null).songs, 'next'); });
+test('the player has the last word', () => { assert.equal(plan(0.2, { saveData: true }, 1).songs, 'all'); assert.equal(plan(9, null, 2).stages, false); });

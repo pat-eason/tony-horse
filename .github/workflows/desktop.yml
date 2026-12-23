@@ -1,0 +1,116 @@
+name: Desktop app
+
+# Builds the Mac app with the whole game inside, signs it, has Apple check it (notarization) and publishes it as a GitHub release.
+# Same secret names as Farthing: APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID
+#   - push a v* tag       -> build and publish that version. Without all six secrets the release stays a draft
+#   - workflow_dispatch   -> build only, the app is attached to the run
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  mac:
+    runs-on: macos-latest # Apple Silicon
+    timeout-minutes: 60
+    permissions:
+      contents: write # to publish the release
+    env:
+      # secrets cannot be used in a step's `if`, so only whether they exist is passed on
+      HAS_SIGNING: ${{ secrets.APPLE_CERTIFICATE != '' && secrets.APPLE_CERTIFICATE_PASSWORD != '' && secrets.APPLE_SIGNING_IDENTITY != '' }}
+      HAS_NOTARY: ${{ secrets.APPLE_ID != '' && secrets.APPLE_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: The tag has to match the app's version
+        if: github.ref_type == 'tag'
+        run: |
+          V="v$(node -p "require('./desktop/package.json').version")"
+          if [ "$V" != "$GITHUB_REF_NAME" ]; then echo "::error::Tag $GITHUB_REF_NAME, but desktop/package.json says $V"; exit 1; fi
+
+      - run: npm ci
+      - run: npm ci
+        working-directory: desktop
+      - run: npm test
+      - run: npm test
+        working-directory: desktop
+
+      - name: Report signing setup
+        run: |
+          echo "signing secrets: $HAS_SIGNING, notarization secrets: $HAS_NOTARY"
+          if [ "$HAS_SIGNING" != true ]; then echo "::warning::No signing secrets: the app will be UNSIGNED"; elif [ "$HAS_NOTARY" != true ]; then echo "::warning::No notarization secrets: signed, but macOS will still warn"; fi
+
+      - name: Unlock the certificate
+        if: env.HAS_SIGNING == 'true'
+        env:
+          CERT: ${{ secrets.APPLE_CERTIFICATE }}
+          CERT_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          K="$RUNNER_TEMP/tony.keychain-db"; P="$(openssl rand -hex 24)"
+          printf '%s' "$CERT" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$P" "$K"
+          security set-keychain-settings -lut 3600 "$K"
+          security unlock-keychain -p "$P" "$K"
+          security import "$RUNNER_TEMP/cert.p12" -k "$K" -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/cert.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$P" "$K" > /dev/null
+          security list-keychains -d user -s "$K" login.keychain-db
+
+      - name: Build
+        if: env.HAS_SIGNING != 'true'
+        working-directory: desktop
+        run: node pack.mjs --platform=darwin --arch=arm64
+
+      - name: Build, sign and notarize
+        if: env.HAS_SIGNING == 'true'
+        working-directory: desktop
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: node pack.mjs --platform=darwin --arch=arm64
+
+      - name: Check the signature the way a player's Mac will
+        if: env.HAS_SIGNING == 'true'
+        run: |
+          APP="$(find desktop/out -maxdepth 2 -name '*.app' -print -quit)"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          if [ "$HAS_NOTARY" = true ]; then xcrun stapler validate "$APP"; spctl --assess --type exec --verbose=2 "$APP"; fi
+
+      - name: Throw the keychain away
+        if: always() && env.HAS_SIGNING == 'true'
+        run: security delete-keychain "$RUNNER_TEMP/tony.keychain-db" || true
+
+      - name: Name the download
+        run: cd desktop/out && cp Tony-Horse-*-mac-arm64.dmg Tony-Horse-mac.dmg && shasum -a 256 Tony-Horse-mac.dmg | tee checksums.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tony-Horse-mac
+          path: |
+            desktop/out/Tony-Horse-mac.dmg
+            desktop/out/checksums.txt
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          D=""; NOTE="Signed and checked by Apple."
+          if [ "$HAS_SIGNING" != true ] || [ "$HAS_NOTARY" != true ]; then D="--draft"; NOTE="**Not fully signed: do not hand this one out.**"; fi
+          printf '%s\n' "The whole game in one download: every stage, song and horse is inside. Only online rooms use the internet." "" "Mac with Apple Silicon: open the .dmg and drag Tony Horse to Applications. $NOTE" > notes.md
+          gh release create "$GITHUB_REF_NAME" --title "Tony Horse's Pro Gaiter $GITHUB_REF_NAME" --verify-tag --notes-file notes.md $D desktop/out/Tony-Horse-mac.dmg desktop/out/checksums.txt

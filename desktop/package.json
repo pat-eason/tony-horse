@@ -1,0 +1,20 @@
+{
+  "name": "tony-horse-desktop",
+  "productName": "Tony Horse's Pro Gaiter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "main.js",
+  "description": "Tony Horse's Pro Gaiter as a desktop app. The whole game is inside; nothing is streamed.",
+  "author": "Pat Eason",
+  "scripts": {
+    "game": "node pack.mjs --game-only",
+    "start": "electron .",
+    "pack": "node pack.mjs",
+    "test": "node --test files.test.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.8.2"
+  }
+}

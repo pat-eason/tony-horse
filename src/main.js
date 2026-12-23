@@ -3,7 +3,7 @@ import * as THREE from 'three'; import './ui/fonts.js'; import './ui/style.css';
 import { Post } from './core/post.js'; import { Input } from './core/input.js'; import { audio } from './core/audio.js'; import { store, clamp } from './core/util.js'; import { loadFonts } from './data/brands.js'; import { Flow } from './ui/flow.js'; import { resOf, migrate, SHAPES } from './core/picture.js';
 const canvas = document.getElementById('gl'), r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: import.meta.env.DEV });
 r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.setPixelRatio(1); r.autoClear = false;
-export const DEFAULTS = { sfx: 0.8, music: 0.65, bright: 1, px: 1080, shadow: 4096, retro: 0, wild: 3, vibrate: 1, name: '', aspect: 0, prompts: 0, mlg: 0 };
+export const DEFAULTS = { sfx: 0.8, music: 0.65, bright: 1, px: 1080, shadow: 4096, retro: 0, wild: 3, vibrate: 1, name: '', aspect: 0, prompts: 0, mlg: 0, loading: 0 };
 const app = window.app = {
   r, post: new Post(r), input: new Input(), audio, ui: document.getElementById('ui'), opt: { ...DEFAULTS, ...migrate(store.get('opt', {})) }, W: 0, H: 0, view: null,
   applyOpt() { store.set('opt', this.opt); audio.setVol('sfx', this.opt.sfx); audio.setVol('music', this.opt.music); this.input.vibrate = !!this.opt.vibrate; this.input.prompts = this.opt.prompts | 0; const f = this.post.fin.uniforms; f.retro.value = this.opt.retro ? 1 : 0; this.resize(); },

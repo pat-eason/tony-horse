@@ -33,6 +33,29 @@ npm test
 
 The first visit loads the intro tape and its song in full, so neither stutters. The rest arrives quietly while the tape plays, so the tape cuts straight to the title with the music still going. Skip the tape early and there is a short second load for the menus. After that the game keeps its files on your machine and starts in a few seconds. Songs are saved in the background while you play, about 290 MB in all. A new build only fetches what changed. This needs `npm start` and either `localhost` or HTTPS; over plain HTTP on a local network the browser's ordinary cache is used instead.
 
+How much arrives early depends on the connection, which the game times while the loading bar fills:
+
+| Speed | What happens |
+|---|---|
+| 2.5 MB/s and up | everything is fetched ahead: stages, voices and all forty-two songs |
+| 0.6 to 2.5 MB/s, or not known yet | everything except the songs, which stream one ahead |
+| Below 0.6 MB/s, mobile data or data saver | stages load when picked and songs stream |
+
+Options → Downloads overrides the guess.
+
+## Desktop app
+
+`desktop/` wraps the game in an app for Macs with Apple Silicon. Everything is inside it, all forty-two songs included, so nothing streams and it plays without a connection. Only online rooms use the internet, and they are the same rooms the website uses. Full screen is in Options, and the main menu gets a way out: Hang Up Your Shoes.
+
+```sh
+npm install && cd desktop && npm install
+npm run game     # build the game for the desktop
+npm start        # run it in a window
+npm run pack     # make the app and a .dmg in desktop/out (about 400 MB)
+```
+
+Released copies are built and signed by GitHub Actions (`.github/workflows/desktop.yml`). Set `version` in `desktop/package.json`, then push the matching tag, for example `v1.0.0`. Running the workflow by hand builds the app without publishing it. Signing needs these repository secrets: `APPLE_CERTIFICATE` (the .p12 file in base64), `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD` (an app-specific password) and `APPLE_TEAM_ID`. If any is missing, the release stays a draft.
+
 ## Controls
 
 | | Keyboard | Xbox | PlayStation |
@@ -51,7 +74,7 @@ The first visit loads the intro tape and its song in full, so neither stutters. 
 - **Push** by holding up. Let go and the horse coasts to a stop.
 - Two people can share one keyboard: player one uses WASD with F G H T, player two uses the arrows with the number pad.
 - Prompts on screen match the pad in your hands (Xbox 360, Xbox, PS3, PS4, PS5, Switch). **Options > Button prompts** overrides the guess.
-- Hold ✕ or A (or the X key) for three seconds to skip the intro tape.
+- The intro tape plays every time the game starts. Hold ✕ or A (or the X key) for three seconds to skip it.
 
 ## Modes
 
@@ -143,12 +166,13 @@ Ten of the eighteen horses are locked. The hints on the select screen say how to
 |---|---|
 | `src/game` | physics, tricks, scoring, camera, match rules |
 | `src/horse` | horse mesh, coat, hair, rig, animation, ragdoll, get-ups, talking mouth |
-| `src/core` | renderer, lighting, input, controller glyphs, audio, background workers, loading and the local file cache |
+| `src/core` | renderer, lighting, input, controller glyphs, audio, background workers, loading, connection check and the local file cache |
 | `src/world` | stage builder, surfaces, foliage, props, people, ponies |
 | `src/world/stages` | the eight stages and the barn skate shop; `dress-*.js` for shopfronts and facades, `clutter.js` for the small stuff |
 | `src/ui` | menus, first-run setup, HUD, intro tape, loading horse, album covers |
 | `src/data` | horses, tricks, brands, bands, songs with full lyrics, voice lines |
 | `server` | static files and WebSocket rooms |
+| `desktop` | the desktop app around the game, its icon and its packaging |
 | `tools` | Blender and Python asset builders, light baking, stage checks |
 
 ### The crowd
@@ -170,7 +194,7 @@ Everything below needs [Blender](https://www.blender.org) and is only for changi
 
 ### Checks
 
-- `npm test`: data, physics, input, voices, server and the local file cache
+- `npm test`: data, physics, input, voices, server, connection check and the local file cache
 - `node tools/check-stages.mjs`: broken geometry, letters and glue in every stage
 - `node tools/check-holes.mjs`: gaps a horse could fall through
 
