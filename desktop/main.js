@@ -3,7 +3,9 @@ import { app, BrowserWindow, Menu, protocol, ipcMain, powerSaveBlocker, session 
 import fs from 'node:fs'; import path from 'node:path'; import { Readable } from 'node:stream'; import { resolve, range } from './files.js';
 const here = import.meta.dirname, GAME = app.isPackaged ? path.join(process.resourcesPath, 'game') : path.join(here, 'game'), HOME = 'game://tony-horse/', TITLE = "Tony Horse's Pro Gaiter";
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml', '.json': 'application/json', '.glb': 'model/gltf-binary' };
-app.setName(TITLE); if (process.env.TONY_DATA) app.setPath('userData', process.env.TONY_DATA); // tests keep their own saves
+app.setName(TITLE); if (process.platform === 'win32') app.setAppUserModelId('dev.pateason.tony-horse'); if (process.platform === 'linux') app.commandLine.appendSwitch('class', 'tony-horse'); /* the taskbar finds the icon by these */
+app.setAboutPanelOptions({ applicationName: TITLE, applicationVersion: app.getVersion(), copyright: 'Copyright © 2026 Pat Eason', credits: 'A game by Pat Eason. Built with Claude, three.js and Electron. Art by Astra. Music, voices and sound effects generated with ElevenLabs (elevenlabs.io).', authors: ['Pat Eason'], website: 'https://apps.pateason.dev/tony-horse/', iconPath: path.join(here, 'icon.png') });
+if (process.env.TONY_DATA) app.setPath('userData', process.env.TONY_DATA); // tests keep their own saves
 // a proper address of its own, so saves have somewhere to live and stay there between versions
 protocol.registerSchemesAsPrivileged([{ scheme: 'game', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required'); // a press on a controller does not count as a click, and the song has to start all the same

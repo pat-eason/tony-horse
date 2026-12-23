@@ -7,6 +7,7 @@
   "main": "main.js",
   "description": "Tony Horse's Pro Gaiter as a desktop app. The whole game is inside; nothing is streamed.",
   "author": "Pat Eason",
+  "homepage": "https://apps.pateason.dev/tony-horse/",
   "scripts": {
     "game": "node pack.mjs --game-only",
     "start": "electron .",

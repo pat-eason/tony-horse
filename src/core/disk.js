@@ -8,7 +8,7 @@ export const cacheOn = () => ready ||= (async () => {
   if (DEV) { navigator.serviceWorker?.getRegistrations?.().then((L) => L.forEach((g) => g.unregister())).catch(() => {}); return false; } // same address as `npm start`: its copies must not shadow files being worked on
   if (DESKTOP) return false; // nothing to download
   if (!('serviceWorker' in navigator) || !globalThis.caches) return false; // plain http on a LAN address has neither, and falls back to the browser's own cache
-  try { await navigator.serviceWorker.register(asset('sw.js')); if (!navigator.serviceWorker.controller) await Promise.race([new Promise((r) => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true })), new Promise((r) => setTimeout(r, 2500))]); return !!navigator.serviceWorker.controller; } catch (e) { console.warn('no local cache', e); return false; }
+  try { await navigator.serviceWorker.register(asset('sw.js')); const mine = () => new URL(navigator.serviceWorker.controller?.scriptURL || 'x:').pathname === asset('sw.js'); /* not the one from the game's old address */ if (!mine()) await Promise.race([new Promise((r) => navigator.serviceWorker.addEventListener('controllerchange', () => mine() && r())), new Promise((r) => setTimeout(r, 2500))]); return mine(); } catch (e) { console.warn('no local cache', e); return false; }
 })();
 const listing = async () => files ||= await fetch(asset('files.json')).then((r) => r.json()).then((j) => j.files).catch(() => null);
 /** fetch everything the test accepts that is not on this machine yet. Resolves when done, or when stop() says so */

@@ -99,7 +99,7 @@ jobs:
         run: security delete-keychain "$RUNNER_TEMP/tony.keychain-db" || true
 
       - name: Start it
-        run: node desktop/smoke.mjs "$(find "$PWD/desktop/out" -path '*.app/Contents/MacOS/tony-horse' -print -quit)" start-mac.png
+        run: node desktop/smoke.mjs "$(find "$PWD/desktop/out" -path '*Pro Gaiter.app/Contents/MacOS/*' -type f -print -quit)" start-mac.png
 
       - run: mkdir ship && mv desktop/out/*.dmg ship/Tony-Horse-mac.dmg
       - uses: actions/upload-artifact@v4
