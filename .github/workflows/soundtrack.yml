@@ -1,11 +1,9 @@
 name: Soundtrack album
 
-# Push a tag like soundtrack-v1 to make the album release. It is left as a draft: only you can see it until you press Publish on GitHub.
-# Before you do, read section 4.2 of https://elevenlabs.io/music-terms: collections of generated songs offered for download need ElevenLabs' written permission.
-# Run by hand, it only builds the zip.
+# Zips every song, tagged with artist, album, cover and lyrics, plus a playlist in game order. desktop.yml runs this for each release; run by hand, the zip is attached to the run.
+# Section 4.2 of https://elevenlabs.io/music-terms asks for ElevenLabs' written permission before a collection of generated songs is offered for download.
 on:
-  push:
-    tags: ['soundtrack-v*']
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -14,8 +12,6 @@ permissions:
 jobs:
   album:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,15 +21,7 @@ jobs:
         run: |
           node --test test/songs.test.js
           node tools/album.mjs "Tony Horse's Pro Gaiter - The Soundtrack"
-          mkdir ship && zip -q -0 -r ship/Tony-Horse-soundtrack.zip "Tony Horse's Pro Gaiter - The Soundtrack"
-          ls -la ship
+          mkdir ship && zip -q -0 -X -r ship/Tony-Horse-soundtrack.zip "Tony Horse's Pro Gaiter - The Soundtrack"
+          unzip -tq ship/Tony-Horse-soundtrack.zip && ls -la ship
       - uses: actions/upload-artifact@v4
         with: { name: Tony-Horse-soundtrack, path: ship/*, compression-level: 0, if-no-files-found: error }
-      - name: Draft the release
-        if: github.ref_type == 'tag'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        # never "latest": the website's download buttons point at the latest release, and that has to stay the game
-        run: |
-          { echo "Every song from the game, tagged with artist, album, cover and lyrics, plus a playlist in game order."; echo; echo '```'; cat "Tony Horse's Pro Gaiter - The Soundtrack/Track list.txt"; echo '```'; } > notes.md
-          gh release create "$GITHUB_REF_NAME" --title "Tony Horse's Pro Gaiter: The Soundtrack" --verify-tag --draft --latest=false --notes-file notes.md ship/*
