@@ -1,9 +1,10 @@
 name: Desktop app
 
-# Builds the Mac app with the whole game inside, signs it, has Apple check it (notarization) and publishes it as a GitHub release.
-# Same secret names as Farthing: APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID
+# Builds the desktop apps with the whole game inside, starts each one to see that it runs, and publishes them as a GitHub release.
+# The Mac app is signed and checked by Apple (notarization) with the same secret names as Farthing:
+#   APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID
 #   - push a v* tag       -> build and publish that version. Without all six secrets the release stays a draft
-#   - workflow_dispatch   -> build only, the app is attached to the run
+#   - workflow_dispatch   -> build only, the apps are attached to the run
 on:
   push:
     tags: ["v*"]
@@ -16,34 +17,38 @@ concurrency:
   group: desktop-${{ github.ref }}
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  mac:
-    runs-on: macos-latest # Apple Silicon
-    timeout-minutes: 60
-    permissions:
-      contents: write # to publish the release
-    env:
-      # secrets cannot be used in a step's `if`, so only whether they exist is passed on
-      HAS_SIGNING: ${{ secrets.APPLE_CERTIFICATE != '' && secrets.APPLE_CERTIFICATE_PASSWORD != '' && secrets.APPLE_SIGNING_IDENTITY != '' }}
-      HAS_NOTARY: ${{ secrets.APPLE_ID != '' && secrets.APPLE_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
+  check:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
       - name: The tag has to match the app's version
         if: github.ref_type == 'tag'
         run: |
           V="v$(node -p "require('./desktop/package.json').version")"
           if [ "$V" != "$GITHUB_REF_NAME" ]; then echo "::error::Tag $GITHUB_REF_NAME, but desktop/package.json says $V"; exit 1; fi
 
-      - run: npm ci
-      - run: npm ci
-        working-directory: desktop
-      - run: npm test
-      - run: npm test
+  mac:
+    needs: check
+    runs-on: macos-latest # Apple Silicon
+    timeout-minutes: 60
+    env:
+      # secrets cannot be used in a step's `if`, so only whether they exist is passed on
+      HAS_SIGNING: ${{ secrets.APPLE_CERTIFICATE != '' && secrets.APPLE_CERTIFICATE_PASSWORD != '' && secrets.APPLE_SIGNING_IDENTITY != '' }}
+      HAS_NOTARY: ${{ secrets.APPLE_ID != '' && secrets.APPLE_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
+    outputs:
+      trusted: ${{ env.HAS_SIGNING == 'true' && env.HAS_NOTARY == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci && npm test
+      - run: npm ci && npm test
         working-directory: desktop
 
       - name: Report signing setup
@@ -93,24 +98,83 @@ jobs:
         if: always() && env.HAS_SIGNING == 'true'
         run: security delete-keychain "$RUNNER_TEMP/tony.keychain-db" || true
 
-      - name: Name the download
-        run: cd desktop/out && cp Tony-Horse-*-mac-arm64.dmg Tony-Horse-mac.dmg && shasum -a 256 Tony-Horse-mac.dmg | tee checksums.txt
+      - name: Start it
+        run: node desktop/smoke.mjs "$(find "$PWD/desktop/out" -path '*.app/Contents/MacOS/tony-horse' -print -quit)" start-mac.png
 
+      - run: mkdir ship && mv desktop/out/*.dmg ship/Tony-Horse-mac.dmg
       - uses: actions/upload-artifact@v4
-        with:
-          name: Tony-Horse-mac
-          path: |
-            desktop/out/Tony-Horse-mac.dmg
-            desktop/out/checksums.txt
-          compression-level: 0
-          if-no-files-found: error
+        with: { name: Tony-Horse-mac, path: ship/*, compression-level: 0, if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: picture-mac, path: start-mac.png, if-no-files-found: ignore }
 
+  windows:
+    needs: check
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm ci && npm test
+        working-directory: desktop
+      - run: node pack.mjs --platform=win32 --arch=x64
+        working-directory: desktop
+      - name: Start it # no graphics card here, so the processor draws
+        run: node desktop/smoke.mjs "desktop/out/Tony Horse/tony-horse.exe" start-windows.png --use-angle=swiftshader --enable-unsafe-swiftshader
+      - run: mkdir ship && mv desktop/out/*.zip ship/Tony-Horse-windows.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: Tony-Horse-windows, path: ship/*, compression-level: 0, if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: picture-windows, path: start-windows.png, if-no-files-found: ignore }
+
+  linux:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm ci && npm test
+        working-directory: desktop
+      - run: node pack.mjs --platform=linux --arch=x64
+        working-directory: desktop
+      - name: Install it like a player would, then start it # no graphics card here, so the processor draws
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb ./desktop/out/*.deb > /dev/null
+          xvfb-run -a -s "-screen 0 1280x720x24" node desktop/smoke.mjs /opt/tony-horse/tony-horse start-linux.png --use-angle=swiftshader --enable-unsafe-swiftshader
+      - run: mkdir ship && mv desktop/out/*.deb ship/Tony-Horse-linux.deb && mv desktop/out/*.tar.gz ship/Tony-Horse-linux.tar.gz
+      - uses: actions/upload-artifact@v4
+        with: { name: Tony-Horse-linux, path: ship/*, compression-level: 0, if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: picture-linux, path: start-linux.png, if-no-files-found: ignore }
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [mac, windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: Tony-Horse-*, path: ship, merge-multiple: true }
       - name: Publish the release
-        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
+          TRUSTED: ${{ needs.mac.outputs.trusted }}
         run: |
-          D=""; NOTE="Signed and checked by Apple."
-          if [ "$HAS_SIGNING" != true ] || [ "$HAS_NOTARY" != true ]; then D="--draft"; NOTE="**Not fully signed: do not hand this one out.**"; fi
-          printf '%s\n' "The whole game in one download: every stage, song and horse is inside. Only online rooms use the internet." "" "Mac with Apple Silicon: open the .dmg and drag Tony Horse to Applications. $NOTE" > notes.md
-          gh release create "$GITHUB_REF_NAME" --title "Tony Horse's Pro Gaiter $GITHUB_REF_NAME" --verify-tag --notes-file notes.md $D desktop/out/Tony-Horse-mac.dmg desktop/out/checksums.txt
+          (cd ship && sha256sum * | tee checksums.txt)
+          D=""; MAC="Signed and checked by Apple."; if [ "$TRUSTED" != true ]; then D="--draft"; MAC="**Not fully signed: do not hand this one out.**"; fi
+          printf '%s\n' "The whole game in one download: every stage, song and horse is inside. Only online rooms use the internet." "" \
+            "- **Mac** (Apple Silicon): open \`Tony-Horse-mac.dmg\` and drag the game to Applications. $MAC" \
+            "- **Windows** (64-bit): unpack \`Tony-Horse-windows.zip\` and open \`tony-horse.exe\`. It is not signed, so Windows may show a warning first: choose More info, then Run anyway." \
+            "- **Linux** (64-bit): install \`Tony-Horse-linux.deb\` on Debian, Ubuntu or Mint. Elsewhere, unpack \`Tony-Horse-linux.tar.gz\` and run \`tony-horse\`." > notes.md
+          gh release create "$GITHUB_REF_NAME" --title "Tony Horse's Pro Gaiter $GITHUB_REF_NAME" --verify-tag --notes-file notes.md $D ship/*
