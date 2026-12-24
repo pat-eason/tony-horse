@@ -56,7 +56,7 @@ npm start        # run it in a window
 npm run pack     # make the app for the system you are on, in desktop/out (about 400 MB): .dmg, .zip, or .deb and .tar.gz
 ```
 
-Released copies are built and signed by GitHub Actions (`.github/workflows/desktop.yml`). Set `version` in `desktop/package.json`, then push the matching tag, for example `v1.0.0`. Running the workflow by hand builds the app without publishing it. Signing needs these repository secrets: `APPLE_CERTIFICATE` (the .p12 file in base64), `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD` (an app-specific password) and `APPLE_TEAM_ID`. If any is missing, the release stays a draft.
+Released copies are built and signed by GitHub Actions (`.github/workflows/desktop.yml`). Set `version` in `package.json` and `desktop/package.json`, and in the download section of `site/index.html`, then push the matching tag, for example `v1.0.0`. Running the workflow by hand builds the app without publishing it. Signing needs these repository secrets: `APPLE_CERTIFICATE` (the .p12 file in base64), `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD` (an app-specific password) and `APPLE_TEAM_ID`. If any is missing, the release stays a draft.
 
 ## Controls
 

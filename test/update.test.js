@@ -15,3 +15,4 @@ test('only desktop players are told about downloads', async () => {
   const ask = (origin) => new Promise((ok, no) => { const w = new WebSocket(`ws://127.0.0.1:${wss.address().port}`, { origin }); w.on('error', no); w.on('open', () => w.send('{"t":"list"}')); w.on('message', (b) => { w.close(); ok(JSON.parse(b)); }); });
   try { assert.equal((await ask('game://tony-horse')).app, '1.2.3'); assert.ok(!('app' in await ask('https://apps.pateason.dev'))); } finally { R.close(); for (const c of wss.clients) c.terminate(); wss.close(); }
 });
+test('the front page names the version its download buttons give you', () => { const read = (f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), page = read('site/index.html'); assert.equal(/>Version ([\d.]+)</.exec(page)?.[1], JSON.parse(read('package.json')).version); assert.equal((page.match(/releases\/latest\/download\/Tony-Horse-/g) || []).length, 4); });
