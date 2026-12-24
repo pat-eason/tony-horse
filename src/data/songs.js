@@ -57,7 +57,7 @@ Whoa-oh! Whoa-oh!
 Ow.`,
   },
   {
-    file: '02-neigh-of-spades', title: "Neigh of Spades", band: 'motorhorse', album: 'hoofersmith', secs: 164, ask: 165,
+    file: '02-neigh-of-spades', title: "Neigh of Spades", band: 'hoofquake', album: 'hoofersmith', secs: 164, ask: 165,
     prompt: "Filthy fast rock'n'roll speed metal, 140 BPM double-time feel, overdriven distorted bass guitar playing the main riff, galloping kick drums, raw tube-amp guitars, gravelly whiskey-soaked male growl vocal. Starts instantly with a snarling bass riff. Loud, dirty, live-in-the-room 1980s production. Tap-dancing stop-time breakdown in the bridge, then a wild guitar solo.",
     at: [14.1, 17.3, 20.9, 23.9, 28.5, 33.2, 37.0, 42.6, 48.3, 51.3, 54.7, 58.1, 62.4, 66.8, 71.2, 74.2, 85.6, 88.0, 92.5, 96.1, 120.0, 123.3, 126.8, 130.4, 134.3, 138.3, 142.3, 146.2, 149.7],
     lyrics: `[Verse]
@@ -106,7 +106,7 @@ The Neigh of Spades!
 The Neigh of Spades!`,
   },
   {
-    file: '03-gallop-radio', title: "Gallop Radio", band: 'rein', album: 'equines', secs: 200, ask: 200,
+    file: '03-gallop-radio', title: "Gallop Radio", band: 'rein', album: 'fence', secs: 200, ask: 200,
     prompt: "Late-1990s political rap metal, 104 BPM, heavy drop-D funk riff with wah and whammy guitar effects, thick groovy bass, hard-hitting live drums with cowbell. Furious rapped male vocal in the verse, building to a screamed, repeated chant. Starts straight on the riff. Dry, punchy, aggressive mix. Quiet tense whispered bridge that builds to an explosion, with a toggle-switch guitar solo.",
     at: [9.1, 20.5, 22.9, 25.1, 46.0, 48.3, 50.7, 53.0, 73.3, 75.9, 78.2, 80.3, 82.9, 85.3, 87.7, 89.8, 100.6, 113.0, 115.4, 117.6, 128.9, 131.1, 133.4, 136.1, 138.5, 140.8, 143.0, 145.3, 177.7, 182.2, 186.8, 189.2, 191.5, 193.9],
     lyrics: `[Verse]
@@ -315,7 +315,7 @@ Hey ho! Let's hoe!
 (That's a farm thing.)`,
   },
   {
-    file: '07-stable-relationship', title: "Stable Relationship", band: 'blink', album: 'stable', secs: 195, ask: 195,
+    file: '07-stable-relationship', title: "Stable Relationship", band: 'foalplay', album: 'stable', secs: 195, ask: 195,
     prompt: "Early-2000s radio pop punk, 165 BPM, bouncy palm-muted verse, huge glossy major-key chorus with stacked harmonies, chiming lead guitar line, energetic drums. Whiny, heartfelt young male vocal, slightly nasal. Starts right on the lead guitar hook. Polished summer-anthem production. Quiet clean-guitar bridge that swells into a final double chorus.",
     at: [11.6, 15.5, 23.0, 29.0, 35.3, 39.6, 47.4, 52.7, 58.2, 63.8, 69.5, 75.3, 81.9, 86.2, 93.9, 99.2, 103.4, 108.3, 111.2, 114.4, 117.0, 121.0, 136.4, 139.4, 142.4, 148.1, 154.3, 158.9, 166.6, 172.0, 174.4, 176.8, 179.2, 181.6],
     lyrics: `[Verse]
@@ -521,7 +521,7 @@ I ate it
 There was another straw. I ate that too.`,
   },
   {
-    file: '11-blood-bay-brothers', title: "Blood Bay Brothers", band: 'paparoan', album: 'infescue', secs: 189, ask: 190,
+    file: '11-blood-bay-brothers', title: "Blood Bay Brothers", band: 'sireissues', album: 'infescue', secs: 189, ask: 190,
     prompt: "Year-2000 Californian nu metal, 100 BPM, tight staccato drop-tuned guitar riff, bouncing slap-edged bass, crisp snare-heavy live drums. Fast intense rapped male vocal in the verses that breaks into a raw melodic scream in the chorus. Starts immediately on the riff. Dense, aggressive, radio-loud mix. Tense half-time breakdown bridge with whispered then shouted vocals, then a last explosive chorus.",
     at: [9.1, 11.9, 14.3, 16.7, 19.0, 21.2, 34.1, 38.4, 43.4, 47.7, 62.0, 64.7, 67.0, 69.5, 71.8, 74.1, 82.2, 86.4, 91.4, 96.1, 111.9, 117.0, 118.9, 120.8, 122.7, 129.1, 138.7, 141.7, 143.9, 146.0, 158.4, 163.2, 168.2, 172.9, 183.0],
     lyrics: `[Verse]
@@ -1101,7 +1101,7 @@ Oi! Oats! Oi! Oats!
 Burp.`,
   },
   {
-    file: '22-six-tons-of-turnips', title: "Six Tons of Turnips", band: 'mane', album: 'harvest', secs: 210, ask: 200,
+    file: '22-six-tons-of-turnips', title: "Six Tons of Turnips", band: 'excalibridle', album: 'harvest', secs: 210, ask: 200,
     prompt: "Early-1980s British heavy metal, 190 BPM galloping triplet rhythm, melodic twin harmony lead guitars, clanking galloping finger-style bass, dramatic tom fills. Operatic soaring male vocal with clear diction and enormous sustained high notes. Launches straight into the gallop with a twin-guitar melody. Epic comic storytelling, grand vintage analog production. Half-time doom bridge, duelling guitar solos, and a triumphant final chorus.",
     at: [23.6, 26.0, 29.9, 33.7, 38.1, 42.5, 46.9, 51.8, 56.8, 62.0, 70.4, 75.3, 79.1, 82.9, 86.8, 90.4, 97.3, 101.8, 107.4, 112.5, 118.9, 123.4, 128.5, 133.3, 167.7, 172.9, 177.7, 182.5, 188.3, 193.2, 198.2, 203.4, 205.8],
     lyrics: `[Verse]
@@ -1471,7 +1471,7 @@ Blue Ribbon Brenda, can I have it back?
 Blue Ribbon Brenda, I would like my hat!`,
   },
   {
-    file: '29-bulls-in-the-parade-ring', title: "Bulls in the Parade Ring", band: 'rein', album: 'equines', secs: 204, ask: 205,
+    file: '29-bulls-in-the-parade-ring', title: "Bulls in the Parade Ring", band: 'rein', album: 'fence', secs: 204, ask: 205,
     prompt: "Late-1990s political rap metal, 86 BPM head-nodding groove, menacing drop-D wah guitar riff, deep growling bass, heavy live drums, guitar imitating turntable scratches. Furious, percussive rapped male vocal that builds to a screamed repeated chant. Starts straight on the stomping riff. Dry, punchy, aggressive mix. Bass-only tension section with muttered vocals that explodes, plus a scratchy noise guitar solo.",
     at: [10.9, 14.8, 17.5, 20.1, 23.0, 25.9, 33.9, 37.3, 40.1, 43.0, 57.0, 59.7, 62.6, 65.3, 68.3, 70.6, 73.7, 76.4, 90.4, 93.7, 96.7, 99.6, 107.4, 115.3, 116.4, 119.5, 120.6, 122.0, 124.5, 127.6, 130.6, 158.3, 161.5, 164.0, 166.8, 180.4, 183.4, 186.1, 189.1, 196.8],
     lyrics: `[Verse]
@@ -1639,7 +1639,7 @@ Thank you! Thank you!
 Is this thing edible?`,
   },
   {
-    file: '32-kick-first', title: "Kick First, Ask Later", band: 'motorhorse', album: 'overbridled', secs: 164, ask: 164,
+    file: '32-kick-first', title: "Kick First, Ask Later", band: 'hoofquake', album: 'overbridled', secs: 164, ask: 164,
     prompt: "Early-1980s British speed metal and dirty rock'n'roll, 150 BPM double-time, snarling overdriven bass guitar as the lead instrument, relentless double-kick drums, bluesy ripping guitar solo, gravel-throated older male shout. Starts on two bars of bass alone. Raw live room sound. Stop-start breakdown with just drums and voice, then a flat-out finish.",
     at: [19.0, 22.1, 25.5, 28.4, 32.0, 35.5, 38.7, 40.3, 54.5, 57.7, 60.4, 63.6, 67.5, 70.7, 73.9, 76.9, 83.7, 90.5, 97.3, 104.2, 118.0, 121.3, 124.5, 127.9, 131.5, 135.6, 138.1, 141.1],
     lyrics: `[Verse]
@@ -1853,7 +1853,7 @@ The door was only wood
 It was only wood`,
   },
   {
-    file: '36-mom-is-driving', title: "My Mom Is Driving the Trailer", band: 'blink', album: 'cheshire', secs: 185, ask: 184,
+    file: '36-mom-is-driving', title: "My Mom Is Driving the Trailer", band: 'foalplay', album: 'momsaid', secs: 185, ask: 184,
     prompt: "Early-2000s radio pop punk, 158 BPM, sparkling clean arpeggio intro into palm-muted verse, enormous major-key chorus with stacked harmonies, very busy energetic drums, na-na-na hook. Whiny, funny, heartfelt young male vocal with a second lower male voice answering. Quiet bridge with one guitar, then a huge last chorus. Polished summer production.",
     at: [7.4, 18.8, 24.7, 30.4, 37.3, 43.3, 50.2, 53.2, 56.4, 59.6, 62.3, 65.5, 66.8, 69.9, 71.9, 75.9, 85.4, 88.4, 97.6, 101.8, 105.0, 108.0, 111.2, 113.9, 117.1, 120.0, 121.8, 128.5, 131.5, 140.5, 143.7, 150.4, 153.6, 156.6, 159.8, 162.5, 165.7, 168.1, 170.4, 173.6, 176.2],
     lyrics: `[Verse]

@@ -356,3 +356,12 @@ b { font-weight: 700; } small { font-size: .55em; }
 .trot .ln { display:flex; justify-content:space-between; align-items:flex-end; margin:.35em 0 .15em } .trot .ln span { font:700 1.35em/1.2 'Barlow Condensed'; letter-spacing:.06em; text-transform:uppercase } .trot .ln em { font:400 2.7em/.95 'Anton'; color:var(--gold); font-variant-numeric:tabular-nums }
 .trot .tb { display:block; height:.55em; background:#ffffff2e; overflow:hidden } .trot .tb u { display:block; height:100%; background:var(--gold); transform:scaleX(0); transform-origin:0 0 } .trot small { display:block; margin-top:.3em; font:600 1.2em 'Barlow Condensed'; color:#d8d2c4; min-height:1.2em }
 .load .trot { background:var(--dark); padding:.7em; right:1.6em; bottom:1em }
+/* a word from the developer, once */
+.boot.thanks .letter { position:relative; width:48em; box-sizing:border-box; margin-bottom:5em; padding:2.4em 3.4em 1.7em; background:var(--stock); color:#17131a; text-align:left; transform:rotate(-1.2deg); box-shadow:.7em .8em 0 var(--blue); animation:capin .35s }
+.boot.thanks .letter::before { content:''; position:absolute; left:50%; top:-1em; width:9em; height:2em; margin-left:-4.5em; background:#d9d2b4d9; transform:rotate(1.6deg) }
+.boot.thanks .letter h1 { font:400 2.9em/1.02 var(--display); white-space:nowrap; letter-spacing:0; margin:0 0 .3em } .boot.thanks .letter p { margin:0 0 .75em; font:600 1.72em/1.32 'Barlow Condensed'; letter-spacing:.01em; text-transform:none; color:inherit; opacity:1 } .boot.thanks .letter p b { font-weight:700; background:#c7fa32; box-shadow:0 0 0 .1em #c7fa32 } .boot.thanks .letter .sig { margin:.1em 0 0; font:400 2.7em/1.1 'Permanent Marker'; text-align:right; transform:rotate(-2deg) }
+.boot.thanks .any { position:absolute; left:0; right:0; bottom:2.2em; margin:0; font:400 1.9em/1 var(--display); letter-spacing:.04em; color:var(--gold); opacity:0; transition:opacity .4s } .boot.thanks.go .any { opacity:1 }
+/* how many are playing: at the end of the button strip */
+.keys .herd { margin-left:auto; font-style:normal; color:var(--gold); white-space:nowrap } .keys .herd::before { content:''; display:inline-block; width:.55em; height:.55em; margin-right:.5em; border-radius:50%; background:var(--gold); animation:herd 2s infinite } @keyframes herd { 50% { opacity:.25 } }
+
+.keys .ver { margin-left:auto; font-style:normal; color:var(--paper); opacity:.75; white-space:nowrap } .keys .herd + .ver { margin-left:0 } .goals.fresh p { margin:.3em 0 0; font:600 1.5em/1.35 'Barlow Condensed'; max-width:24em }

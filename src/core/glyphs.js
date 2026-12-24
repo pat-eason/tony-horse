@@ -24,7 +24,7 @@ export const GLYPHS = {
   kb2: { ...keys({ ollie: 'NUM 2', flip: 'NUM 4', grab: 'NUM 6', grind: 'NUM 8', spinL: 'NUM 7', spinR: 'NUM 9', revert: 'NUM 0', pause: 'ESC', stick: 'ARROWS' }) },
 };
 GLYPHS.ps3 = { ...GLYPHS.ps4, pause: pill(`<path d="M13 11.5l8 4.5-8 4.5z" fill="#fff"/>${txt('START', 44, 21.2, 14.5, '#fff')}`, 66, 'Start') };
-for (const k in GLYPHS) { const G = GLYPHS[k], kb = k[0] === 'k'; G.ok = kb ? key('ENTER') : G.ollie; G.back = kb ? key('ESC') : G.grab; G.rstick ||= key('Q') + key('E'); G.dir ||= (d) => key(arrows[d] || d); G.dir2 = kb ? (d) => arrows[d] || d : (d) => dpad(d); G.lr = kb ? key(arrows.LR) : dpad('LR'); }
+for (const k in GLYPHS) { const G = GLYPHS[k], kb = k[0] === 'k'; G.ok = kb ? key('ENTER') : G.ollie; G.back = kb ? key('ESC') : G.grab; G.zstick = kb ? key('Z') + key('X') : G.rstick; G.rstick ||= key('Q') + key('E'); G.dir ||= (d) => key(arrows[d] || d); G.dir2 = kb ? (d) => arrows[d] || d : (d) => dpad(d); G.lr = kb ? key(arrows.LR) : dpad('LR'); }
 export const KIND_NAMES = ['Auto', 'Xbox One / Series', 'Xbox 360', 'PlayStation 4', 'PlayStation 5', 'Switch Pro', 'Keyboard'], KINDS = ['', 'xbox', 'xbox360', 'ps4', 'ps5', 'switch', 'kb'];
 /** which pad is this? Browsers spell ids three different ways: "Vendor: 054c Product: 0ce6", "54c-ce6-Name", or just the name */
 export function padKind(id = '') {

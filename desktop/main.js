@@ -1,10 +1,10 @@
 // The desktop app: one window, and the whole game read from this machine. Only online rooms use the network (src/net/client.js).
-import { app, BrowserWindow, Menu, protocol, ipcMain, powerSaveBlocker, session } from 'electron';
+import { app, BrowserWindow, Menu, protocol, ipcMain, powerSaveBlocker, session, shell } from 'electron';
 import fs from 'node:fs'; import path from 'node:path'; import { Readable } from 'node:stream'; import { resolve, range } from './files.js';
-const here = import.meta.dirname, GAME = app.isPackaged ? path.join(process.resourcesPath, 'game') : path.join(here, 'game'), HOME = 'game://tony-horse/', TITLE = "Tony Horse's Pro Gaiter";
+const here = import.meta.dirname, GAME = app.isPackaged ? path.join(process.resourcesPath, 'game') : path.join(here, 'game'), HOME = 'game://tony-horse/', TITLE = "Tony Horse's Pro Gaiter", SITE = 'https://apps.pateason.dev/tony-horse/';
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml', '.json': 'application/json', '.glb': 'model/gltf-binary' };
 app.setName(TITLE); if (process.platform === 'win32') app.setAppUserModelId('dev.pateason.tony-horse'); if (process.platform === 'linux') app.commandLine.appendSwitch('class', 'tony-horse'); /* the taskbar finds the icon by these */
-app.setAboutPanelOptions({ applicationName: TITLE, applicationVersion: app.getVersion(), copyright: 'Copyright © 2026 Pat Eason', credits: 'A game by Pat Eason. Built with Claude, three.js and Electron. Art by Astra. Music, voices and sound effects generated with ElevenLabs (elevenlabs.io).', authors: ['Pat Eason'], website: 'https://apps.pateason.dev/tony-horse/', iconPath: path.join(here, 'icon.png') });
+app.setAboutPanelOptions({ applicationName: TITLE, applicationVersion: app.getVersion(), copyright: 'Copyright © 2026 Pat Eason', credits: 'A game by Pat Eason. Built with Claude, three.js and Electron. Art by Astra. Music, voices and sound effects generated with ElevenLabs (elevenlabs.io).', authors: ['Pat Eason'], website: SITE, iconPath: path.join(here, 'icon.png') });
 if (process.env.TONY_DATA) app.setPath('userData', process.env.TONY_DATA); // tests keep their own saves
 // a proper address of its own, so saves have somewhere to live and stay there between versions
 protocol.registerSchemesAsPrivileged([{ scheme: 'game', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
@@ -32,7 +32,7 @@ const full = () => win?.setFullScreen(!win.isFullScreen()), mine = (e) => e.send
 if (!app.requestSingleInstanceLock()) app.quit(); else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
   app.whenReady().then(() => {
-    protocol.handle('game', serve); session.defaultSession.setPermissionRequestHandler((_, what, ok) => ok(what === 'fullscreen')); ipcMain.on('quit', (e) => mine(e) && app.quit()); ipcMain.on('full', (e) => mine(e) && full()); ipcMain.handle('isFull', () => !!win?.isFullScreen());
+    protocol.handle('game', serve); session.defaultSession.setPermissionRequestHandler((_, what, ok) => ok(what === 'fullscreen')); ipcMain.on('quit', (e) => mine(e) && app.quit()); ipcMain.on('full', (e) => mine(e) && full()); ipcMain.on('site', (e) => mine(e) && shell.openExternal(SITE + '#download')); /* only ever this one page */ ipcMain.handle('isFull', () => !!win?.isFullScreen());
     // no Reload or Close shortcuts: Ctrl+W and Ctrl+R are too close to the controls
     Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: TITLE, submenu: [{ role: 'about' }, { type: 'separator' }, ...(process.platform === 'darwin' ? [{ role: 'hide' }, { role: 'hideOthers' }, { type: 'separator' }] : []), { role: 'quit' }] }, { role: 'editMenu' }, { label: 'View', submenu: [{ label: 'Full Screen', accelerator: process.platform === 'darwin' ? 'Ctrl+Command+F' : 'F11', click: full }] }]));
     open(); app.on('activate', () => { if (!win) open(); });

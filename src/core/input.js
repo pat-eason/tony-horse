@@ -29,7 +29,7 @@ export class Input {
     // a pad stays invisible to the page until one of its buttons is pressed; from that moment it owns the prompts
     addEventListener('gamepadconnected', (e) => { this.last = 'gp' + e.gamepad.index; this.on?.('pad', e.gamepad); }); addEventListener('gamepaddisconnected', (e) => { if (this.last === 'gp' + e.gamepad.index) { const g = this.gps()[0]; this.last = g ? 'gp' + g.index : 'kb'; } this.on?.('unpad', e.gamepad); });
   }
-  wake() { for (const f of this.listeners.splice(0)) f(); }
+  wake() { this.at = performance.now(); for (const f of this.listeners.splice(0)) f(); }
   onWake(f) { this.listeners.push(f); }
   gps() { try { return [...(navigator.getGamepads?.() || [])].filter((g) => g && g.connected && g.buttons.length >= 10); } catch { return []; } }
   /** controller family for prompts: xbox, xbox360, ps3, ps4, ps5, switch, or kb / kb1 / kb2. o.prompts can force one */
@@ -40,12 +40,12 @@ export class Input {
   poll(now) {
     if (!this.seen) { const g = this.gps()[0]; if (g) { this.seen = true; if (!this.down.size) this.last = 'gp' + g.index; } }
     for (const g of this.gps()) {
-      const id = 'gp' + g.index, p = this.gpPrev[id] || (this.gpPrev[id] = { b: [], d: 'N', t: 0, cx: ctr(), cy: ctr(), cr: ctr() }), on = (i) => (g.buttons[i]?.pressed ? 1 : 0), dx = on(15) - on(14), dy = on(12) - on(13);
+      const id = 'gp' + g.index, p = this.gpPrev[id] || (this.gpPrev[id] = { b: [], d: 'N', t: 0, cx: ctr(), cy: ctr(), cr: ctr(), cz: ctr() }), on = (i) => (g.buttons[i]?.pressed ? 1 : 0), dx = on(15) - on(14), dy = on(12) - on(13);
       // a page that loses focus is left holding the last thing the pad said: let go until it says something new
       if (p.held !== undefined && p.held !== g.timestamp) p.held = undefined; const off = p.held !== undefined, sx = off ? 0 : centre(p.cx, g.axes[0] || 0, now), sy = off ? 0 : -centre(p.cy, g.axes[1] || 0, now), d = off ? 'N' : dx || dy ? dirOf(dx, dy) : dirOf(sx, sy, p.d);
       const names = { 0: 'ok', 1: 'back', 2: 'x', 3: 'y', 4: 'l', 5: 'r', 9: 'pause', 8: 'select' }; g.buttons.forEach((b, i) => { if (b.pressed && !p.b[i]) { this.last = id; this.wake(); if (names[i]) this.ev.push({ b: names[i], dev: id }); } p.b[i] = b.pressed; });
       const m = { U: 'up', D: 'down', L: 'left', R: 'right' }[d]; if (d !== p.d) { p.d = d; p.t = now + 380; if (m) { this.last = id; this.ev.push({ b: m, dev: id }); } } else if (m && now > p.t) { p.t = now + 110; this.ev.push({ b: m, dev: id }); }
-      p.r = off ? 0 : axis(centre(p.cr, g.axes[2] || 0, now)); if (Math.abs(p.r) > 0.3) this.last = id;
+      p.r = off ? 0 : axis(centre(p.cr, g.axes[2] || 0, now)); p.z = off ? 0 : axis(centre(p.cz, g.axes[3] || 0, now)); if (Math.abs(p.r) > 0.3 || Math.abs(p.z) > 0.3) this.last = id;
       p.x = off ? 0 : cl(dx || (dy ? 0 : axis(sx))); p.y = off ? 0 : cl(dy || (dx ? 0 : axis(sy)));
     }
   }
@@ -55,6 +55,8 @@ export class Input {
   holdOk() { if (['KeyX', 'KeyA', 'Enter', 'Space', 'KeyK'].some((k) => this.down.has(k))) return true; return this.gps().some((g) => g.buttons[0]?.pressed || g.buttons[2]?.pressed); }
   /** right stick, sideways. Q and E stand in for it on the keyboard */
   look() { let v = (this.down.has('KeyE') ? 1 : 0) - (this.down.has('KeyQ') ? 1 : 0); for (const g of this.gps()) v += this.gpPrev['gp' + g.index]?.r || 0; return cl(v); }
+  /** right stick, up and down: pull it back to step away. Z and X, or minus and plus, on the keyboard */
+  zoom() { const on = (...k) => (k.some((c) => this.down.has(c)) ? 1 : 0); let v = on('KeyZ', 'Minus', 'NumpadSubtract') - on('KeyX', 'Equal', 'NumpadAdd'); for (const g of this.gps()) v += this.gpPrev['gp' + g.index]?.z || 0; return cl(v); }
   pad(dev) {
     const o = { x: 0, y: 0, dir: 'N', pressed: {}, released: {} }, was = this.prev[dev] || {}; for (const b of BTN) o[b] = false;
     if (dev[0] === 'g') { const g = this.gps().find((q) => 'gp' + q.index === dev), p = this.gpPrev[dev]; if (g && p && p.held === undefined) { o.x = p.x || 0; o.y = p.y || 0; o.dir = p.d; for (const b of BTN) o[b] = GP[b].some((i) => g.buttons[i]?.pressed || g.buttons[i]?.value > 0.5); } }

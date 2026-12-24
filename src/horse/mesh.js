@@ -242,6 +242,20 @@ export function horseGeometry(shape) {
   at('position', pos, 3); at('normal', nor, 3); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); at('skinWeight', sw, 4); at('aPart', parts, 1); at('aAO', ao, 1); at('aMouth', mouth, 1); g.setIndex(idx);
   J.eyeS = P.eye; J.nosS = P.nos; const out = { geometry: g, joints: J, shape: s }; cache.set(key, out); return out;
 }
+/** a stand-in for a body that is still growing: the last finished one, stretched joint by joint to the new proportions. Good enough to look at for the two seconds it is needed */
+export function stretchHorse(from, shape) {
+  const a = horseGeometry(from), s = { ...DEFAULT_SHAPE, ...shape }, o = a.shape, J = restJoints(s), P = prims(s, J), g = new THREE.BufferGeometry(); for (const k in a.geometry.attributes) if (k !== 'position') g.setAttribute(k, a.geometry.attributes[k]); g.setIndex(a.geometry.index); J.eyeS = P.eye; J.nosS = P.nos;
+  const hd = s.head / o.head, t = (0.6 + 0.4 * s.bulk) / (0.6 + 0.4 * o.bulk), w = (0.4 + 0.3 * s.barrel + 0.3 * s.bulk) / (0.4 + 0.3 * o.barrel + 0.3 * o.bulk), dn = (0.35 + 0.65 * s.barrel) / (0.35 + 0.65 * o.barrel), L = s.leg / o.leg, nk = s.neck / o.neck;
+  const S = BONES.map((n) => (/^(head|jaw|lip|fore)$/.test(n) ? [hd, hd, hd] : n.startsWith('ear') ? [hd, hd * s.ear / o.ear, hd] : /^neck|^mane/.test(n) ? [t, nk, t] : /^(root|spine|chest)$/.test(n) ? [w, 1, 1] : /^tail/.test(n) ? [1, 1, 1] : /1$/.test(n) ? [s.bulk / o.bulk, 1, 1] : [t, L, t])), F = BONES.map((n) => a.joints[n]), T = BONES.map((n) => J[n]), trunk = new Set(['root', 'spine', 'chest'].map((n) => BI[n]));
+  const p = a.geometry.attributes.position.array, si = a.geometry.attributes.skinIndex.array, sw = a.geometry.attributes.skinWeight.array, q = new Float32Array(p.length), y0 = 1.2 + (o.leg - 1) * 0.95;
+  for (let i = 0, j = 0; i < p.length; i += 3, j += 4) { let x = 0, y = 0, z = 0, m = 0; for (let k = 0; k < 4; k++) { const v = sw[j + k]; if (!v) continue; const b = si[j + k], f = F[b], u = T[b], c = S[b], belly = trunk.has(b) && p[i + 1] < y0 ? (p[i + 1] - y0) * (dn - 1) : 0; x += v * (u[0] + (p[i] - f[0]) * c[0]); y += v * (u[1] + (p[i + 1] - f[1]) * c[1] + belly); z += v * (u[2] + (p[i + 2] - f[2]) * c[2]); m += v; } q[i] = x / m; q[i + 1] = y / m; q[i + 2] = z / m; }
+  g.setAttribute('position', new THREE.BufferAttribute(q, 3)); g.userData.standIn = true; return { geometry: g, joints: J, shape: s };
+}
+/** a probe for one body: how far from o, along unit vector d, until the ray leaves the horse. Starts from inside and walks out, so it finds the near surface */
+export function surfaceProbe(shape) {
+  const s = { ...DEFAULT_SHAPE, ...shape }, P = prims(s, restJoints(s)), f = (o, d, t) => field(P, o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t, true);
+  return (o, d, max = 0.8) => { let a = 0, b = 0; while (b < max) { const v = f(o, d, b); if (v > 0) break; a = b; b += Math.max(0.012, -v * 0.7); } if (b >= max) return max; for (let i = 0; i < 7; i++) { const m = (a + b) / 2; if (f(o, d, m) > 0) b = m; else a = m; } return (a + b) / 2; };
+}
 /** nearest body-surface point along a ray from inside; used to seat hats, saddles and glasses on any shape */
 export function surfaceAlong(shape, o, d, max = 0.8) {
   const s = { ...DEFAULT_SHAPE, ...shape }, P = prims(s, restJoints(s)); let t = max; const st = 0.01;

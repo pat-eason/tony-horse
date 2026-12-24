@@ -30,8 +30,9 @@ export class Horse {
     this.mode = 'pose'; this.time = Math.random() * 100; this.springs = []; this.vis = {};
     this.setConfig(cfg);
   }
-  setConfig(cfg) {
-    const { geometry, joints: J, shape } = horseGeometry(cfg.shape); const keep = this.cfg; this.cfg = cfg; this.J = J; this.shape = shape;
+  /** body: a stand-in from stretchHorse, to look at while the real one is grown */
+  setConfig(cfg, body) {
+    const { geometry, joints: J, shape } = body || horseGeometry(cfg.shape); if (this.skin?.geometry.userData.standIn) this.skin.geometry.dispose(); const keep = this.cfg; this.cfg = cfg; this.J = J; this.shape = shape;
     applyCoat(this.coat, cfg, J);
     while (this.off.children.length) this.off.remove(this.off.children[0]);
     this.hair?.geometry.dispose(); this.hair?.material.dispose();
@@ -190,11 +191,11 @@ export class Horse {
     if (this.over > 0) { // ragdoll pose is stored in group space, so convert the trunk into the (moving) offset node
       const r = this.bones[0]; m1.copy(this.group.matrixWorld).invert().multiply(this.off.matrixWorld).invert(); v1.copy(this.overPos).applyMatrix4(m1); r.position.lerp(v1, this.over); q1.setFromRotationMatrix(m1.extractRotation(m1)).multiply(this.overQ[0]); r.quaternion.slerp(q1, this.over);
       for (let i = 1; i < BONES.length; i++) this.bones[i].quaternion.slerp(this.overQ[i], this.over); } else this.bones[0].position.copy(this.bones[0].userData.rest);
-    if(this.coverEars) for(const name of ['earL','earR']) this.bone(name).rotation.set(-1.65,0,0);
+    if (this.earSet) for (const [n, x] of [['earL', -1], ['earR', 1]]) this.bone(n).rotation.set(-0.3 + this.bone(n).rotation.x * 0.3, 0, x * this.earSet); // under a hat the ears stick out sideways, like a donkey's
     this._mouth(); this.group.updateMatrixWorld(true); this._spring(dt); this.tongue.scale.z = this.shape.head * (1 + (this.lick || 0)); this.gearTick?.(dt);
   }
   /** 0..1 jaw drop and -1..1 lip curl on top of whatever the pose is doing: used for talking, singing and chewing */
-  _mouth() { const j = this.mouth || 0, l = this.lipCurl || 0; if (!j && !l) return; const J = this.bone('jaw'), L = this.bone('lip'); J.quaternion.multiply(q1.setFromEuler(e1.set(j * (.143 + .059*j), 0, l * 0.02))); L.quaternion.multiply(q1.setFromEuler(e1.set(-0.143 * l - 0.047 * j, l * 0.036, 0))); }
+  _mouth() { const j = Math.max(this.mouth || 0, (this.grin || 0) * 0.3), l = Math.max(this.lipCurl || 0, this.grin || 0); if (!j && !l) return; const J = this.bone('jaw'), L = this.bone('lip'); J.quaternion.multiply(q1.setFromEuler(e1.set(j * (.143 + .059*j), 0, l * 0.02))); L.quaternion.multiply(q1.setFromEuler(e1.set(-0.143 * l - 0.047 * j, l * 0.036, 0))); }
   _apply(a, b) { for (let i = a; i < b; i++) { if (this.isSpring[i]) continue; const o = i * 3; this.bones[i].quaternion.setFromEuler(e1.set(this.cur[o], this.cur[o + 1], this.cur[o + 2], 'YXZ')); } }
   // ---- hair & tail springs (verlet pendulums in world space, so flips fling them around)
   _initSprings() {

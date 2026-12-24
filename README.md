@@ -80,7 +80,7 @@ Released copies are built and signed by GitHub Actions (`.github/workflows/deskt
 
 ## Modes
 
-Career, Single Session, Free Range, Create-A-Horse. In the workshop, the right stick (Q and E, or a mouse drag) turns your horse, and the camera moves in on whatever part you are changing. Multiplayer: Trot Attack, Mark Your Territory and Free Range online for up to 8; the same plus H.O.R.S.E. in split-screen for up to 4.
+Career, Single Session, Free Range, Create-A-Horse. In the workshop, the right stick turns your horse and zooms in and out (Q and E to turn, Z and X to zoom, or drag and scroll with a mouse), and the camera moves in on whatever part you are changing. Multiplayer: Trot Attack, Mark Your Territory and Free Range online for up to 8; the same plus H.O.R.S.E. in split-screen for up to 4.
 
 The first time you press start, the game asks how you want the picture and then shows the controls for whatever you are holding. Both picture settings stay in **Options**.
 
@@ -173,7 +173,7 @@ Ten of the eighteen horses are locked. The hints on the select screen say how to
 | `src/world/stages` | the eight stages and the barn skate shop; `dress-*.js` for shopfronts and facades, `clutter.js` for the small stuff |
 | `src/ui` | menus, first-run setup, HUD, intro tape, loading horse, album covers |
 | `src/data` | horses, tricks, brands, bands, songs with full lyrics, voice lines |
-| `server` | static files and WebSocket rooms |
+| `server` | static files, WebSocket rooms and the live player count (`/game/herd` shows it as JSON, by stage and mode) |
 | `site` | the front page: trailer, box, downloads. `tools/site.mjs` puts it next to the game after a build |
 | `tools/trailer` | how the trailer was filmed, rendered, cut and mixed |
 | `desktop` | the desktop app around the game, its icon and its packaging |
@@ -192,6 +192,7 @@ Everything below needs [Blender](https://www.blender.org) and is only for changi
 | a prop | `blender -b -P tools/assets/build.py -- bench taxi` |
 | a person | `blender -b -t 3 -P tools/models/people2.py -- ped8` |
 | a farm animal | `blender -b -P tools/models/animals.py -- cow pig hen` |
+| the giant hand | `blender -b -t 5 -P tools/models/hand.py` |
 | a surface | `blender -b -P tools/tex.py -- <folder of photos> brick` |
 | the horse on the loading screens | run `tools/loader/film.js` in the development page, then save its sheets to `public/ui/loader/` |
 | a stage's light, after moving anything solid | `SAMPLES=256 tools/bake.sh farm` |

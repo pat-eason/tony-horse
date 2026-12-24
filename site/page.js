@@ -78,3 +78,7 @@ function poll() {
   for (const n in lights) lights[n].classList.toggle('hit', n === 'stick' ? push(0) : n === 'rstick' ? push(2) : n === 'dpad' ? [12, 13, 14, 15].some(down) : down(PRESS[n])); const start = down(9); if (start && !was) { location.href = 'game/'; return; } was = start; requestAnimationFrame(poll);
 }
 addEventListener('gamepadconnected', () => { if (!kind) poll(); }); if (pads().length) poll();
+
+// ------------------------------------------------------------------ how many are playing right now (server/herd.js). One horse on its own is left in peace
+const herd = $('#herd'), look = () => { if (document.hidden) return; fetch('game/herd', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : { n: 0 })).then(({ n }) => { herd.hidden = !(n > 1); herd.textContent = `${n} horses playing right now`; }).catch(() => { herd.hidden = true; }); };
+look(); setInterval(look, 30000); document.addEventListener('visibilitychange', look);

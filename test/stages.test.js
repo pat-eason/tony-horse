@@ -15,6 +15,7 @@ for (const id of ['farm', 'school', 'city', 'beach', 'mall', 'track', 'ski', 'fa
   });
   test(`${id}: every gap goal exists, five glue bottles, H-O-R-S-E letters, enough things to smash`, () => {
     const names = new Set([...B.rails, ...B.gaps].map((r) => r.name)), n = (k) => B.items.filter((i) => i.kind === k).length; for (const [q] of S.goals.gaps) assert.ok(names.has(q), q);
+    for (const f of B.items) if (f.kind === 'tufts') for (let x = -f.w / 2 + 0.5; x < f.w / 2; x += Math.max(1.4, f.w / 24)) for (let z = -f.d / 2 + 0.5; z < f.d / 2; z += Math.max(1.4, f.d / 24)) { const X = f.pos[0] + x, Z = f.pos[2] + z; if (!(f.avoid || []).some(([a, b, c, d]) => X > a && X < c && Z > b && Z < d)) assert.ok(hit(new THREE.Vector3(X, f.pos[1] + 0.5, Z), new THREE.Vector3(0, -1, 0), 1.6), `grass over a hole at ${X.toFixed(1)}, ${Z.toFixed(1)}`); }
     assert.equal(n('glue'), 5); assert.equal(n('letter'), 5); assert.ok(n(S.goals.smash[0]) >= S.goals.smash[1]); assert.ok(!B.cpos.some(Number.isNaN));
   });
 }

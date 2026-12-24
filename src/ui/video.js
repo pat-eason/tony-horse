@@ -21,7 +21,7 @@ const REEL = [
   { d: 1.4, who: 2, put: [0, 1, 30, 0, 0], slam: [[2, 9, 8], [-8, 3, 5]], cam: 'long', at: [8, 1.2, 36], f: 52 },
   { d: 1.5, who: 0, put: [-6, 1, 0, -PI / 2, 0], slam: [[-13, 4, 0], [2, 8, 8]], cam: 'long', at: [-10, 1, 7], f: 54 },
   { d: 1.5, who: 1, put: [20, 6, 14, PI, 0], slam: [[-4, 2, -7], [6, 6, 0]], cam: 'long', at: [12, 1.2, 14], f: 52 },
-  { d: 6.4, who: 0, put: [0, 1, 12, PI, 0], slam: [[1, 2, -3], [2, 0, 3]], up: /Alien/, cam: 'long', at: [7, 1.2, 12], f: 58, sub: '"Every time. Every single time."', quick: 0.9 },
+  { d: 6.4, who: 0, put: [0, 1, 12, PI, 0], slam: [[1, 2, -3], [2, 0, 3]], up: /Alien/, cam: 'long', at: [11.5, 0.9, 14], f: 60, wide: 5, look: 2, sub: '"Every time. Every single time."', quick: 0.9 },
   ...['ponystable', 'santahooves', 'indeponydent', 'thrusher', 'elemane', 'elmares'].map((b, i) => ({ d: 0.42, card: i % 2 ? 'k' : 'w', brand: b, hit: true, h: '' })),
   { d: 3.4, card: 'k', logo: true, h: '<p>filmed by a horse &middot; edited by a horse<br>a game by Pat Eason</p>' },
 ];
@@ -65,7 +65,7 @@ export class Video {
   }
   film(s, dt) {
     const a = this.a, r = a.rider, c = this.cam, p = a.phase === 'ride' ? r.pos : a.focus, t = this.T, w = (k, n) => Math.sin(t * k + n) + Math.sin(t * k * 1.7 + n * 3) * 0.6;
-    if (s.cam === 'fish') { const f = r.fwd, l = Math.hypot(f.x, f.z) || 1, fx = f.x / l, fz = f.z / l, q = V(p.x - fx * 0.5 + fz * 2.15 * s.side, Math.max(0.42, p.y * 0.45 + 0.5), p.z - fz * 0.5 - fx * 2.15 * s.side); if (this.cut) this.c.copy(q); else this.c.lerp(q, 1 - Math.exp(-9 * dt)); this.l.set(p.x + fx * 0.35, p.y + 1.05, p.z + fz * 0.35); c.fov = 100; c.position.copy(this.c); c.position.y += Math.abs(Math.sin(t * 8.5)) * 0.05 + w(3, 1) * 0.015; const g = this.S.ground(W.copy(c.position).setY(c.position.y + 1), 0.5, 4); if (g && c.position.y < g.p.y + 0.35) c.position.y = g.p.y + 0.35; } else { c.position.set(...s.at); W.set(p.x, p.y + 0.7, p.z); if (this.cut) this.l.copy(W); else this.l.lerp(W, 1 - Math.exp(-(s.slam ? 16 : 7) * dt)); const d = this.l.distanceTo(c.position); c.fov = damp(this.cut ? s.f : c.fov, clamp(2 * Math.atan(2.7 / Math.max(2, d)) * 57.3, 15, s.f), 3, dt); }
+    if (s.cam === 'fish') { const f = r.fwd, l = Math.hypot(f.x, f.z) || 1, fx = f.x / l, fz = f.z / l, q = V(p.x - fx * 0.5 + fz * 2.15 * s.side, Math.max(0.42, p.y * 0.45 + 0.5), p.z - fz * 0.5 - fx * 2.15 * s.side); if (this.cut) this.c.copy(q); else this.c.lerp(q, 1 - Math.exp(-9 * dt)); this.l.set(p.x + fx * 0.35, p.y + 1.05, p.z + fz * 0.35); c.fov = 100; c.position.copy(this.c); c.position.y += Math.abs(Math.sin(t * 8.5)) * 0.05 + w(3, 1) * 0.015; const g = this.S.ground(W.copy(c.position).setY(c.position.y + 1), 0.5, 4); if (g && c.position.y < g.p.y + 0.35) c.position.y = g.p.y + 0.35; } else { c.position.set(...s.at); W.set(p.x, p.y + (s.look || 0.7), p.z); if (this.cut) this.l.copy(W); else this.l.lerp(W, 1 - Math.exp(-(s.slam ? 16 : 7) * dt)); const d = this.l.distanceTo(c.position); c.fov = damp(this.cut ? s.f : c.fov, clamp(2 * Math.atan((s.wide || 2.7) / Math.max(2, d)) * 57.3, 15, s.f), 3, dt); }
     this.cut = false; c.lookAt(this.l.x + w(1.9, 0) * 0.05, this.l.y + w(2.3, 2) * 0.05, this.l.z); c.rotateZ(w(1.3, 4) * 0.012);
   }
   render(dt) {

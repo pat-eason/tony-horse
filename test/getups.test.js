@@ -1,0 +1,6 @@
+// The hand and the hens that help fallen horses up are models with bones: the scenes in src/horse/getup.js move them by name.
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
+const glb = (f) => { const b = fs.readFileSync(new URL(`../public/models/${f}.glb`, import.meta.url)); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()); };
+test('the hand has every bone it is moved by', () => { const n = new Set(glb('hand').nodes.map((o) => o.name)); for (const k of ['arm', 'palm', ...['idx', 'mid', 'rin', 'pin', 'thu'].flatMap((f) => [1, 2, 3].map((i) => f + i))]) assert.ok(n.has(k), k); });
+test('three kinds of hen can be called on', () => { for (const h of ['hen', 'hen2', 'hen3']) assert.ok(glb(`animals/${h}`).skins?.length, h); });
+test('scenes that need a model say so, and the plain one does not', () => { const s = fs.readFileSync(new URL('../src/horse/getup.js', import.meta.url), 'utf8'); for (const [n, need] of [['Poultry Assistance', 'hasHens'], ['Hand of the Player', 'hasHand']]) assert.match(s, new RegExp(`name: '${n}'[^\\n]*need: ${need}`)); assert.doesNotMatch(s.match(/name: 'The Professional'[^\n]*/)[0], /need:/); });

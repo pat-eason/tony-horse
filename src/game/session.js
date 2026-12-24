@@ -1,6 +1,6 @@
 // A run: one stage, 1-4 local horses (split screen), optional online ghosts, one rule set.
 import { prime } from '../core/prime.js';
-import * as THREE from 'three'; import { Stage, STAGES } from '../world/stage.js'; import { FX } from '../core/fx.js'; import { Actor, Ghost } from './actor.js'; import { ChaseCam } from './camera.js'; import { Hud, COLORS } from '../ui/hud.js'; import { audio } from '../core/audio.js'; import { emptyPad } from '../core/input.js'; import { profile, GLUE_PER, GLUE_TOTAL } from './profile.js'; import { RETORT, OVER } from '../world/ponies.js'; import { Mlg } from '../ui/mlg.js'; import { fmt, esc, clamp, smooth, pick } from '../core/util.js';
+import * as THREE from 'three'; import { Stage, STAGES } from '../world/stage.js'; import { FX } from '../core/fx.js'; import { Actor, Ghost } from './actor.js'; import { ChaseCam } from './camera.js'; import { Hud, COLORS } from '../ui/hud.js'; import { audio } from '../core/audio.js'; import { emptyPad } from '../core/input.js'; import { profile, GLUE_PER, GLUE_TOTAL } from './profile.js'; import { RETORT, OVER } from '../world/ponies.js'; import { warmCast, understudies } from '../horse/getup.js'; import { Mlg } from '../ui/mlg.js'; import { fmt, esc, clamp, smooth, pick } from '../core/util.js';
 export const MODES = {
   career: { name: 'Career', timed: 120, blurb: 'Two minutes. A list of terrible ideas. Go.' }, single: { name: 'Single Session', timed: 120, blurb: 'One run, one score, no excuses.' }, free: { name: 'Free Range', timed: 0, blurb: 'No clock. No fences. Some fences.' },
   attack: { name: 'Trot Attack', timed: 120, blurb: 'Highest score when the clock runs out.' }, territory: { name: 'Mark Your Territory', timed: 120, blurb: 'Grind a rail in a combo to claim it. Beat the score to steal it.' }, horse: { name: 'H.O.R.S.E.', timed: 0, blurb: 'Obviously. Beat the last combo or take a letter.' },
@@ -18,7 +18,7 @@ export class Session {
     if (this.mode === 'career') { const done = profile.goalsFor(this.stage), gl = profile.glueFor(this.stage); this.goals = goalList(this.stage).map((g) => ({ ...g, done: !!done[g.id], n: 0 })); this.got = [0, 0, 0, 0, 0]; this.smashed = new Set(); S.setGoalItems((o) => (o.kind === 'letter' ? !done.letters : o.kind === 'tape' ? !done.tape : !gl.includes(o.it.i))); if (!done.letters) this.huds[0].letters(this.got); } else S.setGoalItems((o) => o.kind === 'glue' && this.players.length === 1 && !this.net && !profile.glueFor(this.stage).includes(o.it.i));
     if (this.mode === 'horse') { this.H = { letters: this.players.map(() => 0), turn: 0, target: 0, setter: -1 }; } this.layout(); this.pickCam = 0; this.r0 = 0;
     for (let i = 0; i < 3; i++) { S.update(1 / 60, this.actors); }
-await prime(app.r, S.scene, this.cams[0].cam);
+await Promise.race([warmCast(), new Promise((r) => setTimeout(r, 900))]); const U = understudies(); S.scene.add(U); await prime(app.r, S.scene, this.cams[0].cam); S.scene.remove(U);
   }
   get paused() { return this._paused; }
   set paused(v) { if (!!v !== !!this._paused) audio.pause(v); this._paused = !!v; }
