@@ -1,3 +1,4 @@
+import { confine } from './bounds.js';
 // Rider: the arcade skateboard simulation. Fixed 120 Hz, ray-based, no rigid bodies.
 // `pos` is the point where the hooves meet the world. `up` is the surface normal, `fwd` the direction of travel.
 import * as THREE from 'three';
@@ -21,7 +22,7 @@ export class Rider {
   get maxPush() { return 10.2 + 2.6 * st(this, 1) + (this.special ? 1.6 : 0); }
   get maxCrouch() { return 12.6 + 3.2 * st(this, 1) + (this.special ? 1.8 : 0); }
   spawn(s) {
-    this.home = s; this.pos.set(...s.pos); this.fwd.set(Math.sin(s.ry), 0, Math.cos(s.ry)); this.up.copy(Y); this.vup.copy(Y); this.vel.set(0, 0, 0); this.state = 'ground'; this.sw = false; this.swT = 0; this.trick = null; this.grab = null; this.spin = 0; this.spinV = 0; this.crouch = 0; this.landT = 9; this.air = 0; this.bal = { x: 0, v: 0, t: 0 }; this.lean = 0; this.steer = 0; this.spinWait = null; this.push = 0; this.safe = { pos: this.pos.clone(), ry: s.ry }; this.vert = null; this.rail = null; this.combo.reset(); this._orient(1, true);
+    this.home = s; this.pos.set(...s.pos); confine(this.stage?.B, this.pos, 0.2); this.fwd.set(Math.sin(s.ry), 0, Math.cos(s.ry)); this.up.copy(Y); this.vup.copy(Y); this.vel.set(0, 0, 0); this.state = 'ground'; this.sw = false; this.swT = 0; this.trick = null; this.grab = null; this.spin = 0; this.spinV = 0; this.crouch = 0; this.landT = 9; this.air = 0; this.bal = { x: 0, v: 0, t: 0 }; this.lean = 0; this.steer = 0; this.spinWait = null; this.push = 0; this.safe = { pos: this.pos.clone(), ry: s.ry }; this.vert = null; this.rail = null; this.combo.reset(); this._orient(1, true);
   }
   // ------------------------------------------------------------------ frame + input buffering
   frame(dt, pad) {
@@ -35,7 +36,12 @@ export class Rider {
   take(k) { if (this.buf[k] > 0) { this.buf[k] = 0; return true; } return false; }
   _special(btn) { if (!this.special) return null; const s = SPECIALS.find((q) => q.btn === btn && this._recent(q.seq)); if (s) this.hist.length = 0; return s; }
   /** the map ends here, whatever the collision thinks */
-  _inside() { const L = this.stage.B?.limit, p = this.pos, v = this.vel; if (!L) return; if (p.x < L[0] + 0.2) { p.x = L[0] + 0.2; v.x = Math.max(v.x, 0); } else if (p.x > L[2] - 0.2) { p.x = L[2] - 0.2; v.x = Math.min(v.x, 0); } if (p.z < L[1] + 0.2) { p.z = L[1] + 0.2; v.z = Math.max(v.z, 0); } else if (p.z > L[3] - 0.2) { p.z = L[3] - 0.2; v.z = Math.min(v.z, 0); } }
+  // Vehicles and other riders can displace us after the physics step.
+  pushAside(direction, distance) {
+    this.pos.addScaledVector(direction, distance);
+    this._inside();
+  }
+  _inside() { confine(this.stage.B, this.pos, 0.2, this.vel); }
   step(dt) {
     this.time += dt; for (const k in this.buf) this.buf[k] -= dt; if (this.frozen) return; this.landT += dt;
     if (this.pos.y < this.stage.killY) { this.respawn(true); return; }
@@ -66,7 +72,7 @@ export class Rider {
     if (this.reverting > 0) this.reverting -= dt; else if (this.landT < 0.28 && this.fromVert && this.take('revert')) this._revert();
     if (this.buf.manual > 0 && s > 2.2 && (this.landT < 0.3 || !this.combo.active || this.reverting > 0) && n.y > 0.6) this._manual();
     else if (this.buf.flip > 0 && this.special && s > 2) { const sp = SPECIALS[8]; if (this._recent(sp.seq)) { this.take('flip'); this.hist.length = 0; this._manual(sp); } }
-    if (n.y > 0.96 && this.surf !== 'water') { this.safeT = (this.safeT || 0) + dt; if (this.safeT > 1) { this.safeT = 0; this.safe.pos.copy(this.pos); this.safe.ry = Math.atan2(this.fwd.x, this.fwd.z); } }
+    if (n.y > 0.96 && this.surf !== 'water') { this.safeT = (this.safeT || 0) + dt; if (this.safeT > 1) { this.safeT = 0; this.safe.pos.copy(this.pos); confine(this.stage.B, this.safe.pos, 0.2); this.safe.ry = Math.atan2(this.fwd.x, this.fwd.z); } }
   }
   /** advance along the surface; returns false if we left it */
   _move(dt, s) {
@@ -223,7 +229,7 @@ export class Rider {
   bail(why, n) { if (this.state === 'bail') return; const lost = this.combo.drop(); this.stat.bails++; const v = this.vel.clone(); if (why === 'wall') v.addScaledVector(n, -v.dot(n) * 1.4).setY(v.y + 2.5); else if (this.state === 'rail') v.addScaledVector(t1.crossVectors(Y, this.fwd), Math.sign(this.bal.x || 1) * -3).setY(3); else if (why === 'manual') v.setY(3.4); else v.addScaledVector(n, 2.2);
     const ax = V().crossVectors(Y, this.fwd).multiplyScalar(why === 'manual' && !this.nose ? -4 : 5.5).addScaledVector(this.fwd, (Math.random() - 0.5) * 6).addScaledVector(Y, (Math.random() - 0.5) * 5); this.state = 'bail'; this.trick = null; this.grab = null; this.vert = null; this.rail = null; this.push = 0; this.on('bail', { why, lost, vel: v, spin: ax }); }
   hitBy(vel) { if (this.state === 'bail' || this.frozen) return; this.vel.copy(vel).multiplyScalar(1.1).setY(6.5); this.bail('hit', Y); }
-  recover(pos, ry) { this.pos.copy(pos); this.vel.set(0, 0, 0); this.up.copy(Y); this.vup.copy(Y); this.fwd.set(Math.sin(ry), 0, Math.cos(ry)); this.state = 'ground'; this.sw = false; this.trickQ.identity(); this.landT = 9; this.crouch = 0; this.buf = {}; this.spin = 0; this.lean = 0; this._orient(1, true); }
+  recover(pos, ry) { this.pos.copy(pos); confine(this.stage.B, this.pos, 0.2); this.vel.set(0, 0, 0); this.up.copy(Y); this.vup.copy(Y); this.fwd.set(Math.sin(ry), 0, Math.cos(ry)); this.state = 'ground'; this.sw = false; this.trickQ.identity(); this.landT = 9; this.crouch = 0; this.buf = {}; this.spin = 0; this.lean = 0; this._orient(1, true); }
   // ------------------------------------------------------------------ orientation + animation state
   _orient(dt, snap) {
     let up = this.up, f = t1; if (this.state === 'bail') return;

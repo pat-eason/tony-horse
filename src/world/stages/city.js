@@ -61,7 +61,7 @@ function build(B) {
   B.item('taxi', 0, 0, 0, 0, { path: round(loop, 4), at: 0.1 }).item('taxi', 0, 0, 0, 0, { path: round(loop, 4), at: 0.6 }).item('car', 0, 0, 0, 0, { path: round(inner, 4), at: 0.3, c: '#7a2f5a' }).item('taxi', 0, 0, 0, 0, { path: round(inner, 4), at: 0.8 });
   B.item('spawn', 0, P + 0.05, 2.6, 0).item('spawn', -5, P + 0.05, 1, 0).item('spawn', 5, P + 0.05, 1, 0).item('spawn', 16, P + 0.05, 10, PI);
   B.item('fountain', 0, P, 8.5, 0, { r: 3.6, jy: 0.3, jets: [[0, 0, 7], ...Array.from({ length: 5 }, (_, i) => [Math.sin(i * 1.257) * 2.4, Math.cos(i * 1.257) * 2.4, 4])], arc: 1 }); B.item('fountain', 0, P + U + 1.55, -13, 0, { statue: 1, s: 1, jets: [], r: 0 });
-  letters(B, [[0, 2.8, 24], [29, 7.2, -12], [-50.5, 5.2, 4], [30, 5.2, 45], [56, 8.6, -30]]); glue(B, [[44, 1.5, -46], [-62, 4.8, 6], [0, 11.5, 46]]); B.item('tape', -14, 4.3, 38.6);
+  letters(B, [[0, 2.8, 24], [29, 7.2, -12], [-50.5, 4.2, 10], [30, 5.2, 45], [56, 8.6, -30]]); glue(B, [[44, 1.5, -46], [-62, 4.8, 6], [0, 5.5, 49]]); B.item('tape', -14, 4.3, 38.6);
   for (const [x, z] of [[-28.6, 10], [28.8, -16], [-10, -36.8], [20, 37], [41, 8]]) B.item('hydrant', x, S, z, x); for (const [x, z, r] of [[-28.6, 14, PI / 2], [28.8, 17, -PI / 2], [24, -37, 0]]) B.item('mailbox', x, S, z, r); for (const [x, y, z] of [[-24.8, S, 22], [25, S, -22], [-6, P, 18], [12, P, -3.5], [-41, S, -8], [2, S, 37.4]]) B.item('trashcan', x, y, z, x);
   B.item('cart', 20, P, 7, -PI / 2.4).item('npc', 18.3, P, 6.5, -1.4, { v: 4 }).item('cart', -44.5, S, 2, PI / 2); B.at(20, P, 7, -PI / 2.4, () => B.cbox(0, 0, 0, 1.2, 1.1, 2.2, 'metal')); B.at(-44.5, S, 2, PI / 2, () => B.cbox(0, 0, 0, 1.2, 1.1, 2.2, 'metal'));
   for (const [x, y, z, v] of [[-15, P, 12, 0], [7, P, 14, 1], [-20, P, 0, 2], [16, P, 2, 3], [-8, S, -39.5, 6], [10, S, -39, 7], [22, S, -39.6, 1], [-26, S, 24, 5], [27, S, 4, 2], [-42.5, S, -26, 0], [42, S, 34, 6], [-12.6, S, 38.4, 3]]) B.item('npc', x, y, z, x, { v }); B.item('pigeons', -8, P, -1.5, 0, { n: 11 }).item('pigeons', 9, S + 2.6, 48.4, 0, { n: 7 }).item('camera', 10.5, S, 24.6, PI).item('boombox', -4.2, P, 13.6, 0).item('tv', 24, S, -38.8, 0, { b: 'neighstation' });
@@ -69,6 +69,8 @@ function build(B) {
   B.gap('Stair Master', 750, [0, 16, 13, 7, P, 6], [0, 25.6, 14, 6, -1, 1.2]); B.gap('Wallenbarn Drop', 1000, [0, -8, 9, 5, P + U, 8], [0, 1, 10, 6, P - 0.2, P + 0.6]); B.gap('Street Leap', 1500, [0, 22, 60, 9, 0.5, 8], [0, 39, 90, 5, -0.1, 1]); B.gap('Car Park to Sidewalk', 1200, [54, -20, 13, 34, 4.8, 12], [44, -20, 7.6, 36, -1, 1]); B.gap('Bank to Bank', 800, [0, 44, 90, 5, 1, 8], [0, 48, 90, 5, 2.4, 3.6]);
   dressCity(B, S, P); streetCity(B, S, P); cornersCity(B, S, P); for (const [x, y, z, r, k] of [[-8, P, 8, 0.4, 1], [-6.4, P, 7.2, -0.5, 2], [-9.4, P, 6.8, 1.0, 3], [14, P, -6, 0.6, 0], [15.4, P, -5, -0.9, 4], [-30, S, -38, 0.2, 1]]) B.item('pony', x, y, z, r, { k });
    clutter(B, 'city'); bounds(B, -65, -64, 65.5, 52, 40); under(B, -67, 41.8, 67, 54); under(B, -67, -66, 67, -39.7); B.cbox(-42.4, 0, -42.2, 2.4, 14, 0.6, 'concrete'); B.cbox(39.1, 0, -43.4, 0.6, 14, 3.4, 'concrete');
+  // The factory is the only room north of the shop row.
+  B.playAreas = [[-65, -54, 65.5, 52], [-65, -64, -43.5, -40]];
   // Wall notices
   B.sign("TOW ZONE\nBY THE REINS", -29.0, 6, 51.58, 4, 1.5, Math.PI, { wall: 'concrete', style: 'stencil', glow: false, fg: '#fff4d9', bg: '#164450' });
   B.sign("PARKING\n2 BALES / HR", -8.0, 4.6, 51.58, 3, 1.6, Math.PI, { wall: 'concrete', style: 'enamel', glow: false, fg: '#fff4d9', bg: '#164450' });

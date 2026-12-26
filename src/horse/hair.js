@@ -87,7 +87,7 @@ export function hairMesh(cfg, J, skeleton) {
       for(let i=0;i<=52;i++) {
         const t=i/52, f=Math.sin(Math.PI*t)**.45, p=path.getPoint(t), d=path.getTangent(t);
         p.x=(j-3)*.005*f;
-        pts.push(p.addScaledVector(V([0,d.z,-d.y]),-.011+f*(.029-.001*(j-3)**2+.0015*Math.cos(i*.7+j))));
+        pts.push(p.addScaledVector(V([0,d.z,-d.y]),-.011+f*(.026-.001*(j-3)**2+.0015*Math.cos(i*.7+j))));
       }
       const root=t=>nb(.105+.87*t,0)(0), tint=t=>shade(t,j,7,.87);
       card(pts,t=>.008,X,root,tint,V([0,1,-1]));
@@ -95,7 +95,19 @@ export function hairMesh(cfg, J, skeleton) {
     }
   }
   const S = cfg.mane, N = 22;
-  if (S === 0) { curtain(-1, 0.38, 4, { sway: 0.65, u0: 0.1 }); roll(); for (let i = 0; i < 64; i++) { const u = 0.1 + 0.845 * i / 63; drape(u, -1, (0.32 + R() * 0.09) * Math.min(1, .08 + (u - 0.1) * 4,.1+(1-u)*6), 0.007 + R() * 0.007, i, 64, 0.7); } fore(0.32, 0.014, 23, [-0.75, 0.75, 0]); }
+  if (S === 0) {
+    // Keep the four layers and 64 locks, with a shorter fall on the off side.
+    curtain(-1, .445, 3, { sway: .65, u0: .1 });
+    curtain(1, .285, 1, { sway: .52, u0: .12 });
+    roll();
+    for (let i = 0; i < 64; i++) {
+      const short = i % 3 === 1, u = .1 + .845 * i / 63;
+      const taper = Math.min(1, .08 + (u - .1) * 4, .1 + (1 - u) * 6);
+      const length = (short ? .235 : .367) + R() * .087 + .022 * Math.sin(25 * u);
+      drape(u, short ? 1 : -1, length * taper, .008 + R() * .008, i, 64, short ? .52 : .7);
+    }
+    fore(.32, .014, 23, [-.75, .75, 0]);
+  }
   if (S === 1) { curtain(-1, 0.72, 5, { sway: 0.95 }); curtain(1, 0.5, 4, { sway: 0.95 }); for (const q of [-1, 1]) for (let i = 0; i < 9; i++) drape(0.04 + 0.94 * i / 8, q, 0.6, 0.035, i, 9, 0.95); fore(0.34, 0.03, 6, [-0.75, 0.7, 0], 0.02); }
   if (S === 2) { for (let i = 0; i < 30; i++) up(0.03 + 0.97 * i / 29, 0.19, 0.035, i, 30, 0.15); fore(0.13, 0.026, 3, [0.7, 0.6, 0]); }
   if (S === 3) { for (let i = 0; i < 8; i++) up(0.06 + 0.93 * i / 7, 0.36, 0.05, i, 8, 0.05, 0.8); fore(0.26, 0.04, 1, [0.9, 0.6, 0]); }

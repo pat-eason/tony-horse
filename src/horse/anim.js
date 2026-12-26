@@ -39,7 +39,10 @@ function ride(h, av) {
   if (s < 0.35 && c < 0.1 && av.code === A.RIDE) { idle(h, av); return 12; }
   const [of, duty, amp0, lift] = s < 2.6 ? GAITS.walk : s < 6 ? GAITS.trot : GAITS.gallop, amp = amp0 * clamp(s / 3, 0.35, 1);
   const osc = ph * TAU, rock = fast * run;
-  h.bt.y = -0.05 - 0.05 * rock + run * (sin(osc * (fast ? 1 : 2) + 0.6) * (0.03 + 0.05 * rock)) - gl * (0.10 + 0.06 * clamp(s / 12)) - c * 0.27;
+  // Blend the two-beat trot into the gallop. Reuse both oscillators for
+  // head carriage so the torso no longer changes frequency in a single frame.
+  const trotBeat = sin(osc*2 + .6), gallopBeat = sin(osc + .6);
+  h.bt.y = -0.05 - 0.05 * rock + run * (lerp(trotBeat, gallopBeat, fast) * (0.03 + 0.05 * rock)) - gl * (0.10 + 0.06 * clamp(s / 12)) - c * 0.27;
   h.bt.pitch = rock * sin(osc + 2.0) * 0.10 + c * 0.03; h.bt.roll = -lean * 0.20 * clamp(s / 6);
   h.rot('spine', rock * sin(osc + 0.5) * 0.10, lean * 0.10).rot('chest', -rock * sin(osc + 0.9) * 0.08, lean * 0.10);
   for (const [i, l] of LEGS.entries()) {
@@ -48,7 +51,7 @@ function ride(h, av) {
     const gz = (l[0] === 'f' ? 0.16 : -0.14) * (0.5 + c * 0.7), gx = (l[1] === 'L' ? 1 : -1) * (0.05 + c * 0.05);
     h.foot(l, gx * gl, y * run + av.ground[i], z * run + gz * gl);
   }
-  const nod = rock * sin(osc + 1.2) * 0.13 + (1 - fast) * run * sin(osc * 2) * 0.04;
+  const nod = rock * sin(osc + 1.2) * 0.13 + (1 - fast) * run * trotBeat * 0.04;
   h.rot('neck1', 0.22 + 0.24 * fast + nod + c * 0.42, lean * 0.16).rot('neck2', 0.08 + c * 0.05 + nod * 0.4, lean * 0.2).rot('head', -0.18 - 0.20 * fast - nod * 0.8 - c * 0.42, lean * 0.12, -lean * 0.1);
   h.rot('earL', -0.5 * fast - 0.5 * c).rot('earR', -0.5 * fast - 0.5 * c).rot('tail1', 0.55 * fast + 0.25 * gl).rot('jaw', 0.04 + 0.08 * fast + (s > 13 ? 0.14 : 0));
   return av.push > 0.5 ? 26 : 15;

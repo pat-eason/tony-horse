@@ -138,7 +138,7 @@ Ten of the eighteen horses are locked. The hints on the select screen say how to
 | Maximus Minimus | Land a 50,000 point combo. He is thirty-one inches tall and he is not a pony. |
 | Butterscotch Biscuit | Flatten 20 ponies. She is one, and she has opinions about it. |
 | Eunice Corn, Peg Assist, Elmare Gluefoot | Find 5, 15 and all 40 bottles of Elmare's Glue |
-| The Trojan, Neighpalm Death | Complete 10 and 40 career goals |
+| The Trojan, KnightMare | Complete 10 and 40 career goals |
 
 **On the menus**
 

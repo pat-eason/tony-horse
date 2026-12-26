@@ -51,10 +51,10 @@ export function loftDist(p, x, y, z, out) {
 function prims(s, J) {
   const b = s.barrel, u = s.bulk, hd = s.head, by = (s.leg - 1) * 0.95, t = 0.6 + 0.4 * u, L = s.leg, out = [], add = (st, o) => out.push(loft(st, o));
   const ty = 1.2 + by, T = (z, up, dn, w, b1, b2) => [0, ty, z, up, dn * (0.35 + 0.65 * b), w * (0.4 + 0.3 * b + 0.3 * u), b1, b2];
-  add([T(-1.015, 0.13, 0.1, 0.05, 'root'), T(-0.96, 0.242, 0.18, 0.148, 'root'), T(-0.85, 0.312, 0.23, 0.226, 'root'), T(-0.68, 0.353, 0.245, 0.262, 'root'), T(-0.5, 0.357, 0.235, 0.265, 'root'), T(-0.32, 0.338, 0.29, 0.277, 'root', 'spine'), T(-0.14, 0.305, 0.345, 0.296, 'spine'), T(0.04, 0.3, 0.383, 0.3, 'spine'), T(0.18, 0.335, 0.406, 0.282, 'spine', 'chest'), T(0.3, 0.375, 0.38, 0.25, 'chest'), T(0.44, 0.35, 0.365, 0.218, 'chest'), T(0.565, 0.265, 0.27, 0.19, 'chest'), T(0.635, 0.15, 0.135, 0.138, 'chest', 'neck1')], { k: 0.09, e: 2.15, tri: 0.42, cap: 1.1 });
+  add([T(-1.015, 0.13, 0.1, 0.05, 'root'), T(-0.96, 0.242, 0.18, 0.148, 'root'), T(-0.85, 0.312, 0.23, 0.226, 'root'), T(-0.68, 0.353, 0.245, 0.262, 'root'), T(-0.5, 0.357, 0.235, 0.265, 'root'), T(-0.32, 0.338, 0.265, 0.27, 'root', 'spine'), T(-0.14, 0.313, 0.324, 0.291, 'spine'), T(0.04, 0.308, 0.379, 0.3, 'spine'), T(0.18, 0.335, 0.406, 0.282, 'spine', 'chest'), T(0.3, 0.375, 0.38, 0.25, 'chest'), T(0.44, 0.35, 0.365, 0.218, 'chest'), T(0.565, 0.265, 0.27, 0.19, 'chest'), T(0.635, 0.15, 0.135, 0.138, 'chest', 'neck1')], { k: 0.09, e: 2.15, tri: 0.42, cap: 1.1 });
   // neck: from inside the chest up to the poll
   const N = (y, z, c, th, w, b1, b2) => [0, y, z, c * (0.7 + 0.3 * u), th * (0.6 + 0.4 * u), w * t, b1, b2], n1 = J.neck1, n2 = J.neck2, h = J.head, mid = (p, q, k) => [p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k];
-  add([N(n1[1] - 0.17, n1[2] - 0.2, 0.27, 0.32, 0.185, 'chest'), N(n1[1] - 0.02, n1[2] - 0.05, 0.225, 0.3, 0.162, 'chest', 'neck1'), N(...mid(n1, n2, 0.42), 0.2, 0.248, 0.138, 'neck1'), N(...mid(n1, n2, 0.95), 0.175, 0.184, 0.114, 'neck1', 'neck2'), N(...mid(n2, h, 0.6), 0.149, 0.131, 0.098, 'neck2'), N(h[1] - 0.03, h[2] - 0.045, 0.105, 0.118, 0.082, 'neck2', 'head')], { k: 0.095, e: 2.1, tri: 0.35 });
+  add([N(n1[1] - 0.17, n1[2] - 0.2, 0.27, 0.32, 0.185, 'chest'), N(n1[1] - 0.02, n1[2] - 0.05, 0.225, 0.3, 0.162, 'chest', 'neck1'), N(...mid(n1, n2, 0.42), 0.214, 0.219, 0.135, 'neck1'), N(...mid(n1, n2, 0.95), 0.198, 0.157, 0.111, 'neck1', 'neck2'), N(...mid(n2, h, 0.6), 0.162, 0.116, 0.096, 'neck2'), N(h[1] - 0.03, h[2] - 0.045, 0.105, 0.118, 0.082, 'neck2', 'head')], { k: 0.095, e: 2.1, tri: 0.35 });
   // head: stations along the profile from the poll (s) with offsets toward the face (p)
   const ay = -0.6418, az = 0.7669, H = (q, p, x, f, bk, w, b1, b2) => [x * hd, h[1] + (q * ay + p * az) * hd, h[2] + (q * az - p * ay) * hd, f * hd, bk * hd, w * hd, b1, b2 || b1];
   add([H(-0.06, 0, 0, 0.068, 0.09, 0.062, 'head'), H(0.03, 0, 0, 0.092, 0.15, 0.09, 'head'), H(0.1, 0, 0, 0.101, 0.18, 0.108, 'head'), H(0.17, 0, 0, 0.1, 0.18, 0.113, 'head'), H(0.24, 0, 0, 0.091, 0.155, 0.091, 'head'), H(0.31, 0, 0, 0.085, 0.12, 0.075, 'head'), H(0.4, 0, 0, 0.081, 0.09, 0.064, 'head'), H(0.49, 0, 0, 0.078, 0.066, 0.066, 'head'), H(0.55, 0, 0, 0.086, 0.064, 0.074, 'head'), H(0.592, -0.004, 0, 0.076, 0.066, 0.069, 'head'), H(0.612, -0.01, 0, 0.05, 0.056, 0.05, 'head')], { k: 0.024, e: 2.55, tri: 0.29, cap: 0.6 });
@@ -119,7 +119,7 @@ function field(P, x, y, z, coarse) {
 const cache = new Map();
 /** grid lines: fine where the animal has detail (face, legs), coarse elsewhere */
 const axis = (stops) => { const o = [stops[0][0]]; for (let i = 0; i < stops.length - 1; i++) { const [a, h] = stops[i], b = stops[i + 1][0], n = Math.max(1, Math.round((b - a) / h)); for (let k = 1; k <= n; k++) o.push(a + (b - a) * k / n); } return o; };
-const keyOf = (s) => JSON.stringify([6, s.leg, s.barrel, s.neck, s.head, s.ear, s.bulk]);
+const keyOf = (s) => JSON.stringify([7, s.leg, s.barrel, s.neck, s.head, s.ear, s.bulk]);
 export const hasHorse = (shape) => { const k = keyOf({ ...DEFAULT_SHAPE, ...shape }); return cache.has(k) || k; }, seedHorse = (k, o) => cache.set(k, o);
 export function horseGeometry(shape) {
   const s = { ...DEFAULT_SHAPE, ...shape }, key = keyOf(s);

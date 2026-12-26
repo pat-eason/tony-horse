@@ -1,6 +1,6 @@
 // Mane Beach. References: Venice and Santa Monica (promenade, pastel apartments over shops, palms, sand-side skate bowls, blue lifeguard towers),
 // wooden amusement piers with a ferris wheel at the end, and the pilings underneath them.
-import { clutter } from './clutter.js'; import { PI, ledge, planter, lampPost, bounds, letters, glue, tree, pyramid, building } from './kit.js'; import { place, bowl, floorWith, palm, bulbs, horizon, people, ponies, flat } from './kit2.js';
+import { clutter } from './clutter.js'; import { PI, fence, ledge, planter, lampPost, bounds, letters, glue, tree, pyramid, building } from './kit.js'; import { place, bowl, floorWith, palm, bulbs, horizon, people, ponies, flat } from './kit2.js';
 const D = 1.4, X = { collide: false }, PK = 0.35;
 function build(B) {
   const P = (id, x, y, z, r, o) => place(B, id, x, y, z, r, o), it = (k, x, y, z, r, o) => B.item(k, x, y, z, r, o), pastel = [[1.0, 0.86, 0.78], [0.78, 0.98, 0.98], [1.08, 1.0, 0.72], [1.0, 0.78, 0.84], [0.84, 0.92, 1.08], [0.98, 0.98, 0.92]];
@@ -17,7 +17,9 @@ function build(B) {
   B.box(0, 0, -9.4, 128, D, 0.8, 'concrete', X); // the shop doors are at promenade level: raise their floors
   B.at(13, 0, -8.9, 0, () => { B.sign('HOTEL', 0, 19.4, 0, 9, 2.6, 0, { fg: '#ff5fa2', bg: '#241830', font: 'Black Ops One', glow: true, back: 'darksteel' }); B.sign('CALIFOALNIA', 0, 18.1, 0, 9, 1.2, 0, { fg: '#6fe0ff', bg: '#241830', font: 'Anton', glow: true, back: 'darksteel' }); for (const q of [-4, 4]) B.box(q, 17, -0.4, 0.2, 5, 0.2, 'darksteel', X); });
   // ---- dodgem pavilion at the east end
-  B.at(50, D, -8, 0, () => { const w = 27, d = 17; for (const q of [-13, -4.4, 4.4, 13]) for (const z of [-6.6, 7.6]) B.box(q, 0, z, 0.4, 3.6, 0.4, 'paintmetal', { tint: [0.75, 0.16, 0.12] }); B.box(0, 3.6, 0.5, w + 1, 0.7, d, 'paintmetal', { tint: [0.95, 0.9, 0.78], bottom: true, top: 'rooftar', grind: true, gname: 'Dodge City', gtype: 'metal' }); B.floor(-12.6, -6.4, 12.6, 7.4, 0.03, 'smooth', { tint: [0.5, 0.5, 0.54] }); for (const [x, z, a, b] of [[0, -6.5, 25.6, 0.4], [-8.7, 7.6, 8, 0.4], [8.7, 7.6, 8, 0.4], [-12.8, 0.5, 0.4, 14.4], [12.8, 0.5, 0.4, 14.4]]) B.box(x, 0, z, a, 0.5, b, 'paintmetal', { tint: [0.9, 0.7, 0.12], grind: a > b ? 'x' : 'z', gname: 'Bumper to Bumper', gtype: 'metal' }); B.sign('DODGE-EMS   •   NO BITING   •   NO KICKING', 0, 3.72, 9.02, 15, 0.52, 0, { fg: '#ffe08a', bg: '#7a1420', font: 'Anton', glow: true }); B.box(0, 0, -7.2, 27, 3.6, 0.5, 'plaster', { tint: [0.4, 0.62, 0.7] }); B.art('haydrenaline', 'banner', 0, -6, 1.2, -6.92, 7, 0); B.art('mountainchew', 'banner', 1, 6, 1.2, -6.92, 7, 0); for (let i = 0; i < 14; i++) for (const z of [-3.6, 0.5, 4.6]) if ((i + z) % 2 | 0) B.quad([-11.8 + i * 1.75, 3.58, z - 0.2], [-11 + i * 1.75, 3.58, z - 0.2], [-11 + i * 1.75, 3.58, z + 0.7], [-11.8 + i * 1.75, 3.58, z + 0.7], ['lamp', 'lamp', 'neonpink', 'neonblue'][i % 4], X); [[-7, -2], [3, 2], [8, -3], [-2, 4]].forEach(([x, z], i) => it('dodgem', x, 0.05, z, i * 1.7, { area: [38.6, -13, 61.4, -1.6], c: ['#c2301c', '#22408a', '#e9c23a', '#2f7a4a'][i] })); });
+  B.at(50, D, -8, 0, () => { const w = 27, d = 17; for (const q of [-13, -4.4, 4.4, 13]) for (const z of [-6.6, 7.6]) B.box(q, 0, z, 0.4, 3.6, 0.4, 'paintmetal', { tint: [0.75, 0.16, 0.12] }); B.box(0, 3.6, 0.5, w + 1, 0.7, d, 'paintmetal', { tint: [0.95, 0.9, 0.78], bottom: true, top: 'rooftar' });
+    B.grind([[-14, 4.3, -6.6], [-14, 4.3, 9], [13.6, 4.3, 9], [13.6, 4.3, -6.6]], 'metal', 'Dodge City');
+    B.floor(-12.6, -6.4, 12.6, 7.4, 0.03, 'smooth', { tint: [0.5, 0.5, 0.54] }); for (const [x, z, a, b] of [[0, -6.5, 25.6, 0.4], [-8.7, 7.6, 8, 0.4], [8.7, 7.6, 8, 0.4], [-12.8, 0.5, 0.4, 14.4], [12.8, 0.5, 0.4, 14.4]]) B.box(x, 0, z, a, 0.5, b, 'paintmetal', { tint: [0.9, 0.7, 0.12], grind: a > b ? 'x' : 'z', gname: 'Bumper to Bumper', gtype: 'metal' }); B.sign('DODGE-EMS   •   NO BITING   •   NO KICKING', 0, 3.72, 9.02, 15, 0.52, 0, { fg: '#ffe08a', bg: '#7a1420', font: 'Anton', glow: true }); B.box(0, 0, -7.2, 27, 3.6, 0.5, 'plaster', { tint: [0.4, 0.62, 0.7] }); B.art('haydrenaline', 'banner', 0, -6, 1.2, -6.92, 7, 0); B.art('mountainchew', 'banner', 1, 6, 1.2, -6.92, 7, 0); for (let i = 0; i < 14; i++) for (const z of [-3.6, 0.5, 4.6]) if ((i + z) % 2 | 0) B.quad([-11.8 + i * 1.75, 3.58, z - 0.2], [-11 + i * 1.75, 3.58, z - 0.2], [-11 + i * 1.75, 3.58, z + 0.7], [-11.8 + i * 1.75, 3.58, z + 0.7], ['lamp', 'lamp', 'neonpink', 'neonblue'][i % 4], X); [[-7, -2], [3, 2], [8, -3], [-2, 4]].forEach(([x, z], i) => it('dodgem', x, 0.05, z, i * 1.7, { area: [38.6, -13, 61.4, -1.6], c: ['#c2301c', '#22408a', '#e9c23a', '#2f7a4a'][i] })); });
   // ---- the pier
   B.box(21, D - 0.35, 38, 20, 0.35, 52, 'planks', { top: 'boardwalk', bottom: true }); for (let z = 15; z <= 63; z += 6) for (const x of [12.4, 18, 24, 29.6]) { B.cyl(x, -2, z, 0.24, D + 1.7, 'bark', { seg: 8, cap: false, tint: [0.85, 0.8, 0.75] }); B.cbox(x, -1, z, 0.44, D + 0.7, 0.44, 'wood'); } for (let z = 18; z <= 60; z += 12) B.tube([[12.4, 0.2, z - 3], [29.6, D - 0.5, z - 3]], 0.07, 'bark', { seg: 5 }); B.rail([[32.2, 0.62, 16], [32.2, 0.62, 43]], { h: 0.62, gap: 4, name: 'Pier Pressure', mat: 'greywood', r: 0.08, type: 'wood' });
   for (const s of [-1, 1]) { const x = 21 + s * 9.85; B.rail([[x, D + 1.05, 13.5], [x, D + 1.05, 63.7]], { h: 1.05, gap: 2.4, name: 'Off the Short Pier', mat: 'whitewood', r: 0.06, type: 'wood' }); for (const q of [0.35, 0.7]) B.tube([[x, D + q, 13.5], [x, D + q, 63.7]], 0.03, 'whitewood', { seg: 4 }); B.cbox(x, D, 38.6, 0.1, 1, 50, 'wood'); } B.rail([[11.2, D + 1.05, 63.7], [30.8, D + 1.05, 63.7]], { h: 1.05, gap: 2.4, name: 'Long Walk', mat: 'whitewood', r: 0.06, type: 'wood' }); B.cbox(21, D, 63.7, 19.6, 1, 0.1, 'wood');
@@ -49,10 +51,49 @@ function build(B) {
   people(B, [[-41, -5.6, 0, 0], [-28, -4, 1, 1], [-17, -6.4, 0.4, 2], [-3, -5, 2, 3], [9, -6, 0, 4], [26, -5, 0.6, 5], [36, 6, 2, 6], [-33, 8.6, 0, 7], [17, 24, 1.6, 0], [25, 31, -1.4, 1], [16, 40.6, 1.4, 2], [25.6, 60, 0, 3], [26.6, 23, 1.2, 4]], D); people(B, [[3.6, 27, 0, 5], [44, 21, 2, 6], [55, 35.6, 0, 7], [55, 40.6, PI, 0], [-5, 24.4, 0.4, 1], [40, 34, 1, 2]]); people(B, [[0, 0, 0, 3, { path: [[-54, -1], [34, -1.4], [34, 0.2], [-54, 0.4]] }], [0, 0, 0, 6, { path: [[30, 7.4], [-50, 6.6], [-50, 7.4], [30, 8.4]] }]], D); it('camera', -9.4, PK, 33, -1.6).item('boombox', -46.6, PK, 41.6, 0.6).item('segway', -30, D, 4.6, PI / 2, { path: [[-54, 4.6], [30, 5], [30, 3.8], [-54, 3.4]] });
   ponies(B, [[-2.4, 28, 0.4, 2], [9, 24, 1.2, 0], [51, 21, -1, 1], [-26, 41, 2.8, 3], [-42, 40.6, 2.4, 4]], 0); ponies(B, [[-20, -1.6, 0.4, 2], [-18.6, -2.6, -0.4, 4], [22.6, 42, 0.2, 0]], D);
   it('spawn', 0, D + 0.05, 7, PI / 2 * -1).item('spawn', 0, D + 0.05, 3.4, -PI / 2).item('spawn', 4, D + 0.05, -1.4, -PI / 2).item('spawn', 0, D + 0.05, -4.2, -PI / 2);
-  letters(B, [[21, D + 2.6, 26], [-41.5, -0.6, 25.5], [2, 6.6, 33], [55, 4.2, 38], [-24, D + 2.6, 2]]); glue(B, [[21, D + 1.4, 62.4], [50, D + 5.4, -8], [21, 0.9, 49], [47, 6.4, 30], [-58, 0.8, 57]]); it('tape', 21, D + 8.4, 14.2);
+  letters(B, [[21, D + 2.6, 26], [-41.5, -0.6, 25.5], [2, 4.7, 34.8], [55, 3.5, 38], [-24, D + 2.6, 2]]); glue(B, [[21, D + 1.4, 62.4], [50, D + 2.1, -8], [17, D + 3, 49], [47, 4.7, 31.8], [-50, 1.55, 48]]); it('tape', 30.8, D + 3, 21);
   B.gap('Boardwalk Drop', 600, [0, 5, 128, 14, D, 9], [0, 22, 128, 14, -0.1, 0.7]); B.gap('Bowl to Bowl', 1200, [-41.5, 25.5, 19, 16, PK - 0.2, 9], [-23, 25.5, 14, 15, -3, PK - 0.2]); B.gap('Tower Records', 1500, [2, 33, 4.4, 4.4, 1.7, 9], [2, 42, 26, 12, -0.8, 0.6]); B.gap('Pier Group', 1000, [21, 38, 20, 52, D, 9], [21, 38, 60, 50, -0.8, 0.6]);
   clutter(B, 'beach');
-  bounds(B, -64, -9, 64, 74, 40);
+  // The recessed storefronts and the dodgem floor both extend behind the promenade.
+  B.floor(34, -15, 64, -9, D, 'slab');
+  B.floor(-64, -11.4, 34, -9, D - 0.01, 'slab');
+  for (const side of [-1, 1]) {
+    const x = side * 63.6;
+    fence(B, [[x, -9], [x, 12]], { y: D, mat: 'whitewood', name: 'End of the Boards' });
+    fence(B, [[x, 12], [x, 45]], { mat: 'greywood', name: 'Sand Trap' });
+    // Continue the resort beyond the fence, leaving the skyline visible.
+    for (let j = 0; j < 5; j++) {
+      const q = side * (68 + j * 9);
+      palm(B, q, D, 8, 8 + j % 3, 0.9, j + side);
+      P('umbrella', q, 0, 23 + j % 3 * 6, j, { solid: false });
+      P('beachchair', q + 1, 0, 24 + j % 3 * 6, j, { solid: false });
+    }
+  }
+  // Low timber groynes across the wet sand. Leave an uninterrupted run
+  // between the skate park and the new shore line.
+  for (const x of [-50, -28, -6, 44, 59]) {
+    B.box(x, -0.42, 48, 1.35, 0.82, 6, 'greywood', { top: 'planks', grind: 'z', gname: 'Driftwood' });
+    for (const z of [45.4, 48, 50.6]) for (const dx of [-0.7, 0.7])
+      B.cyl(x + dx, -0.4, z, 0.13, 0.88, 'bark', { ...X, seg: 8 });
+  }
+  for (const [a, b] of [[-46, -32], [-24, -10], [34, 41]]) {
+    B.rail([[a, 0.46, 48], [b, 0.46, 48]], { h: 0.64, gap: 3, mat: 'whitewood', name: 'Low Tide' });
+  }
+  // Mark the swim boundary with a floating rope around the end of the pier.
+  const line = [[-64, 54], [8, 54], [8, 66], [34, 66], [34, 54], [64, 54]];
+  B.tube(line.map(([x, z]) => [x, -0.22, z]), 0.044, 'whitewood', X);
+  for (let i = 1; i < line.length; i++) {
+    const [x, z] = line[i - 1], dx = line[i][0] - x, dz = line[i][1] - z;
+    const n = Math.ceil(Math.hypot(dx, dz) / 2);
+    for (let j = 0; j < n; j++) {
+      const u = x + dx * j / n, v = z + dz * j / n;
+      B.cyl(u, -0.52, v, 0.24, 0.54, 'paintmetal', { ...X, tint: [1.3, 0.19, 0.04] });
+      B.cyl(u, -0.16, v, 0.25, 0.09, 'whitewood', X);
+    }
+  }
+  bounds(B, -64, -15, 64, 66, 40);
+  B.playAreas = [[-64, -11.4, 64, 54], [34, -15, 64, -9], [8, 52, 34, 66]];
+
   // Wall notices
   B.sign("SALT LICKS\nTWO FOR $1", 38.7, 2.3, -14.93, 2.6, 1.2, 0, { wall: 'plaster', style: 'light', glow: true, fg: '#fff4d9', bg: '#164450' });
   B.sign("TAILS INSIDE", 50.0, 2.5, -14.93, 4, 1.3, 0, { wall: 'plaster', style: 'safety', glow: false, fg: '#fff4d9', bg: '#164450' });

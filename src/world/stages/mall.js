@@ -60,7 +60,7 @@ function build(B) {
   for (const [x, b] of [[-24, 'oatsiris'], [-12, 'barns'], [12, 'shettys'], [24, 'boneswish']]) B.at(x, 7.2, 0, 0, () => B.hang({ at: [0, 6.6, 0], ry: PI / 2, L: 5.4, H: 6.6, k: 0.16, free: true, twist: true, wave: 0.05, reach: 3 }, () => { B.tube([[0, 2, 0], [0, 6.6, 0]], 0.02, 'darksteel', { seg: 4 }); for (const r of [PI / 2, -PI / 2]) B.art(b, 'banner', 0, 0.02 * Math.sign(r), 0, 0, 6, r); }));
   // ---- things
   B.item('spawn', 31, 0.05, 0, -PI / 2).item('spawn', 31, 0.05, 3, -PI / 2).item('spawn', 31, 0.05, -3, -PI / 2).item('spawn', 31, 0.05, -6, -PI / 2); B.items.filter((i) => i.kind === 'spawn').forEach((s, i) => { s.pos[0] = 17.5; s.pos[2] = (i - 1) * -2.6 + 3.4; });
-  letters(B, [[0, 1.6, 0], [18, 5.4, -9.2], [0, M + 3.2, 4], [-34, 6.4, 0], [-10, 3.4, -31]]); glue(B, [[-42.6, 5.1, 10.8], [0, 13.6 + 0.4, 0], [42.4, M + 4.2, -18]]); B.item('tape', 25.5, 4.2, 0);
+  letters(B, [[0, 1.6, 0], [18, 5.4, -9.2], [0, M + 3.2, 4], [-41.6, 6.4, 0], [-10, 3.4, -31]]); glue(B, [[-42.6, 5.1, 10.8], [0, M + 2.9, 0], [42.4, M + 4.2, -18]]); B.item('tape', 25.5, 4.2, 0);
   for (const [x, z, y] of [[26, 8, 0], [-20.5, 12, 0], [-13, -17, 0], [22, 17, 0], [8, 20, M]]) B.item('directory', x, y, z, x); for (const [x, z, y] of [[-24, -18, 0], [30, 18, 0], [-10, 18, M], [12, -20, M]]) B.item('mannequin', x, y, z, z > 0 ? PI : 0, { c: ['#c2214f', '#1b7f86', '#e0b73f', '#3a5f9a'][Math.abs(x) % 4] }); for (const [x, z, y] of [[9.4, 14.6, 0], [-9.4, -14.6, 0], [28, -14.7, M], [-6, 15.4, M], [34, 15, M]]) B.item('planterpot', x, y, z, x); for (const [x, z, y] of [[-15, 15.6, 0], [13.6, 12, 0], [-30, 15.6, M]]) B.item('trashcan', x, y, z, 0);
   B.item('segway', -30, 0, 12, PI / 2, { path: [[-30, 11.8], [28, 11.8], [30, -11.8], [-30, -11.8]] }); for (const [x, y, z, v] of [[-22, 0, 10.4, 2], [10, 0, -17, 0], [-34, 0, -17, 7], [33, 0, 16, 6], [17.4, 0, 11.4, 5], [-30, M, -17, 3], [4, M, -19, 1], [18, M, 17, 2], [-14, M, 19, 6], [32, M, -17, 0]]) B.item('npc', x, y, z, x, { v }); B.item('camera', 14, 0, 8.8, -2.2).item('boombox', -13.2, 0, 9.6, 2.4).item('cart', -14, 0, 17.6, 0.3); B.at(-14, 0, 17.6, 0.3, () => B.cbox(0, 0, 0, 1.2, 1.1, 2.2, 'metal'));
   B.gap('Pit Stop', 800, [-15, 0, 6, 14, 0, 8], [15, 0, 6, 14, -0.1, 0.8]); B.gap('Clearance Sale', 1200, [0, 18.5, 88, 9, M, 11], [0, 5, 88, 17, -3, 1]); B.gap('Clearance Sale', 1200, [0, -18.5, 88, 9, M, 11], [0, -5, 88, 17, -3, 1]); B.gap('Balcony to Balcony', 5000, [0, 18.5, 88, 9.6, M, 11], [0, -18.5, 88, 9, M - 0.1, M + 0.8]); B.gap('Table for One', 500, [0, 25, 40, 5, 0.6, 5], [0, 32, 40, 8, -0.1, 0.6]);
@@ -68,6 +68,8 @@ function build(B) {
    bounds(B, -X, -36, X, 38, 40); B.cbox(0, R + 5.2, 0, 90, 1, 80, 'soft'); for (const s of [1, -1]) B.cbox(0, R, s * 15.6, 88, 0.4, 15, 'concrete');
   B.floor(-140, -140, 140, 140, -8, 'asphalt', { collide: false, lm: 0.02 });
   clutter(B, 'mall');
+  // Only the arcade, department store and food court extend past the shop backs.
+  B.playAreas = [[-X, -25.4, X, 25.4], [-21, -34.2, 1, -22], [4.5, -34.2, 20.5, -22], [-21, 22, 21, 37]];
   // Wall notices
   B.sign("EAST EXIT\nTAXIS • TRAILERS", 43.98, 2, -16.0, 3.5, 1.2, -Math.PI / 2, { wall: 'plaster', style: 'enamel', glow: false, fg: '#fff4d9', bg: '#164450' });
   B.sign("FOOD COURT\nLEVEL 2", 43.98, 2, 17.0, 3.4, 1.3, -Math.PI / 2, { wall: 'plaster', style: 'light', glow: true, fg: '#fff4d9', bg: '#164450' });

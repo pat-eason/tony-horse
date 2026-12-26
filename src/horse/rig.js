@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { BONES, PARENT, BI, horseGeometry } from './mesh.js';
 import { coatMaterial, applyCoat } from './coat.js';
+import { construct } from './constructs.js';
+import { dynMaterial } from '../core/dynlight.js';
 import { hairMesh } from './hair.js';
 import { Kit } from '../core/kit.js';
 import { buildGear } from './gear.js';
@@ -32,17 +34,33 @@ export class Horse {
   }
   /** body: a stand-in from stretchHorse, to look at while the real one is grown */
   setConfig(cfg, body) {
-    const { geometry, joints: J, shape } = body || horseGeometry(cfg.shape); if (this.skin?.geometry.userData.standIn) this.skin.geometry.dispose(); const keep = this.cfg; this.cfg = cfg; this.J = J; this.shape = shape;
-    applyCoat(this.coat, cfg, J);
+    this.skeleton?.dispose();
+    this.constructFx?.dispose();
+    this.constructFx = null;
+    const model = construct(cfg.id);
+    const { geometry, joints: J, shape } = model || body || horseGeometry(cfg.shape); if (this.skin?.geometry.userData.standIn) this.skin.geometry.dispose(); const keep = this.cfg; this.cfg = cfg; this.J = J; this.shape = shape;
+    if (!model) applyCoat(this.coat, cfg, J);
+    else if (!this.hardSurface) {
+      this.hardSurface = dynMaterial({ rough: .48, unique: true, side: THREE.DoubleSide });
+      this.hardSurface.userData.amb = this.amb;
+    }
     while (this.off.children.length) this.off.remove(this.off.children[0]);
     this.hair?.geometry.dispose(); this.hair?.material.dispose();
     this.bones = BONES.map((nm) => { const b = new THREE.Bone(); b.name = nm; const j = J[nm], p = PARENT[nm] ? J[PARENT[nm]] : [0, 0, 0]; b.position.set(j[0] - p[0], j[1] - p[1], j[2] - p[2]); b.userData.rest = b.position.clone(); return b; });
     BONES.forEach((nm, i) => { if (PARENT[nm]) this.bones[BI[PARENT[nm]]].add(this.bones[i]); });
     this.off.add(this.bones[0]); this.off.position.set(0, -COM, 0); this.body.position.y = COM; this.off.updateMatrixWorld(true);
     const inv = BONES.map((nm) => new THREE.Matrix4().makeTranslation(-J[nm][0], -J[nm][1], -J[nm][2])); this.skeleton = new THREE.Skeleton(this.bones, inv);
-    this.skin = new THREE.SkinnedMesh(geometry, this.coat); this.skin.bind(this.skeleton, new THREE.Matrix4()); this.skin.castShadow = this.skin.receiveShadow = true; this.skin.frustumCulled = false; this.off.add(this.skin);
-    this.hair = hairMesh({ ...cfg, fullShape: shape }, J, this.skeleton); if (this.hair) this.off.add(this.hair);
-    this._face(); this._hooves(); this.gear = buildGear(this, cfg); this.group.scale.setScalar(shape.scale); this._ikTables(); this._initSprings();
+    this.skin = new THREE.SkinnedMesh(geometry, model ? this.hardSurface : this.coat); this.skin.bind(this.skeleton, new THREE.Matrix4()); this.skin.castShadow = this.skin.receiveShadow = true; this.skin.frustumCulled = false; this.off.add(this.skin);
+    this.hair = model ? null : hairMesh({ ...cfg, fullShape: shape }, J, this.skeleton); if (this.hair) this.off.add(this.hair);
+    if (model) {
+      this.tongue = null;
+      this.rigid = [];
+      this.mouth = this.lipCurl = 0;
+    } else this._face();
+    this._hooves(cfg.id !== 'trojan');
+    this.gear = buildGear(this, cfg);
+    this.constructFx = model?.mount(this);
+    this.group.scale.setScalar(shape.scale); this._ikTables(); this._initSprings();
     for (const o of [this.hair, ...this.rigid]) if (o) o.traverse?.((c) => { if (c.material) c.userData.horseLit = true; });
     if (!keep) this.cur.fill(0);
     return this;
@@ -133,11 +151,12 @@ export class Horse {
     });
     this.mouth=0; this.lipCurl=0;
   }
-  _hooves() {
+  _hooves(render) {
     const J = this.J, col = this.cfg.hoof || '#2b2522'; this.hoofLocal = {}; const u = 0.6 + 0.4 * this.shape.bulk;
     for (const l of LEGS) {
       const last = l[0] === 'f' ? 3 : 4, a = J[l + last], b = J[l + (last + 1)], k = new Kit();
       this.hoofLocal[l] = new THREE.Vector3(0, -a[1], b[2] - a[2]);
+      if (!render) continue;
       k.add(hoofGeo(), col, [0, -a[1], b[2] - a[2] - 0.01], 0, [u * 1.13, 1.02, u * 1.15 * (l[0] === 'f' ? 1 : 0.94)]);
       this.attach(l + last, k.mesh({ rough: 0.42 }));
     }
@@ -185,14 +204,18 @@ export class Horse {
     for (let i = 0; i < cu.length; i++) cu[i] += (tg[i] - cu[i]) * k;
     for (const q in this.b) { let d = this.bt[q] - this.b[q]; if (q === 'yaw') d = Math.atan2(Math.sin(d), Math.cos(d)); this.b[q] += d * k; }
     const b = this.b; this.body.position.set(b.x, COM + b.y, b.z); this.body.quaternion.setFromEuler(e1.set(b.pitch, b.yaw, b.roll, 'YXZ')).multiply(this.trick);
-    this._apply(0, 3); this.group.updateMatrixWorld(true); this._gi = m2.copy(this.group.matrixWorld).invert().clone();
+    this._apply(0, 3);
+    // IK only reads the chest and root transforms. Update their ancestor chain
+    // here and leave the full traversal until the final pose is ready.
+    this.bone('chest').updateWorldMatrix(true, false);
+    this._gi = m2.copy(this.group.matrixWorld).invert();
     LEGS.forEach((l, i) => { const p = this.plant[i], c = this.plantCur[i]; c.w += (p.w - c.w) * Math.min(1, k * 1.3); if (p.w > 0) { if (c.w < 0.05) c.t.copy(p.t); else c.t.lerp(p.t, Math.min(1, k * 2.2)); } if (c.w > 0.01) this._ik(l, c.t, c.w); });
     this._apply(3, BONES.length);
     if (this.over > 0) { // ragdoll pose is stored in group space, so convert the trunk into the (moving) offset node
       const r = this.bones[0]; m1.copy(this.group.matrixWorld).invert().multiply(this.off.matrixWorld).invert(); v1.copy(this.overPos).applyMatrix4(m1); r.position.lerp(v1, this.over); q1.setFromRotationMatrix(m1.extractRotation(m1)).multiply(this.overQ[0]); r.quaternion.slerp(q1, this.over);
       for (let i = 1; i < BONES.length; i++) this.bones[i].quaternion.slerp(this.overQ[i], this.over); } else this.bones[0].position.copy(this.bones[0].userData.rest);
     if (this.earSet) for (const [n, x] of [['earL', -1], ['earR', 1]]) this.bone(n).rotation.set(-0.3 + this.bone(n).rotation.x * 0.3, 0, x * this.earSet); // under a hat the ears stick out sideways, like a donkey's
-    this._mouth(); this.group.updateMatrixWorld(true); this._spring(dt); this.tongue.scale.z = this.shape.head * (1 + (this.lick || 0)); this.gearTick?.(dt);
+    this._mouth(); this.group.updateMatrixWorld(true); this._spring(dt); this.constructFx?.tick(dt); if (this.tongue) this.tongue.scale.z = this.shape.head * (1 + (this.lick || 0)); this.gearTick?.(dt);
   }
   /** 0..1 jaw drop and -1..1 lip curl on top of whatever the pose is doing: used for talking, singing and chewing */
   _mouth() { const j = Math.max(this.mouth || 0, (this.grin || 0) * 0.3), l = Math.max(this.lipCurl || 0, this.grin || 0); if (!j && !l) return; const J = this.bone('jaw'), L = this.bone('lip'); J.quaternion.multiply(q1.setFromEuler(e1.set(j * (.143 + .059*j), 0, l * 0.02))); L.quaternion.multiply(q1.setFromEuler(e1.set(-0.143 * l - 0.047 * j, l * 0.036, 0))); }
@@ -217,5 +240,5 @@ export class Horse {
   }
   hoofWorld(l, out = new THREE.Vector3()) { return this.bone(l + (l[0] === 'f' ? 3 : 4)).localToWorld(out.copy(this.hoofLocal[l])); }
   setAmbient(c) { this.amb.value.copy(c); }
-  dispose() { this.group.parent?.remove(this.group); this.coat.dispose(); this.hair?.geometry.dispose(); this.hair?.material.dispose(); }
+  dispose() { this.group.parent?.remove(this.group); this.skeleton.dispose(); this.coat.dispose(); this.hardSurface?.dispose(); this.constructFx?.dispose(); this.hair?.geometry.dispose(); this.hair?.material.dispose(); }
 }

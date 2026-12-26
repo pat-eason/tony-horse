@@ -2,6 +2,65 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import * 
 for (const id of ['farm', 'school', 'city', 'beach', 'mall', 'track', 'ski', 'factory']) {
   const S = (await import(`../src/world/stages/${id}.js`)).default, B = new StageBuilder(); S.build(B);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(B.cpos), 3)); const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), rc = new THREE.Raycaster(), hit = (o, d, far) => { rc.set(o, d); rc.far = far; return rc.intersectObject(mesh)[0]?.distance; };
+  test(id + ': collectibles have ground below and are outside solid walls', () => {
+    const bottles = B.items.filter(item => item.kind === 'glue');
+    assert.deepEqual(bottles.map(item => item.i).sort(), [0, 1, 2, 3, 4]);
+    for (const item of B.items.filter(i => ['glue', 'letter', 'tape'].includes(i.kind))) {
+      const p = new THREE.Vector3(...item.pos), at = item.kind + ' at ' + item.pos;
+      assert.ok(hit(p, new THREE.Vector3(0, -1, 0), 60) !== undefined, at + ' lacks ground');
+      // Inside a solid box all four horizontal rays hit back faces first.
+      rc.far = 100;
+      const enclosed = [[1,0,0], [-1,0,0], [0,0,1], [0,0,-1]].every(axis => {
+        const dir = new THREE.Vector3(...axis);
+        rc.set(p, dir);
+        return rc.intersectObject(mesh)[0]?.face.normal.dot(dir) > 0;
+      });
+      assert.ok(!enclosed, at + ' enclosed by walls');
+    }
+  });
+  test(id + ': pickups are within local jump or grind reach', () => {
+    // A charged ollie at minimum stats gives 7.3 m/s under 19 m/s² gravity.
+    // Allow a little less than the theoretical peak and pickup radius.
+    const jump = 7.3 ** 2 / (2 * 19) - 0.1;
+    const up = new THREE.Vector3(0, 1, 0), down = up.clone().negate();
+    const misses = [];
+    for (const item of B.items.filter(i => ['glue', 'letter', 'tape'].includes(i.kind))) {
+      const p = new THREE.Vector3(...item.pos);
+      const reachable = q => {
+        const rise = Math.max(0, p.y - q.y - 2.35);
+        if (rise > jump || q.y > p.y + 2) return false;
+        const ceiling = hit(q.clone().addScaledVector(up, 0.1), up, 1.9 + rise);
+        return ceiling === undefined;
+      };
+      let found = false;
+      for (const radius of [0, 0.8, 1.55]) {
+        for (let i = 0; i < (radius ? 12 : 1); i++) {
+          const a = i * Math.PI / 6;
+          const q = p.clone().add(new THREE.Vector3(radius * Math.cos(a), 0, radius * Math.sin(a)));
+          rc.set(q, down);
+          rc.far = jump + 2.35;
+          const floor = rc.intersectObject(mesh)[0];
+          if (floor && Math.abs(floor.face.normal.y) > 0.6 && reachable(floor.point)) { found = true; break; }
+        }
+        if (found) break;
+      }
+      if (!found) for (const rail of B.rails) {
+        for (let i = 1; i < rail.pts.length; i++) {
+          const a = new THREE.Vector3(...rail.pts[i - 1]), b = new THREE.Vector3(...rail.pts[i]);
+          const q = new THREE.Line3(a,b).closestPointToPoint(p, true, new THREE.Vector3());
+          if (Math.hypot(q.x - p.x, q.z - p.z) < 1.55 && reachable(q)) { found = true; break; }
+        }
+        if (found) break;
+      }
+      if (!found) misses.push([item.ch || item.kind, ...item.pos]);
+    }
+    assert.deepEqual(misses, []);
+  });
+  if (id === 'mall') test('mall: open shops have no permanent collision across the entrance', () => {
+    for (const x of [-10, 12.5]) for (const y of [0.5, 1.5]) {
+      assert.equal(hit(new THREE.Vector3(x, y, -22), new THREE.Vector3(0, 0, -1), 2), undefined);
+    }
+  });
   const spawns = B.items.filter((i) => i.kind === 'spawn');
   test(`${id}: four open spawn points, on the ground, with room for the horse and the camera`, () => {
     assert.ok(spawns.length >= 4);
@@ -19,3 +78,25 @@ for (const id of ['farm', 'school', 'city', 'beach', 'mall', 'track', 'ski', 'fa
     assert.equal(n('glue'), 5); assert.equal(n('letter'), 5); assert.ok(n(S.goals.smash[0]) >= S.goals.smash[1]); assert.ok(!B.cpos.some(Number.isNaN));
   });
 }
+
+test('track: loading ramps meet the barn eaves and grind rails follow the ridges', async () => {
+  const B = new StageBuilder();
+  (await import('../src/world/stages/track.js')).default.build(B);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(B.cpos, 3));
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+  const height = (x, z) => new THREE.Raycaster(new THREE.Vector3(x, 12, z), new THREE.Vector3(0, -1, 0)).intersectObject(mesh)[0].point.y;
+  const ridges = B.rails.filter(r => r.name === 'Stable Relationship');
+  assert.equal(ridges.length, 3);
+  for (const { pts: [[left, y, z], [right]] } of ridges) {
+    const x = (left + right) / 2;
+    assert.ok(Math.abs(height(x, z) - y) < 0.05);
+    const lane = x + 3.8;
+    assert.ok(Math.abs(height(lane, z - 4.85) - height(lane, z - 4.75)) < 0.1);
+    for (const item of B.items) {
+      if (item.kind !== 'model') continue;
+      const [u, , v] = item.pos;
+      assert.ok(v < 41 || v > 47.2 || Math.abs(u - lane) > 2, item.id + ' in run-up at ' + item.pos);
+    }
+  }
+});

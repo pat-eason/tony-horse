@@ -24,11 +24,11 @@ export function addFur(m) {
     sh.fragmentShader = sh.fragmentShader.replace('void main() {', GLSL + '\nvoid main() {')
       .replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
         float furK = cMetal > .5 || vMo > .4 || abs(uPat - 16.) < .5 || abs(uPat - 18.) < .5 ? 0. : uFur; vec2 fa = vec2(.5), fb = vec2(.5); vec3 fN = normalize(vRestN);
-        if (furK > 0.) { furK *= mix(1., .45, smoothstep(uRef.z + .34, uRef.z + .46, vRest.z)); fa = coatHair(vRest, fN, .15); fb = coatHair(vRest + .031, fN, .4); // the nose is velvet, not coat
-          float sh = (fa.g - .5) * .24 + (fa.r - .5) * .26 + (fb.g - .5) * .09 + (fb.r - .5) * .07; diffuseColor.rgb *= 1. + sh * furK; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.16 + .006, smoothstep(.55, .9, fa.r) * .5 * furK); }`)
+        if (furK > 0.) { furK *= mix(1., .45, smoothstep(uRef.z + .34, uRef.z + .46, vRest.z)); fa = coatHair(vRest, fN, .205); fb = coatHair(vRest + .031, fN, .48); // the nose is velvet, not coat
+          float sh = (fa.g - .5) * .32 + (fa.r - .5) * .26 + (fb.g - .5) * .18 + (fb.r - .5) * .12; diffuseColor.rgb *= 1. + sh * furK; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.22 + .009, smoothstep(.55, .9, fa.r) * .5 * furK); }`)
       .replace('#include <clearcoat_normal_fragment_begin>', `if (furK > 0.) { float hh = (fa.r * .00026 + fb.r * .00032) * furK; vec3 sx = dFdx(vViewPosition), sy = dFdy(vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1) * faceDirection; vec3 g = sign(dt) * (dFdx(hh) * r1 + dFdy(hh) * r2), nb = abs(dt) * normal - g; if (dot(nb, nb) > 1e-24) normal = normalize(nb);
-          float rim = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); diffuseColor.rgb *= 1. + rim * .35 * furK; roughnessFactor = clamp(roughnessFactor + (.5 - fa.r) * .22 * furK, .3, 1.); } // hair ends catch the light round the outline
+          float rim = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); diffuseColor.rgb *= 1. + rim * .6 * furK; roughnessFactor = clamp(roughnessFactor + (.5 - fa.r) * .3 * furK, .3, 1.); } // hair ends catch the light round the outline
         #include <clearcoat_normal_fragment_begin>`);
   };
-  m.customProgramCacheKey = () => key + 'fur1'; return m;
+  m.customProgramCacheKey = () => key + 'fur2'; return m;
 }

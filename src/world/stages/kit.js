@@ -33,4 +33,8 @@ export function bounds(B, x0, z0, x1, z1, h = 30) { B.limit = [x0, z0, x1, z1]; 
 /** four-sided pyramid funbox with a flat top */
 export function pyramid(B, x, z, w, d, h, L, mat, o = {}) { const y = o.y || 0, a = w / 2, b = d / 2; B.at(x, y, z, o.ry || 0, () => { B.floor(-a, -b, a, b, h, o.top || mat); B.quad([-a - L, 0, b + L], [a + L, 0, b + L], [a, h, b], [-a, h, b], mat); B.quad([a + L, 0, -b - L], [-a - L, 0, -b - L], [-a, h, -b], [a, h, -b], mat); B.quad([a + L, 0, b + L], [a + L, 0, -b - L], [a, h, -b], [a, h, b], mat); B.quad([-a - L, 0, -b - L], [-a - L, 0, b + L], [-a, h, b], [-a, h, -b], mat); }); }
 export const letters = (B, L) => L.forEach(([x, y, z], i) => B.item('letter', x, y, z, 0, { ch: 'HORSE'[i], i }));
-export const glue = (B, L) => L.forEach(([x, y, z], i) => B.item('glue', x, y, z, 0, { i }));
+export function glue(B, locations) {
+  // Some rooms place bottles in local coordinates before the main list.
+  const start = B.items.filter(item => item.kind === 'glue').length;
+  locations.forEach(([x, y, z], i) => B.item('glue', x, y, z, 0, { i: start + i }));
+}
