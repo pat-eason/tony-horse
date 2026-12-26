@@ -1,7 +1,7 @@
-// The desktop app: one window, and the whole game read from this machine. Only online rooms use the network (src/net/client.js).
-import { app, BrowserWindow, Menu, protocol, ipcMain, powerSaveBlocker, session, shell } from 'electron';
+// The desktop app: one window, and the whole game read from this machine. The network is for online rooms (src/net/client.js) and one small file, read when the game opens, that says which version is the newest.
+import { app, BrowserWindow, Menu, protocol, ipcMain, net, powerSaveBlocker, session, shell } from 'electron';
 import fs from 'node:fs'; import path from 'node:path'; import { Readable } from 'node:stream'; import { resolve, range } from './files.js';
-const here = import.meta.dirname, GAME = app.isPackaged ? path.join(process.resourcesPath, 'game') : path.join(here, 'game'), HOME = 'game://tony-horse/', TITLE = "Tony Horse's Pro Gaiter", SITE = 'https://apps.pateason.dev/tony-horse/';
+const here = import.meta.dirname, GAME = app.isPackaged ? path.join(process.resourcesPath, 'game') : path.join(here, 'game'), HOME = 'game://tony-horse/', TITLE = "Tony Horse's Pro Gaiter", SITE = 'https://apps.pateason.dev/tony-horse/', NEWS = process.env.TONY_NEWS || SITE + 'game/version.json'; // tests bring their own
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml', '.json': 'application/json', '.glb': 'model/gltf-binary' };
 app.setName(TITLE); if (process.platform === 'win32') app.setAppUserModelId('dev.pateason.tony-horse'); if (process.platform === 'linux') app.commandLine.appendSwitch('class', 'tony-horse'); /* the taskbar finds the icon by these */
 app.setAboutPanelOptions({ applicationName: TITLE, applicationVersion: app.getVersion(), copyright: 'Copyright © 2026 Pat Eason', credits: 'A game by Pat Eason. Built with Claude, three.js and Electron. Art by Astra. Music, voices and sound effects generated with ElevenLabs (elevenlabs.io).', authors: ['Pat Eason'], website: SITE, iconPath: path.join(here, 'icon.png') });
@@ -28,11 +28,13 @@ function open() {
   let awake = null; win.on('focus', () => { awake ??= powerSaveBlocker.start('prevent-display-sleep'); }); win.on('blur', () => { if (awake !== null) powerSaveBlocker.stop(awake); awake = null; });
   win.loadURL(HOME + (process.env.TONY_QUERY || ''));
 }
+/** { version, news } from the website, or null without a connection. Nothing about the player or the computer goes with it */
+const news = async () => { try { const r = await net.fetch(NEWS, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(8000), headers: { 'User-Agent': 'tony-horse' } }); return r.ok ? await r.json() : null; } catch { return null; } };
 const full = () => win?.setFullScreen(!win.isFullScreen()), mine = (e) => e.senderFrame?.url.startsWith(HOME);
 if (!app.requestSingleInstanceLock()) app.quit(); else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
   app.whenReady().then(() => {
-    protocol.handle('game', serve); session.defaultSession.setPermissionRequestHandler((_, what, ok) => ok(what === 'fullscreen')); ipcMain.on('quit', (e) => mine(e) && app.quit()); ipcMain.on('full', (e) => mine(e) && full()); ipcMain.on('site', (e) => mine(e) && shell.openExternal(SITE + '#download')); /* only ever this one page */ ipcMain.handle('isFull', () => !!win?.isFullScreen());
+    protocol.handle('game', serve); session.defaultSession.setPermissionRequestHandler((_, what, ok) => ok(what === 'fullscreen')); ipcMain.on('quit', (e) => mine(e) && app.quit()); ipcMain.on('full', (e) => mine(e) && full()); ipcMain.on('site', (e) => mine(e) && shell.openExternal(SITE + '#download')); /* only ever this one page */ ipcMain.handle('isFull', () => !!win?.isFullScreen()); ipcMain.handle('news', (e) => (mine(e) ? news() : null));
     // no Reload or Close shortcuts: Ctrl+W and Ctrl+R are too close to the controls
     Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: TITLE, submenu: [{ role: 'about' }, { type: 'separator' }, ...(process.platform === 'darwin' ? [{ role: 'hide' }, { role: 'hideOthers' }, { type: 'separator' }] : []), { role: 'quit' }] }, { role: 'editMenu' }, { label: 'View', submenu: [{ label: 'Full Screen', accelerator: process.platform === 'darwin' ? 'Ctrl+Command+F' : 'F11', click: full }] }]));
     open(); app.on('activate', () => { if (!win) open(); });

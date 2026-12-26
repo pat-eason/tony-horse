@@ -47,7 +47,7 @@ Options → Downloads overrides the guess.
 
 ## Desktop app
 
-`desktop/` wraps the game in an app for Macs with Apple Silicon, 64-bit Windows and 64-bit Linux. Everything is inside it, all forty-two songs included, so nothing streams and it plays without a connection. Only online rooms use the internet, and they are the same rooms the website uses. Full screen is in Options, and the main menu gets a way out: Hang Up Your Shoes.
+`desktop/` wraps the game in an app for Macs with Apple Silicon, 64-bit Windows and 64-bit Linux. Everything is inside it, all forty-two songs included, so nothing streams and it plays without a connection. Only online rooms need the internet, and they are the same rooms the website uses. When it opens it also reads one small file from the website, to say when there is a newer version. Full screen is in Options, and the main menu gets a way out: Hang Up Your Shoes.
 
 ```sh
 npm install && cd desktop && npm install
