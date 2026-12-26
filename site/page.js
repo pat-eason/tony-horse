@@ -30,7 +30,7 @@ function move() {
 if (motion) {
   let due = 0; addEventListener('scroll', () => { due ||= requestAnimationFrame(() => { due = 0; move(); }); }, { passive: true }); addEventListener('resize', measure); addEventListener('load', measure); document.fonts?.ready.then(measure); measure();
   const seen = new IntersectionObserver((L) => { for (const e of L) if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); } }, { rootMargin: '0px 0px -12% 0px' });
-  for (const [sel, step] of [['.tape h2, .blurb > *, .more article > div:not(.win), .say > *, .pad, .press h2, .get > h2, .tunes > h2, .lead', 0.06], ['.wall blockquote', 0], ['.dl li', 0.1]]) all(sel).forEach((el) => { el.classList.add('rise'); el.style.setProperty('--wait', `${([...el.parentNode.children].indexOf(el) * step).toFixed(2)}s`); seen.observe(el); });
+  for (const [sel, step] of [['.tape h2, .sponsors h2, .blurb > *, .more article > div:not(.win), .say > *, .pad, .press h2, .get > h2, .tunes > h2, .lead', 0.06], ['.wall blockquote', 0], ['.dl li', 0.1]]) all(sel).forEach((el) => { el.classList.add('rise'); el.style.setProperty('--wait', `${([...el.parentNode.children].indexOf(el) * step).toFixed(2)}s`); seen.observe(el); });
 } else face();
 
 // ------------------------------------------------------------------ the trailer: from YouTube once data-youtube has a video id, else the copy in media/. Nothing is asked of YouTube before the click
