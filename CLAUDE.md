@@ -9,6 +9,7 @@ Tony Horse's Pro Gaiter: a browser skateboarding game (three.js, plain ES module
 ```bash
 npm run dev      # Node server with Vite middleware, http://localhost:5199 (also in .claude/launch.json)
 npm start        # vite build + files.json + the front page, then serve dist/: / is site/, /game/ is the game (needed to exercise the service worker)
+node tools/site-dev.mjs   # the front page at http://localhost:5200/tony-horse/, refreshed on save (`site` in .claude/launch.json)
 npm test         # node --test
 node --test test/stages.test.js
 node --test --test-name-pattern=farm test/stages.test.js

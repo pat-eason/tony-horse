@@ -1,1 +1,1 @@
-{ "version": "0.0.1", "configurations": [ { "name": "tony-horse", "runtimeExecutable": "node", "runtimeArgs": ["server/index.js", "--dev"], "port": 5199 } ] }
+{ "version": "0.0.1", "configurations": [ { "name": "tony-horse", "runtimeExecutable": "node", "runtimeArgs": ["server/index.js", "--dev"], "port": 5199 }, { "name": "site", "runtimeExecutable": "node", "runtimeArgs": ["tools/site-dev.mjs"], "port": 5200 } ] }
